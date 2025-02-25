@@ -4,12 +4,31 @@ grammar Javamm;
     package pt.up.fe.comp2025;
 }
 
+/* Keywords */
 CLASS : 'class' ;
-INT : 'int' ;
 PUBLIC : 'public' ;
 RETURN : 'return' ;
+IMPORT: 'import' ;
+EXTENDS: 'extends' ;
+MAIN: 'main' ;
+NEW: 'new' ;
+STATIC: 'static' ;
+IF: 'if';
+ELSE: 'else';
+WHILE: 'while';
+VOID: 'void';
+THIS: 'this';
+
+LENGTH: 'length';
+
+/* Type */
+INT : 'int' ;
+STRING : 'String' ;
+BOOLEAN : 'boolean' ;
+
 
 INTEGER : [0-9] ;
+BOOL : ('true' | 'false') ;
 ID : [a-zA-Z]+ ;
 
 WS : [ \t\n\r\f]+ -> skip ;
@@ -50,9 +69,21 @@ stmt
     ;
 
 expr
-    : expr op= '*' expr #BinaryExpr //
-    | expr op= '+' expr #BinaryExpr //
+    : '(' expr ')' #ParenExpr //
+    | op='!' expr #NotExpr //
+    | expr op=('*' | '/') expr #BinaryOp
+    | expr op=('*' | '-') expr #BinaryOp
+    | expr op=('<=' | '<' | '>' | '>=') expr #BinaryExpr
+    | expr op='&&' expr #BinaryExpr
     | value=INTEGER #IntegerLiteral //
+    | value=BOOL #BooleanLiteral //
     | name=ID #VarRefExpr //
-    ;
 
+    | expr op='.' LENGTH #LengthExpr
+    | expr '.' name=ID '(' (expr (',' expr)*)?')' #MethodCallExpr
+    | expr '[' expr ']' #ArrayAccessExpr
+    | NEW INT '[' expr ']' #NewIntArrayExpr
+    | NEW name=ID '(' ')' #NewObjectExpr
+    | '[' (expr (',' expr)*)? ']' #ArrayExpr
+    | THIS #ThisExpr
+    ;
