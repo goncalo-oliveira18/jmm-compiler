@@ -27,20 +27,26 @@ STRING : 'String' ;
 BOOLEAN : 'boolean' ;
 
 
-INTEGER : [0-9] ;
+INTEGER : '0'
+        | [1-9][0-9]*
+        ;
 BOOL : ('true' | 'false') ;
-ID : [a-zA-Z]+ ;
+ID : [a-zA-Z_$][a-zA-Z0-9_$]* ;
 
 WS : [ \t\n\r\f]+ -> skip ;
 
 program
-    : classDecl EOF
+    : (importDecl)* classDecl EOF
     ;
 
+importDecl
+    : IMPORT name=ID ('.' name=ID)* ';'
+    ;
 
 classDecl
-    : CLASS name=ID
+    : CLASS name=ID (EXTENDS name=ID)?
         '{'
+        varDecl*
         methodDecl*
         '}'
     ;
@@ -50,12 +56,25 @@ varDecl
     ;
 
 type
-    : name= INT ;
+    : INT '[' ']'
+    | INT '...'
+    | BOOLEAN
+    | INT
+    | name=ID
+    | STRING
+    ;
 
 methodDecl locals[boolean isPublic=false]
     : (PUBLIC {$isPublic=true;})?
         type name=ID
-        '(' param ')'
+        '(' ( param (',' param)* )? ')'
+        '{'
+            varDecl*
+            stmt*
+            RETURN expr ';'
+        '}'
+    | (PUBLIC {$isPublic=true;})? STATIC VOID MAIN
+        '(' STRING '[' ']' name=ID ')'
         '{' varDecl* stmt* '}'
     ;
 
@@ -64,15 +83,19 @@ param
     ;
 
 stmt
-    : expr '=' expr ';' #AssignStmt //
-    | RETURN expr ';' #ReturnStmt
+    : '{' (stmt)* '}' #BlockStmt
+    | IF '(' expr ')' stmt ELSE stmt  #IfElseStmt
+    | WHILE '(' expr ')' stmt #WhileStmt
+    | expr ';' #ExprStmt
+    | name=ID '=' expr ';' #AssignStmt
+    | name=ID '[' expr ']' '=' expr ';' #ArrayElementStmt
     ;
 
 expr
     : '(' expr ')' #ParenExpr //
     | op='!' expr #NotExpr //
     | expr op=('*' | '/') expr #BinaryOp
-    | expr op=('*' | '-') expr #BinaryOp
+    | expr op=('+' | '-') expr #BinaryOp
     | expr op=('<=' | '<' | '>' | '>=') expr #BinaryExpr
     | expr op='&&' expr #BinaryExpr
     | value=INTEGER #IntegerLiteral //
