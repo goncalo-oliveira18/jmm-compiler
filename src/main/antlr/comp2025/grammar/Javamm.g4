@@ -18,7 +18,6 @@ ELSE: 'else';
 WHILE: 'while';
 VOID: 'void';
 THIS: 'this';
-
 LENGTH: 'length';
 
 /* Type */
@@ -40,7 +39,7 @@ program
     ;
 
 importDecl
-    : IMPORT name=ID ('.' name=ID)* ';'
+    : IMPORT name=ID ('.' ID)* ';'
     ;
 
 classDecl
@@ -60,8 +59,8 @@ type
     | INT '...'
     | BOOLEAN
     | INT
-    | name=ID
     | STRING
+    | ID
     ;
 
 methodDecl locals[boolean isPublic=false]
@@ -92,21 +91,20 @@ stmt
     ;
 
 expr
-    : '(' expr ')' #ParenExpr //
-    | op='!' expr #NotExpr //
+    : '(' expr ')' #ParenExpr
+    | NEW INT '[' expr ']' #NewIntArrayExpr
+    | NEW name=ID '(' ')' #NewObjectExpr
+    | expr op='.' LENGTH #LengthExpr
+    | expr '.' name=ID '(' (expr (',' expr)*)?')' #MethodCallExpr
+    | op='!' expr #NotExpr
     | expr op=('*' | '/') expr #BinaryOp
     | expr op=('+' | '-') expr #BinaryOp
     | expr op=('<=' | '<' | '>' | '>=') expr #BinaryExpr
     | expr op='&&' expr #BinaryExpr
-    | value=INTEGER #IntegerLiteral //
-    | value=BOOL #BooleanLiteral //
-    | name=ID #VarRefExpr //
-
-    | expr op='.' LENGTH #LengthExpr
-    | expr '.' name=ID '(' (expr (',' expr)*)?')' #MethodCallExpr
+    | value=INTEGER #IntegerLiteral
+    | value=BOOL #BooleanLiteral
+    | name=ID #VarRefExpr
     | expr '[' expr ']' #ArrayAccessExpr
-    | NEW INT '[' expr ']' #NewIntArrayExpr
-    | NEW name=ID '(' ')' #NewObjectExpr
     | '[' (expr (',' expr)*)? ']' #ArrayExpr
     | THIS #ThisExpr
     ;
