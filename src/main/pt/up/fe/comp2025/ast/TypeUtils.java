@@ -37,10 +37,9 @@ public class TypeUtils {
      * @param expr
      * @return
      */
-    public Type getExprType(JmmNode expr) {
-
-        // TODO: Update when there are new types
-        return new Type("int", false);
+    public static Type getExprType(JmmNode expr) {
+        var typeNode = expr.getObject("type", JmmNode.class);
+        return new Type(typeNode.get("name"), typeNode.get("isArray").equals("true"));
     }
 
 

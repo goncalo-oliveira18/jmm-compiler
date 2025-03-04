@@ -37,23 +37,26 @@ public class JmmSymbolTableBuilder {
     public JmmSymbolTable build(JmmNode root) {
 
         reports = new ArrayList<>();
+        SpecsCheck.checkArgument(Kind.PROGRAM.check(root), () -> "Expected a valid program.");
+        var classDecl = root.getChildren("ClassDeclaration").getFirst();
 
-        // TODO: After your grammar supports more things inside the program (e.g., imports) you will have to change this
-        var classDecl = root.getChild(0);
-        SpecsCheck.checkArgument(Kind.CLASS_DECL.check(classDecl), () -> "Expected a class declaration: " + classDecl);
         String className = classDecl.get("name");
+        var imports = buildImports(root.getChildren("ImportDeclaration"));
+        var superClass = classDecl.hasAttribute("ext") ? classDecl.get("ext") : "";
+        var fields = buildFields(classDecl);
         var methods = buildMethods(classDecl);
         var returnTypes = buildReturnTypes(classDecl);
         var params = buildParams(classDecl);
         var locals = buildLocals(classDecl);
 
-        return new JmmSymbolTable(className, methods, returnTypes, params, locals);
+        return new JmmSymbolTable(className, imports, superClass, fields, methods, returnTypes, params, locals);
     }
 
 
     private Map<String, Type> buildReturnTypes(JmmNode classDecl) {
         Map<String, Type> map = new HashMap<>();
-
+        System.out.println("METHOD DECL GET CHILDRREN");
+        System.out.println(classDecl.getChildren(METHOD_DECL));
         for (var method : classDecl.getChildren(METHOD_DECL)) {
             var name = method.get("name");
             // TODO: After you add more types besides 'int', you will have to update this
@@ -107,6 +110,19 @@ public class JmmSymbolTableBuilder {
 
         return methods;
     }
+
+    private List<String> buildImports(List<JmmNode> importDecls) {
+
+        return importDecls.stream()
+                .map(importDecl -> importDecl.get("name"))
+                .toList();
+    }
+
+    private List<Symbol> buildFields(JmmNode classDecl) {
+        var fields = classDecl.getChildren(VAR_DECL);
+        return fields.stream().map(varDecl -> new Symbol(TypeUtils.getExprType(varDecl), varDecl.get("name"))).toList();
+    }
+
 
 
 }

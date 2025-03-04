@@ -41,23 +41,23 @@ program
     ;
 
 importDecl
-    : IMPORT name=ID ('.' ID)* ';'
+    : IMPORT name=ID ('.' ID)* ';' #ImportDeclaration
     ;
 
 classDecl
-    : CLASS name=ID (EXTENDS name=ID)?
+    : CLASS name=ID (EXTENDS ext=ID)?
         '{'
         varDecl*
         methodDecl*
-        '}'
+        '}' #ClassDeclaration
     ;
 
 varDecl
     : type name=ID ';'
     ;
 
-type
-    : INT '[' ']'
+type locals[boolean isArray=false]
+    : INT '[' ']' {$isArray=true;}
     | INT '...'
     | BOOLEAN
     | INT
