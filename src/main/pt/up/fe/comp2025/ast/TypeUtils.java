@@ -38,7 +38,7 @@ public class TypeUtils {
      * @return
      */
     public static Type getExprType(JmmNode expr) {
-        var typeNode = expr.getObject("type", JmmNode.class);
+        var typeNode = expr.getChild(0);
         return new Type(typeNode.get("name"), typeNode.get("isArray").equals("true"));
     }
 

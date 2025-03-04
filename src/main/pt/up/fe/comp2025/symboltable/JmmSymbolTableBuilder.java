@@ -59,8 +59,7 @@ public class JmmSymbolTableBuilder {
         System.out.println(classDecl.getChildren(METHOD_DECL));
         for (var method : classDecl.getChildren(METHOD_DECL)) {
             var name = method.get("name");
-            // TODO: After you add more types besides 'int', you will have to update this
-            var returnType = TypeUtils.newIntType();
+            var returnType = TypeUtils.getExprType(method);
             map.put(name, returnType);
         }
 
@@ -74,8 +73,7 @@ public class JmmSymbolTableBuilder {
         for (var method : classDecl.getChildren(METHOD_DECL)) {
             var name = method.get("name");
             var params = method.getChildren(PARAM).stream()
-                    // TODO: When you support new types, this code has to be updated
-                    .map(param -> new Symbol(TypeUtils.newIntType(), param.get("name")))
+                    .map(param -> new Symbol(TypeUtils.getExprType(param), param.get("name")))
                     .toList();
 
             map.put(name, params);
@@ -91,14 +89,15 @@ public class JmmSymbolTableBuilder {
         for (var method : classDecl.getChildren(METHOD_DECL)) {
             var name = method.get("name");
             var locals = method.getChildren(VAR_DECL).stream()
-                    // TODO: When you support new types, this code has to be updated
-                    .map(varDecl -> new Symbol(TypeUtils.newIntType(), varDecl.get("name")))
+                    .map(varDecl -> new Symbol(TypeUtils.getExprType(varDecl), varDecl.get("name")))
                     .toList();
+            //ToDo don't pass fields as locals. Fix in semantic analysis
+            var combinedLocals = new ArrayList<Symbol>(locals);
+            combinedLocals.addAll(buildFields(classDecl));
 
-
-            map.put(name, locals);
+            map.put(name, combinedLocals);
         }
-
+        System.out.println("LOCAL VARIABLES " + map);
         return map;
     }
 

@@ -10,7 +10,6 @@ PUBLIC : 'public' ;
 RETURN : 'return' ;
 IMPORT: 'import' ;
 EXTENDS: 'extends' ;
-MAIN: 'main' ;
 NEW: 'new' ;
 STATIC: 'static' ;
 IF: 'if';
@@ -53,30 +52,28 @@ classDecl
     ;
 
 varDecl
-    : type name=ID ';'
+    : typename=type name=ID ';'
     ;
 
 type locals[boolean isArray=false]
-    : INT '[' ']' {$isArray=true;}
-    | INT '...'
-    | BOOLEAN
-    | INT
-    | STRING
-    | ID
+    : name=INT '[' ']' {$isArray=true;}
+    | name=INT '...'
+    | name=BOOLEAN
+    | name=INT
+    | name=VOID
+    | name=STRING ('[' ']' {$isArray=true;})?
+    | name=ID
     ;
 
-methodDecl locals[boolean isPublic=false]
+methodDecl locals[boolean isPublic=false, boolean isStatic=false]
     : (PUBLIC {$isPublic=true;})?
+        (STATIC {$isStatic=true;})?
         type name=ID
         '(' ( param (',' param)* )? ')'
         '{'
             varDecl*
             stmt*
-            RETURN expr ';'
         '}'
-    | (PUBLIC {$isPublic=true;})? STATIC VOID MAIN
-        '(' STRING '[' ']' name=ID ')'
-        '{' varDecl* stmt* '}'
     ;
 
 param
@@ -87,6 +84,7 @@ stmt
     : '{' (stmt)* '}' #BlockStmt
     | IF '(' expr ')' stmt ELSE stmt  #IfElseStmt
     | WHILE '(' expr ')' stmt #WhileStmt
+    | RETURN expr ';' #ReturnStmt
     | expr ';' #ExprStmt
     | name=ID '=' expr ';' #AssignStmt
     | name=ID '[' expr ']' '=' expr ';' #ArrayElementStmt
