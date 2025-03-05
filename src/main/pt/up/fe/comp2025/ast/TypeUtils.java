@@ -1,9 +1,12 @@
 package pt.up.fe.comp2025.ast;
 
+import pt.up.fe.comp.jmm.analysis.table.Symbol;
 import pt.up.fe.comp.jmm.analysis.table.SymbolTable;
 import pt.up.fe.comp.jmm.analysis.table.Type;
 import pt.up.fe.comp.jmm.ast.JmmNode;
 import pt.up.fe.comp2025.symboltable.JmmSymbolTable;
+
+import java.util.Optional;
 
 /**
  * Utility methods regarding types.
@@ -20,14 +23,16 @@ public class TypeUtils {
     public static Type newIntType() {
         return new Type("int", false);
     }
+    public static Type newArrayType() {
+        return new Type("int", true);
+    }
 
     public static Type convertType(JmmNode typeNode) {
 
         // TODO: When you support new types, this must be updated
         var name = typeNode.get("name");
-        var isArray = false;
 
-        return new Type(name, isArray);
+        return new Type(name, typeNode.get("isArray").equals("true"));
     }
 
 
@@ -37,9 +42,83 @@ public class TypeUtils {
      * @param expr
      * @return
      */
-    public static Type getExprType(JmmNode expr) {
+    public static Type getSyntaxExprType(JmmNode expr) {
         var typeNode = expr.getChild(0);
         return new Type(typeNode.get("name"), typeNode.get("isArray").equals("true"));
+    }
+
+    //ToDo better name
+    public static Type getSyntaxExprType(JmmNode expr, SymbolTable table) {
+        return switch (Kind.fromString(expr.getKind())) {
+            case Kind.VAR_DECL -> getVarDeclType(expr);
+            case Kind.VAR_REF_EXPR -> getVarRefType(expr, table);
+            case Kind.INTEGER_LITERAL -> getIntegerLiteralType(expr);
+            case Kind.BOOLEAN_LITERAL -> getBooleanLiteralType(expr);
+            default -> throw new RuntimeException("Unsupported expression: " + expr);
+        };
+
+    }
+
+    public static Type getBooleanLiteralType(JmmNode expr) {
+        if((Kind.BOOLEAN_LITERAL).check(expr)) {
+            return new Type("boolean", false);
+        }
+        throw new RuntimeException(expr + " isn't a valid boolean literal");
+    }
+    public static Type getIntegerLiteralType(JmmNode expr) {
+        if((Kind.INTEGER_LITERAL).check(expr)) {
+            return new Type("int", false);
+        }
+        throw new RuntimeException(expr + " isn't a valid integer literal");
+    }
+    public static Type getVarDeclType(JmmNode varDecl) {
+        if((Kind.VAR_DECL).check(varDecl)) {
+            var typeNode = varDecl.getChild(0);
+            return new Type(typeNode.get("name"), typeNode.get("isArray").equals("true"));
+        }
+        throw new RuntimeException( varDecl + " isn't a valid variable declaration");
+    }
+    public static Type getVarRefType(JmmNode varRef, SymbolTable table) {
+        System.out.println("VAR REF: " + varRef);
+        if(varRef.hasAttribute("type")) {
+            return varRef.getObject("type", Type.class);
+        }
+        if((Kind.VAR_REF_EXPR).check(varRef)){
+            var varRefName = varRef.get("name");
+            Optional<JmmNode> currentMethodNode = varRef.getAncestor(Kind.METHOD_DECL);
+            if (currentMethodNode.isPresent()) {
+                String currentMethod = currentMethodNode.get().get("name");
+                var fields = table.getFields();
+                var parameters = table.getParameters(currentMethod);
+                var locals = table.getLocalVariables(currentMethod);
+
+                //Var is a field
+                for(Symbol field : fields){
+                    if(field.getName().equals(varRefName)){
+                        var varType = field.getType();
+                        varRef.putObject("type", varType);
+                        return varType;
+                    }
+                }
+                // Var is a parameter
+                for(Symbol param : parameters){
+                    if(param.getName().equals(varRefName)){
+                        var varType = param.getType();
+                        varRef.putObject("type", varType);
+                        return varType;
+                    }
+                }
+
+                for(Symbol local : locals){
+                    if(local.getName().equals(varRefName)){
+                        var varType = local.getType();
+                        varRef.putObject("type", varType);
+                        return varType;
+                    }
+                }
+            }
+        }
+        throw new RuntimeException( varRef + " isn't a valid variable reference");
     }
 
 

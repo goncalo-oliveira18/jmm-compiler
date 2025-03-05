@@ -59,7 +59,7 @@ public class JmmSymbolTableBuilder {
         System.out.println(classDecl.getChildren(METHOD_DECL));
         for (var method : classDecl.getChildren(METHOD_DECL)) {
             var name = method.get("name");
-            var returnType = TypeUtils.getExprType(method);
+            var returnType = TypeUtils.getSyntaxExprType(method);
             map.put(name, returnType);
         }
 
@@ -73,7 +73,7 @@ public class JmmSymbolTableBuilder {
         for (var method : classDecl.getChildren(METHOD_DECL)) {
             var name = method.get("name");
             var params = method.getChildren(PARAM).stream()
-                    .map(param -> new Symbol(TypeUtils.getExprType(param), param.get("name")))
+                    .map(param -> new Symbol(TypeUtils.getSyntaxExprType(param), param.get("name")))
                     .toList();
 
             map.put(name, params);
@@ -89,7 +89,7 @@ public class JmmSymbolTableBuilder {
         for (var method : classDecl.getChildren(METHOD_DECL)) {
             var name = method.get("name");
             var locals = method.getChildren(VAR_DECL).stream()
-                    .map(varDecl -> new Symbol(TypeUtils.getExprType(varDecl), varDecl.get("name")))
+                    .map(varDecl -> new Symbol(TypeUtils.getSyntaxExprType(varDecl), varDecl.get("name")))
                     .toList();
             map.put(name, locals);
         }
@@ -115,7 +115,7 @@ public class JmmSymbolTableBuilder {
 
     private List<Symbol> buildFields(JmmNode classDecl) {
         var fields = classDecl.getChildren(VAR_DECL);
-        return fields.stream().map(varDecl -> new Symbol(TypeUtils.getExprType(varDecl), varDecl.get("name"))).toList();
+        return fields.stream().map(varDecl -> new Symbol(TypeUtils.getSyntaxExprType(varDecl), varDecl.get("name"))).toList();
     }
 
 

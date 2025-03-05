@@ -26,6 +26,9 @@ public enum Kind {
     EXPR,
     BINARY_EXPR,
     INTEGER_LITERAL,
+    BOOLEAN_LITERAL,
+    THIS_EXPR,
+    ARRAY_ACCESS_EXPR,
     VAR_REF_EXPR;
 
 
