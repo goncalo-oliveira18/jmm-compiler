@@ -91,11 +91,7 @@ public class JmmSymbolTableBuilder {
             var locals = method.getChildren(VAR_DECL).stream()
                     .map(varDecl -> new Symbol(TypeUtils.getExprType(varDecl), varDecl.get("name")))
                     .toList();
-            //ToDo don't pass fields as locals. Fix in semantic analysis
-            var combinedLocals = new ArrayList<Symbol>(locals);
-            combinedLocals.addAll(buildFields(classDecl));
-
-            map.put(name, combinedLocals);
+            map.put(name, locals);
         }
         System.out.println("LOCAL VARIABLES " + map);
         return map;
