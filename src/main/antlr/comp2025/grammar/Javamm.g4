@@ -97,8 +97,8 @@ expr
     | expr op='.' LENGTH #LengthExpr
     | expr '.' name=ID '(' (expr (',' expr)*)?')' #MethodCallExpr
     | op='!' expr #NotExpr
-    | expr op=('*' | '/') expr #BinaryOp
-    | expr op=('+' | '-') expr #BinaryOp
+    | expr op=('*' | '/') expr #BinaryExpr
+    | expr op=('+' | '-') expr #BinaryExpr
     | expr op=('<=' | '<' | '>' | '>=') expr #BinaryExpr
     | expr op='&&' expr #BinaryExpr
     | value=INTEGER #IntegerLiteral
