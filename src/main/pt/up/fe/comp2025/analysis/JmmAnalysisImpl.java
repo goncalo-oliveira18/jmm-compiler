@@ -35,6 +35,7 @@ public class JmmAnalysisImpl implements JmmAnalysis {
         analysisVisitors.add(new ThisInStaticMethod());
         analysisVisitors.add(new UndeclaredVariable());
         analysisVisitors.add(new ArrayAccess());
+        analysisVisitors.add(new AssignmentType());
 
         return analysisVisitors;
     }
