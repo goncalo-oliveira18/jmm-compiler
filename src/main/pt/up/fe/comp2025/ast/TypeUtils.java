@@ -55,11 +55,18 @@ public class TypeUtils {
             case Kind.INTEGER_LITERAL -> getIntegerLiteralType(expr);
             case Kind.BOOLEAN_LITERAL -> getBooleanLiteralType(expr);
             case Kind.NEW_OBJECT_EXPR -> getNewObjectExprType(expr);
+            case Kind.THIS_EXPR ->  getThisExprType(expr, table);
             default -> throw new RuntimeException("Unsupported expression: " + expr);
         };
 
     }
 
+    public static Type getThisExprType(JmmNode expr, SymbolTable table) {
+        if((Kind.THIS_EXPR).check(expr)) {
+            return new Type(table.getClassName(), false);
+        }
+        throw new RuntimeException(expr + " isn't a valid this expression");
+    }
     public static Type getNewObjectExprType(JmmNode expr) {
         if((Kind.NEW_OBJECT_EXPR.check(expr))){
             return new Type(expr.get("name"), false);

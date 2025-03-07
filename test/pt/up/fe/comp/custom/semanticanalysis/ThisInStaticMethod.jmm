@@ -1,0 +1,11 @@
+// ThisInStaticMethod.jmm
+
+class ThisInStaticMethod {
+    static void staticMethod() {
+        System.out.println(this);
+    }
+
+    public static void main(String[] args) {
+        staticMethod();
+    }
+}
