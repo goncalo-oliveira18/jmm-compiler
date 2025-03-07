@@ -133,10 +133,10 @@ public class TypeUtils {
             return true;
         }
         System.out.println("Type1Name: " + type1.getName() + " Type2Name: " + type2.getName() + " ClassName " + table.getClassName() + " Super " + table.getSuper());
-        if(type1.getName().equals(table.getSuper()) && type2.getName().equals(table.getClassName())){
+        if(type1.getName().equals(table.getSuper()) && type2.getName().equals(table.getClassName())) {
             return true;
         }
-        return false;
+        return table.getImports().contains(type1.getName()) && table.getImports().contains(type2.getName());
     }
 
 }
