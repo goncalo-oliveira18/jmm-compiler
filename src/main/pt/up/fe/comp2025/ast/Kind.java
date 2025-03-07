@@ -28,9 +28,12 @@ public enum Kind {
     INTEGER_LITERAL,
     BOOLEAN_LITERAL,
     NEW_OBJECT_EXPR,
+    IF_ELSE_STMT,
+    WHILE_STMT,
     THIS_EXPR,
     ARRAY_ACCESS_EXPR,
-    VAR_REF_EXPR;
+    VAR_REF_EXPR,
+    NEW_INT_ARRAY_EXPR;
 
 
     private final String name;

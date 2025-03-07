@@ -6,6 +6,7 @@ import pt.up.fe.comp.jmm.analysis.table.Type;
 import pt.up.fe.comp.jmm.ast.JmmNode;
 import pt.up.fe.comp2025.symboltable.JmmSymbolTable;
 
+import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -26,6 +27,7 @@ public class TypeUtils {
     public static Type newArrayType() {
         return new Type("int", true);
     }
+    public static Type newBooleanType() {return new Type("boolean", false);}
 
     public static Type convertType(JmmNode typeNode) {
 
@@ -56,8 +58,29 @@ public class TypeUtils {
             case Kind.BOOLEAN_LITERAL -> getBooleanLiteralType(expr);
             case Kind.NEW_OBJECT_EXPR -> getNewObjectExprType(expr);
             case Kind.THIS_EXPR ->  getThisExprType(expr, table);
+            case Kind.BINARY_EXPR -> getBinaryExprType(expr, table);
+            case Kind.NEW_INT_ARRAY_EXPR -> getNewIntArrayExprType(expr);
             default -> throw new RuntimeException("Unsupported expression: " + expr);
         };
+
+    }
+    public static Type getNewIntArrayExprType(JmmNode expr) {
+        if((Kind.NEW_INT_ARRAY_EXPR).check(expr)){
+            return newArrayType();
+        }
+        throw new RuntimeException(expr + " isn't a valid new int array expression");
+    }
+
+    public static Type getBinaryExprType(JmmNode expr, SymbolTable table){
+        if(Kind.BINARY_EXPR.check(expr)) {
+            String op = expr.get("op");
+            if (Objects.equals(op, "+") || Objects.equals(op, "-") || Objects.equals(op, "*") || Objects.equals(op, "/")) {
+                return newIntType();
+            } else if (Objects.equals(op, "<") || Objects.equals(op, ">") || Objects.equals(op, "<=") || Objects.equals(op, ">=") || Objects.equals(op, "&&")) {
+                return newBooleanType();
+            }
+        }
+        throw new RuntimeException(expr + " isn't a valid binary expression");
 
     }
 
