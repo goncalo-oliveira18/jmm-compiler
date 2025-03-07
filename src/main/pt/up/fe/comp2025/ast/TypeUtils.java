@@ -54,11 +54,18 @@ public class TypeUtils {
             case Kind.VAR_REF_EXPR -> getVarRefType(expr, table);
             case Kind.INTEGER_LITERAL -> getIntegerLiteralType(expr);
             case Kind.BOOLEAN_LITERAL -> getBooleanLiteralType(expr);
+            case Kind.NEW_OBJECT_EXPR -> getNewObjectExprType(expr);
             default -> throw new RuntimeException("Unsupported expression: " + expr);
         };
 
     }
 
+    public static Type getNewObjectExprType(JmmNode expr) {
+        if((Kind.NEW_OBJECT_EXPR.check(expr))){
+            return new Type(expr.get("name"), false);
+        }
+        throw new RuntimeException(expr + " isn't a valid new object expression");
+    }
     public static Type getBooleanLiteralType(JmmNode expr) {
         if((Kind.BOOLEAN_LITERAL).check(expr)) {
             return new Type("boolean", false);
@@ -121,5 +128,15 @@ public class TypeUtils {
         throw new RuntimeException( varRef + " isn't a valid variable reference");
     }
 
+    public static boolean isTypeMatch(Type type1, Type type2, SymbolTable table) {
+        if(type1.equals(type2)){
+            return true;
+        }
+        System.out.println("Type1Name: " + type1.getName() + " Type2Name: " + type2.getName() + " ClassName " + table.getClassName() + " Super " + table.getSuper());
+        if(type1.getName().equals(table.getSuper()) && type2.getName().equals(table.getClassName())) {
+            return true;
+        }
+        return table.getImports().contains(type1.getName()) && table.getImports().contains(type2.getName());
+    }
 
 }

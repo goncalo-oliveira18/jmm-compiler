@@ -86,7 +86,7 @@ stmt
     | WHILE '(' expr ')' stmt #WhileStmt
     | RETURN expr ';' #ReturnStmt
     | expr ';' #ExprStmt
-    | name=ID '=' expr ';' #AssignStmt
+    | expr '=' expr ';' #AssignStmt
     | name=ID '[' expr ']' '=' expr ';' #ArrayElementStmt
     ;
 
