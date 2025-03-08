@@ -56,13 +56,13 @@ varDecl
     ;
 
 type locals[boolean isArray=false]
-    : name=INT '[' ']' {$isArray=true;}
-    | name=INT '...'
-    | name=BOOLEAN
-    | name=INT
-    | name=VOID
-    | name=STRING ('[' ']' {$isArray=true;})?
-    | name=ID
+    : name=INT '[' ']' {$isArray=true;} #IntType
+    | name=INT '...' #IntType
+    | name=BOOLEAN #BoolType
+    | name=INT #IntType
+    | name=VOID #VoidType
+    | name=STRING ('[' ']' {$isArray=true;})? #StringType
+    | name=ID #VarType
     ;
 
 methodDecl locals[boolean isPublic=false, boolean isStatic=false]
