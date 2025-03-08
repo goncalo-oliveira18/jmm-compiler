@@ -34,7 +34,8 @@ public enum Kind {
     ARRAY_ACCESS_EXPR,
     VAR_REF_EXPR,
     NEW_INT_ARRAY_EXPR,
-    ARRAY_EXPR;
+    ARRAY_EXPR,
+    METHOD_CALL;
 
 
     private final String name;

@@ -57,7 +57,7 @@ varDecl
 
 type locals[boolean isArray=false]
     : name=INT '[' ']' {$isArray=true;} #IntType
-    | name=INT '...' #IntType
+    | name=INT '...' {$isArray=true;} #IntType
     | name=BOOLEAN #BoolType
     | name=INT #IntType
     | name=VOID #VoidType
@@ -95,7 +95,7 @@ expr
     | NEW INT '[' expr ']' #NewIntArrayExpr
     | NEW name=ID '(' ')' #NewObjectExpr
     | expr op='.' LENGTH #LengthExpr
-    | expr '.' name=ID '(' (expr (',' expr)*)?')' #MethodCallExpr
+    | expr '.' name=ID '(' (expr (',' expr)*)?')' #MethodCall
     | op='!' expr #NotExpr
     | expr op=('*' | '/') expr #BinaryExpr
     | expr op=('+' | '-') expr #BinaryExpr
