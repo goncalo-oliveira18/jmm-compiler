@@ -33,7 +33,8 @@ public enum Kind {
     THIS_EXPR,
     ARRAY_ACCESS_EXPR,
     VAR_REF_EXPR,
-    NEW_INT_ARRAY_EXPR;
+    NEW_INT_ARRAY_EXPR,
+    ARRAY_EXPR;
 
 
     private final String name;
