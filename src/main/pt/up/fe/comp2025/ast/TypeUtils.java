@@ -61,6 +61,7 @@ public class TypeUtils {
             case Kind.BINARY_EXPR -> getBinaryExprType(expr, table);
             case Kind.NEW_INT_ARRAY_EXPR -> getNewIntArrayExprType(expr);
             case Kind.ARRAY_EXPR -> getArrayExprType(expr, table);
+            case Kind.METHOD_CALL -> getMethodCallType(expr, table);
             default -> throw new RuntimeException("Unsupported expression: " + expr);
         };
 
@@ -168,6 +169,16 @@ public class TypeUtils {
             return new Type(firstType.getName(), true);
         }
         throw new RuntimeException( arrayExpr + " isn't a valid array expression");
+    }
+
+    public static Type getMethodCallType(JmmNode methodCall, SymbolTable table) {
+        if((Kind.METHOD_CALL).check(methodCall)) {
+            if (methodCall.getChild(0).getKind().equals(Kind.THIS_EXPR.toString())) {
+                return table.getReturnType(methodCall.get("name"));
+            }
+            return new Type("unknown", false);
+        }
+        throw new RuntimeException( methodCall + " isn't a valid array expression");
     }
 
     public static boolean isTypeMatch(Type type1, Type type2, SymbolTable table) {
