@@ -17,17 +17,24 @@ public class Method extends AnalysisVisitor {
     }
 
     private Void visitMethod(JmmNode method, SymbolTable table) {
-        System.out.println(method);
-        System.out.println(method.get("name"));
-
         var params = method.getChildren(Kind.PARAM);
+        boolean varargFound = false;
 
+        for (var param : params) {
+            if (varargFound) {
+                addReport(
+                        Report.newError(
+                                Stage.SEMANTIC,
+                                method.getLine(),
+                                method.getColumn(),
+                                "A vararg type when used, must always be the type of the last parameter in a method declaration",
+                                null
+                        )
+                );
+            }
 
-        if (params.isEmpty()) return null;
-
-        System.out.println("AQUIIII");
-        System.out.println(params);
-        System.out.println(params.getFirst());
+            varargFound = Boolean.parseBoolean(param.getChildren(Kind.TYPE).getFirst().get("isVararg"));
+        }
 
         return null;
     }
