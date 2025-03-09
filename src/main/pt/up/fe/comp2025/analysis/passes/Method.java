@@ -7,6 +7,7 @@ import pt.up.fe.comp.jmm.report.Report;
 import pt.up.fe.comp.jmm.report.Stage;
 import pt.up.fe.comp2025.analysis.AnalysisVisitor;
 import pt.up.fe.comp2025.ast.Kind;
+import pt.up.fe.comp2025.ast.TypeUtils;
 
 import static pt.up.fe.comp2025.ast.TypeUtils.getSyntaxExprType;
 
@@ -54,11 +55,9 @@ public class Method extends AnalysisVisitor {
     }
 
     private Void visitMethodCall(JmmNode methodCall, SymbolTable table) {
-        System.out.println("AQUIII");
-        //System.out.println(methodCall.getChildren(Kind.EXPR));
-        var method_params = table.getParameters(methodCall.get("name"));
+        var methodParams = table.getParameters(methodCall.get("name"));
 
-        if (method_params == null) {
+        if (methodParams == null) {
             String message = String.format("Method %s is not defined", methodCall.get("name"));
             addReport(
                     Report.newError(
@@ -73,12 +72,76 @@ public class Method extends AnalysisVisitor {
             return null;
         }
 
-        System.out.println(method_params);
-        System.out.println("Fora");
+        int callArgsCount = methodCall.getChildren(Kind.EXPR).size() - 1;
+        int methodArgsCount = methodParams.size();
 
-        //var method = getMethod(methodCall);
+        for (int i = 0; i < methodArgsCount - 1; i++) {
+            var methodArg = methodParams.get(i);
+            var methodArgType = methodArg.getType();
 
+            var callArg = methodCall.getChildren(Kind.EXPR).get(i+1);
+            var callArgType = TypeUtils.getSyntaxExprType(callArg, table);
 
+            if (methodArgType != callArgType) {
+                String message = String.format("Argument of method %s in index %s mismatch types: %s and %s", methodCall.get("name"), i, methodArgType, callArgType);
+                addReport(
+                        Report.newError(
+                                Stage.SEMANTIC,
+                                methodCall.getLine(),
+                                methodCall.getColumn(),
+                                message,
+                                null
+                        )
+                );
+
+                return null;
+            }
+        }
+
+        var lastMethodArg = methodParams.getLast();
+        var lastMethodArgType = lastMethodArg.getType();
+
+        var maybeLastCallArg = methodCall.getChildren(Kind.EXPR).get(methodArgsCount);
+        var maybeLastCallArgType = TypeUtils.getSyntaxExprType(maybeLastCallArg, table);
+
+        if (lastMethodArgType != maybeLastCallArgType && lastMethodArgType.isArray()) {
+            var method = getMethod(methodCall);
+
+            if (!Boolean.parseBoolean(method.getChildren(Kind.PARAM).getLast().getChildren(Kind.TYPE).getFirst().get("isVararg"))) {
+                String message = String.format("Argument of method %s in index %s mismatch types: %s and %s", methodCall.get("name"), methodArgsCount, lastMethodArgType, maybeLastCallArgType);
+                addReport(
+                        Report.newError(
+                                Stage.SEMANTIC,
+                                methodCall.getLine(),
+                                methodCall.getColumn(),
+                                message,
+                                null
+                        )
+                );
+
+                return null;
+            }
+
+            for (int i = methodArgsCount; i < callArgsCount; i++) {
+                var callArg = methodCall.getChildren(Kind.EXPR).get(i+1);
+                var callArgType = TypeUtils.getSyntaxExprType(callArg, table);
+
+                if (!callArgType.getName().equals(lastMethodArgType.getName()) || callArgType.isArray()) {
+                    String message = String.format("Invalid use of vararg argument in method %s on index %s, found type: %s", methodCall.get("name"), i, callArgType);
+                    addReport(
+                            Report.newError(
+                                    Stage.SEMANTIC,
+                                    methodCall.getLine(),
+                                    methodCall.getColumn(),
+                                    message,
+                                    null
+                            )
+                    );
+
+                    return null;
+                }
+            }
+        }
 
         return null;
     }
