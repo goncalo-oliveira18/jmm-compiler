@@ -143,6 +143,21 @@ public class Method extends AnalysisVisitor {
             }
         }
 
+        else if (lastMethodArgType != maybeLastCallArgType) {
+            String message = String.format("Argument of method %s in index %s mismatch types: %s and %s", methodCall.get("name"), methodArgsCount, lastMethodArgType, maybeLastCallArgType);
+            addReport(
+                    Report.newError(
+                            Stage.SEMANTIC,
+                            methodCall.getLine(),
+                            methodCall.getColumn(),
+                            message,
+                            null
+                    )
+            );
+
+            return null;
+        }
+
         return null;
     }
 }
