@@ -58,13 +58,36 @@ public class Method extends AnalysisVisitor {
         var methodParams = table.getParameters(methodCall.get("name"));
 
         if (methodParams == null) {
-            String message = String.format("Method %s is not defined", methodCall.get("name"));
+            //If the method isn't defined in the table, we need to check if the caller is an imported class or if the method is inherited
+            Type methodType = getSyntaxExprType(methodCall, table);
+
+            //Defined method
+            if(!methodType.getName().equals("unknown")) {
+                throw new RuntimeException("Method " + methodCall.get("name") + " is not defined in the table but has type " + methodType.getName());
+            }
+
+            var callerVar = methodCall.getChild(0);
+            var callerVarType = TypeUtils.getSyntaxExprType(callerVar, table);
+
+            var methodClass = table.getClassName();
+            var methodSuperClass = table.getSuper();
+
+            //If the caller's type was imported
+            if(table.getImports().contains(callerVarType.getName())){
+                return null;
+            }
+            //ToDo Don't we need to check if callerVarType is the class type?
+            if(methodSuperClass != null && table.getImports().contains(methodSuperClass)){
+                return null;
+            }
+
+            // Create error report
             addReport(
                     Report.newError(
                             Stage.SEMANTIC,
                             methodCall.getLine(),
                             methodCall.getColumn(),
-                            message,
+                            "Undefined method " + methodCall.get("name") + " in class " + methodClass,
                             null
                     )
             );

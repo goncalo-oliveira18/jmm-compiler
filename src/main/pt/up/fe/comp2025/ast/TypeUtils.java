@@ -173,8 +173,11 @@ public class TypeUtils {
 
     public static Type getMethodCallType(JmmNode methodCall, SymbolTable table) {
         if((Kind.METHOD_CALL).check(methodCall)) {
-            if (methodCall.getChild(0).getKind().equals(Kind.THIS_EXPR.toString())) {
+            if(table.getReturnType(methodCall.get("name")) != null) {
                 return table.getReturnType(methodCall.get("name"));
+            }
+            if (methodCall.get("name").equals("length")) {
+                return new Type("int", false);
             }
             return new Type("unknown", false);
         }
