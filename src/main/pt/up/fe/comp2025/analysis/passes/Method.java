@@ -72,10 +72,6 @@ public class Method extends AnalysisVisitor {
             return null;
         }
 
-        boolean varargParamFound = Boolean.parseBoolean(getMethod(methodCall).getChildren(Kind.PARAM).getLast().getChildren(Kind.TYPE).getFirst().get("isVararg"));
-        boolean variableLengthArg = false;
-        String variableLengthArgType = null;
-
         int callArgsCount = methodCall.getChildren(Kind.EXPR).size() - 1;
         int methodArgsCount = methodParams.size();
 
@@ -93,6 +89,10 @@ public class Method extends AnalysisVisitor {
 
             return null;
         }
+
+        boolean varargParamFound = Boolean.parseBoolean(getMethod(methodCall).getChildren(Kind.PARAM).getLast().getChildren(Kind.TYPE).getFirst().get("isVararg"));
+        boolean variableLengthArg = false;
+        String variableLengthArgType = null;
 
         for (int i = 0; i < methodArgsCount; i++) {
             var methodArg = methodParams.get(i);
