@@ -72,10 +72,29 @@ public class Method extends AnalysisVisitor {
             return null;
         }
 
+        boolean varargParamFound = Boolean.parseBoolean(getMethod(methodCall).getChildren(Kind.PARAM).getLast().getChildren(Kind.TYPE).getFirst().get("isVararg"));
+        boolean variableLengthArg = false;
+        String variableLengthArgType = null;
+
         int callArgsCount = methodCall.getChildren(Kind.EXPR).size() - 1;
         int methodArgsCount = methodParams.size();
 
-        for (int i = 0; i < methodArgsCount - 1; i++) {
+        if (callArgsCount < methodArgsCount) {
+            String message = String.format("Method %s is not defined for %s arguments", methodCall.get("name"), callArgsCount);
+            addReport(
+                    Report.newError(
+                            Stage.SEMANTIC,
+                            methodCall.getLine(),
+                            methodCall.getColumn(),
+                            message,
+                            null
+                    )
+            );
+
+            return null;
+        }
+
+        for (int i = 0; i < methodArgsCount; i++) {
             var methodArg = methodParams.get(i);
             var methodArgType = methodArg.getType();
 
@@ -83,51 +102,13 @@ public class Method extends AnalysisVisitor {
             var callArgType = TypeUtils.getSyntaxExprType(callArg, table);
 
             if (methodArgType != callArgType) {
-                String message = String.format("Argument of method %s in index %s mismatch types: %s and %s", methodCall.get("name"), i, methodArgType, callArgType);
-                addReport(
-                        Report.newError(
-                                Stage.SEMANTIC,
-                                methodCall.getLine(),
-                                methodCall.getColumn(),
-                                message,
-                                null
-                        )
-                );
-
-                return null;
-            }
-        }
-
-        var lastMethodArg = methodParams.getLast();
-        var lastMethodArgType = lastMethodArg.getType();
-
-        var maybeLastCallArg = methodCall.getChildren(Kind.EXPR).get(methodArgsCount);
-        var maybeLastCallArgType = TypeUtils.getSyntaxExprType(maybeLastCallArg, table);
-
-        if (lastMethodArgType != maybeLastCallArgType && lastMethodArgType.isArray()) {
-            var method = getMethod(methodCall);
-
-            if (!Boolean.parseBoolean(method.getChildren(Kind.PARAM).getLast().getChildren(Kind.TYPE).getFirst().get("isVararg"))) {
-                String message = String.format("Argument of method %s in index %s mismatch types: %s and %s", methodCall.get("name"), methodArgsCount, lastMethodArgType, maybeLastCallArgType);
-                addReport(
-                        Report.newError(
-                                Stage.SEMANTIC,
-                                methodCall.getLine(),
-                                methodCall.getColumn(),
-                                message,
-                                null
-                        )
-                );
-
-                return null;
-            }
-
-            for (int i = methodArgsCount; i < callArgsCount; i++) {
-                var callArg = methodCall.getChildren(Kind.EXPR).get(i+1);
-                var callArgType = TypeUtils.getSyntaxExprType(callArg, table);
-
-                if (!callArgType.getName().equals(lastMethodArgType.getName()) || callArgType.isArray()) {
-                    String message = String.format("Invalid use of vararg argument in method %s on index %s, found type: %s", methodCall.get("name"), i, callArgType);
+                // This condition is for checking if the evaluated arg could be a valid vararg
+                if (i == methodArgsCount - 1 && varargParamFound && !callArgType.isArray() && methodArgType.getName().equals(callArgType.getName())) {
+                    variableLengthArg = true;
+                    variableLengthArgType = callArgType.getName();
+                }
+                else {
+                    String message = String.format("Argument of method %s in index %s mismatch types: %s and %s", methodCall.get("name"), i, methodArgType, callArgType);
                     addReport(
                             Report.newError(
                                     Stage.SEMANTIC,
@@ -143,8 +124,29 @@ public class Method extends AnalysisVisitor {
             }
         }
 
-        else if (lastMethodArgType != maybeLastCallArgType) {
-            String message = String.format("Argument of method %s in index %s mismatch types: %s and %s", methodCall.get("name"), methodArgsCount, lastMethodArgType, maybeLastCallArgType);
+        if (variableLengthArg && callArgsCount > methodArgsCount) {
+            for (int i = methodArgsCount; i < callArgsCount; i++) {
+                var callArg = methodCall.getChildren(Kind.EXPR).get(i+1);
+                var callArgType = TypeUtils.getSyntaxExprType(callArg, table);
+
+                if (!callArgType.getName().equals(variableLengthArgType) || callArgType.isArray()) {
+                    String message = String.format("Invalid use of vararg argument in method %s on index %s, found type: %s", methodCall.get("name"), i, callArgType);
+                    addReport(
+                            Report.newError(
+                                    Stage.SEMANTIC,
+                                    methodCall.getLine(),
+                                    methodCall.getColumn(),
+                                    message,
+                                    null
+                            )
+                    );
+
+                    return null;
+                }
+            }
+        }
+        else if (callArgsCount > methodArgsCount) {
+            String message = String.format("Method %s is not defined for %s arguments", methodCall.get("name"), callArgsCount);
             addReport(
                     Report.newError(
                             Stage.SEMANTIC,
@@ -154,8 +156,6 @@ public class Method extends AnalysisVisitor {
                             null
                     )
             );
-
-            return null;
         }
 
         return null;
