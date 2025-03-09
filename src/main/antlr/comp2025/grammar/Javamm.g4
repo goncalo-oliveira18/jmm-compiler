@@ -55,9 +55,9 @@ varDecl
     : typename=type name=ID ';'
     ;
 
-type locals[boolean isArray=false]
+type locals[boolean isArray=false, boolean isVararg=false]
     : name=INT '[' ']' {$isArray=true;} #IntType
-    | name=INT '...' {$isArray=true;} #IntType
+    | name=INT '...' {$isArray=true;} {$isVararg=true;} #IntType
     | name=BOOLEAN #BoolType
     | name=INT #IntType
     | name=VOID #VoidType
@@ -77,7 +77,7 @@ methodDecl locals[boolean isPublic=false, boolean isStatic=false]
     ;
 
 param
-    : type name=ID
+    : typename=type name=ID
     ;
 
 stmt
