@@ -34,7 +34,6 @@ public class JmmAnalysisImpl implements JmmAnalysis {
         // Add your analysis passes here
         analysisVisitors.add(new ThisInStaticMethod());
         analysisVisitors.add(new UndeclaredVariable());
-        analysisVisitors.add(new ArrayAccess());
         analysisVisitors.add(new Operations());
         analysisVisitors.add(new AssignmentType());
         analysisVisitors.add(new ControlFlowTypeChecking());

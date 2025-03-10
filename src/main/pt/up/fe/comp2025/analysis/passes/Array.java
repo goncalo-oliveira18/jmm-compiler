@@ -15,6 +15,7 @@ public class Array extends AnalysisVisitor {
     @Override
     public void buildVisitor() {
         addVisit(Kind.ARRAY_EXPR, this::visitArrayExpr);
+        addVisit(Kind.ARRAY_ACCESS_EXPR, this::visitArrayAccessExpr);
     }
 
     private Void visitArrayExpr(JmmNode thisExpr, SymbolTable table) {
@@ -40,4 +41,37 @@ public class Array extends AnalysisVisitor {
 
         return null;
     }
+
+
+    private Void visitArrayAccessExpr(JmmNode thisExpr, SymbolTable table) {
+        var currentMethod = thisExpr.getAncestor(Kind.METHOD_DECL).orElseThrow();
+        var varType = TypeUtils.getSyntaxExprType(thisExpr.getChild(0), table);
+        var indexType = TypeUtils.getSyntaxExprType(thisExpr.getChild(1), table);
+
+        if(!varType.equals(TypeUtils.newArrayType())){
+            addReport(
+                    Report.newError(
+                            Stage.SEMANTIC,
+                            thisExpr.getLine(),
+                            thisExpr.getColumn(),
+                            "Array access must be done on an array.",
+                            null
+                    )
+            );
+        }
+        if(!indexType.equals(TypeUtils.newIntType())){
+            addReport(
+                    Report.newError(
+                            Stage.SEMANTIC,
+                            thisExpr.getLine(),
+                            thisExpr.getColumn(),
+                            " Array access index must be an integer.",
+                            null
+                    )
+            );
+        }
+
+        return null;
+    }
+
 }

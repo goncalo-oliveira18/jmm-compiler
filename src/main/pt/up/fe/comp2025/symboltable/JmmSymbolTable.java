@@ -87,5 +87,4 @@ public class JmmSymbolTable extends AJmmSymbolTable {
         return print();
     }
 
-
 }
