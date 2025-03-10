@@ -38,6 +38,7 @@ public class JmmAnalysisImpl implements JmmAnalysis {
         analysisVisitors.add(new AssignmentType());
         analysisVisitors.add(new ControlFlowTypeChecking());
         analysisVisitors.add(new Array());
+        analysisVisitors.add(new ArrayAccess());
         analysisVisitors.add(new Method());
 
         return analysisVisitors;

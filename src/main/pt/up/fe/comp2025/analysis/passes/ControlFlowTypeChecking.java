@@ -17,7 +17,8 @@ public class ControlFlowTypeChecking  extends AnalysisVisitor {
     }
 
     private Void visitIfElseStmt(JmmNode thisExpr, SymbolTable table) {
-        var conditionType = TypeUtils.getSyntaxExprType(thisExpr.getChild(0), table);
+        TypeUtils typeUtils = new TypeUtils(table);
+        var conditionType = typeUtils.getSyntaxExprType(thisExpr.getChild(0));
         if(!conditionType.equals(TypeUtils.newBooleanType())) {
             addReport(
                     Report.newError(
@@ -33,7 +34,8 @@ public class ControlFlowTypeChecking  extends AnalysisVisitor {
     }
 
     private Void visitWhileStmt(JmmNode thisExpr, SymbolTable table) {
-        var conditionType = TypeUtils.getSyntaxExprType(thisExpr.getChild(0), table);
+        TypeUtils typeUtils = new TypeUtils(table);
+        var conditionType = typeUtils.getSyntaxExprType(thisExpr.getChild(0));
         if(!conditionType.equals(TypeUtils.newBooleanType())) {
             addReport(
                     Report.newError(
