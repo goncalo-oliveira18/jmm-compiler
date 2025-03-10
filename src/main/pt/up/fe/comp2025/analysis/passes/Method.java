@@ -9,7 +9,6 @@ import pt.up.fe.comp2025.analysis.AnalysisVisitor;
 import pt.up.fe.comp2025.ast.Kind;
 import pt.up.fe.comp2025.ast.TypeUtils;
 
-import static pt.up.fe.comp2025.ast.TypeUtils.getSyntaxExprType;
 
 public class Method extends AnalysisVisitor {
     @Override
@@ -56,10 +55,11 @@ public class Method extends AnalysisVisitor {
 
     private Void visitMethodCall(JmmNode methodCall, SymbolTable table) {
         var methodParams = table.getParameters(methodCall.get("name"));
+        TypeUtils typeUtils = new TypeUtils(table);
 
         if (methodParams == null) {
             //If the method isn't defined in the table, we need to check if the caller is an imported class or if the method is inherited
-            Type methodType = getSyntaxExprType(methodCall, table);
+            Type methodType = typeUtils.getSyntaxExprType(methodCall);
 
             //Defined method
             if(!methodType.getName().equals("unknown")) {
@@ -67,7 +67,7 @@ public class Method extends AnalysisVisitor {
             }
 
             var callerVar = methodCall.getChild(0);
-            var callerVarType = TypeUtils.getSyntaxExprType(callerVar, table);
+            var callerVarType = typeUtils.getSyntaxExprType(callerVar);
 
             var methodClass = table.getClassName();
             var methodSuperClass = table.getSuper();
@@ -122,7 +122,7 @@ public class Method extends AnalysisVisitor {
             var methodArgType = methodArg.getType();
 
             var callArg = methodCall.getChildren(Kind.EXPR).get(i+1);
-            var callArgType = TypeUtils.getSyntaxExprType(callArg, table);
+            var callArgType = typeUtils.getSyntaxExprType(callArg);
 
             if (methodArgType != callArgType) {
                 // This condition is for checking if the evaluated arg could be a valid vararg
@@ -150,7 +150,7 @@ public class Method extends AnalysisVisitor {
         if (variableLengthArg && callArgsCount > methodArgsCount) {
             for (int i = methodArgsCount; i < callArgsCount; i++) {
                 var callArg = methodCall.getChildren(Kind.EXPR).get(i+1);
-                var callArgType = TypeUtils.getSyntaxExprType(callArg, table);
+                var callArgType = typeUtils.getSyntaxExprType(callArg);
 
                 if (!callArgType.getName().equals(variableLengthArgType) || callArgType.isArray()) {
                     String message = String.format("Invalid use of vararg argument in method %s on index %s, found type: %s", methodCall.get("name"), i, callArgType);

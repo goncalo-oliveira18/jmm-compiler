@@ -16,10 +16,11 @@ public class AssignmentType extends AnalysisVisitor {
     }
 
     private Void visitAssignStatementExpr(JmmNode thisExpr, SymbolTable table) {
-        var var1Type = TypeUtils.getSyntaxExprType(thisExpr.getChild(0), table);
-        var var2Type = TypeUtils.getSyntaxExprType(thisExpr.getChild(1), table);
+        TypeUtils typeUtils = new TypeUtils(table);
+        var var1Type = typeUtils.getSyntaxExprType(thisExpr.getChild(0));
+        var var2Type = typeUtils.getSyntaxExprType(thisExpr.getChild(1));
         System.out.println("ASSIGN STATEMENT:" + var1Type + " " + var2Type);
-        if(!TypeUtils.isTypeMatch(var1Type, var2Type, table)){
+        if(!typeUtils.isTypeMatch(var1Type, var2Type)){
             addReport(
                 Report.newError(
                     Stage.SEMANTIC,

@@ -9,7 +9,6 @@ import pt.up.fe.comp2025.analysis.AnalysisVisitor;
 import pt.up.fe.comp2025.ast.Kind;
 import pt.up.fe.comp2025.ast.TypeUtils;
 
-import static pt.up.fe.comp2025.ast.TypeUtils.getSyntaxExprType;
 
 public class Array extends AnalysisVisitor {
     @Override
@@ -18,12 +17,13 @@ public class Array extends AnalysisVisitor {
     }
 
     private Void visitArrayExpr(JmmNode thisExpr, SymbolTable table) {
+        TypeUtils typeUtils = new TypeUtils(table);
         if (thisExpr.getChildren().isEmpty()) return null;
 
-        Type firstType = getSyntaxExprType(thisExpr.getChildren().getFirst(), table);
+        Type firstType = typeUtils.getSyntaxExprType(thisExpr.getChildren().getFirst());
 
         for (var child : thisExpr.getChildren()) {
-            Type currentType = getSyntaxExprType(child, table);
+            Type currentType = typeUtils.getSyntaxExprType(child);
             if (!currentType.equals(firstType)) {
                 String message = String.format("Array elements must be of the same type. Multiple found: %s and %s", firstType.getName(), currentType.getName());
                 addReport(

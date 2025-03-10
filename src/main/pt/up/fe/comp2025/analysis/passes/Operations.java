@@ -10,8 +10,6 @@ import pt.up.fe.comp2025.ast.Kind;
 import pt.up.fe.comp2025.ast.TypeUtils;
 
 
-import static pt.up.fe.comp2025.ast.TypeUtils.getSyntaxExprType;
-
 public class Operations extends AnalysisVisitor {
     @Override
     public void buildVisitor() {
@@ -19,13 +17,14 @@ public class Operations extends AnalysisVisitor {
     }
 
     private Void visitBinaryOperation(JmmNode binaryExp, SymbolTable table) {
+        TypeUtils typeUtils = new TypeUtils(table);
         var left = binaryExp.getChild(0);
         var right = binaryExp.getChild(1);
         var op = binaryExp.get("op");
         String message = "";
 
-        Type leftType = getSyntaxExprType(left, table);
-        Type rightType = getSyntaxExprType(right, table);
+        Type leftType = typeUtils.getSyntaxExprType(left);
+        Type rightType = typeUtils.getSyntaxExprType(right);
 
         if (leftType.isArray() || rightType.isArray()) {
             addReport(

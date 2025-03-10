@@ -1,6 +1,7 @@
 package pt.up.fe.comp2025.analysis.passes;
 
 import pt.up.fe.comp.jmm.analysis.table.SymbolTable;
+import pt.up.fe.comp.jmm.analysis.table.Type;
 import pt.up.fe.comp.jmm.ast.JmmNode;
 import pt.up.fe.comp.jmm.report.Report;
 import pt.up.fe.comp.jmm.report.Stage;
@@ -16,9 +17,10 @@ public class ArrayAccess extends AnalysisVisitor {
     }
 
     private Void visitArrayAccessExpr(JmmNode thisExpr, SymbolTable table) {
+        TypeUtils typeUtils = new TypeUtils(table);
         var currentMethod = thisExpr.getAncestor(Kind.METHOD_DECL).orElseThrow();
-        var varType = TypeUtils.getSyntaxExprType(thisExpr.getChild(0), table);
-        var indexType = TypeUtils.getSyntaxExprType(thisExpr.getChild(1), table);
+        var varType = typeUtils.getSyntaxExprType(thisExpr.getChild(0));
+        var indexType = typeUtils.getSyntaxExprType(thisExpr.getChild(1));
 
         if(!varType.equals(TypeUtils.newArrayType())){
             addReport(
