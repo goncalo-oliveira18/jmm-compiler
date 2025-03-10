@@ -16,12 +16,14 @@ public class ArrayAccess extends AnalysisVisitor {
         addVisit(Kind.ARRAY_ACCESS_EXPR, this::visitArrayAccessExpr);
     }
 
+    // Checks if accesses to arrays are done correctly
     private Void visitArrayAccessExpr(JmmNode thisExpr, SymbolTable table) {
         TypeUtils typeUtils = new TypeUtils(table);
         var currentMethod = thisExpr.getAncestor(Kind.METHOD_DECL).orElseThrow();
         var varType = typeUtils.getSyntaxExprType(thisExpr.getChild(0));
         var indexType = typeUtils.getSyntaxExprType(thisExpr.getChild(1));
 
+        // checks if type of the array is valid
         if(!varType.equals(TypeUtils.newArrayType())){
             addReport(
                 Report.newError(
@@ -33,6 +35,7 @@ public class ArrayAccess extends AnalysisVisitor {
                 )
             );
         }
+        // checks if the index type is an int
         if(!indexType.equals(TypeUtils.newIntType())){
             addReport(
                     Report.newError(

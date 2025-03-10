@@ -17,6 +17,7 @@ public class Method extends AnalysisVisitor {
         addVisit(Kind.METHOD_CALL, this::visitMethodCall);
     }
 
+    // Checks if vararg argument was used and was not the last argument
     private Void visitMethod(JmmNode method, SymbolTable table) {
         var params = method.getChildren(Kind.PARAM);
         boolean varargFound = false;
@@ -54,11 +55,13 @@ public class Method extends AnalysisVisitor {
     }
 
     private Void visitMethodCall(JmmNode methodCall, SymbolTable table) {
+        // gets the arguments of the method
         var methodParams = table.getParameters(methodCall.get("name"));
+
         TypeUtils typeUtils = new TypeUtils(table);
 
         if (methodParams == null) {
-            //If the method isn't defined in the table, we need to check if the caller is an imported class or if the method is inherited
+            // If the method isn't defined in the table, we need to check if the caller is an imported class or if the method is inherited
             Type methodType = typeUtils.getSyntaxExprType(methodCall);
 
             //Defined method
@@ -95,9 +98,10 @@ public class Method extends AnalysisVisitor {
             return null;
         }
 
-        int callArgsCount = methodCall.getChildren(Kind.EXPR).size() - 1;
+        int callArgsCount = methodCall.getChildren(Kind.EXPR).size() - 1; // Subtract 1, as the first children will be the object on which the method was called
         int methodArgsCount = methodParams.size();
 
+        // Checks if method was called with the right number of arguments.
         if (callArgsCount < methodArgsCount) {
             String message = String.format("Method %s is not defined for %s arguments", methodCall.get("name"), callArgsCount);
             addReport(
@@ -109,7 +113,6 @@ public class Method extends AnalysisVisitor {
                             null
                     )
             );
-
             return null;
         }
 

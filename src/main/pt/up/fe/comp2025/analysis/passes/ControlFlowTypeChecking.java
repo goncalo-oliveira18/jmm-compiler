@@ -16,6 +16,7 @@ public class ControlFlowTypeChecking  extends AnalysisVisitor {
         addVisit(Kind.WHILE_STMT, this::visitWhileStmt);
     }
 
+    // Checks if the expression in the if(XX) is a boolean result
     private Void visitIfElseStmt(JmmNode thisExpr, SymbolTable table) {
         TypeUtils typeUtils = new TypeUtils(table);
         var conditionType = typeUtils.getSyntaxExprType(thisExpr.getChild(0));
@@ -33,6 +34,7 @@ public class ControlFlowTypeChecking  extends AnalysisVisitor {
         return null;
     }
 
+    // Checks if the expression in the while loop is a boolean
     private Void visitWhileStmt(JmmNode thisExpr, SymbolTable table) {
         TypeUtils typeUtils = new TypeUtils(table);
         var conditionType = typeUtils.getSyntaxExprType(thisExpr.getChild(0));
@@ -49,6 +51,5 @@ public class ControlFlowTypeChecking  extends AnalysisVisitor {
         }
         return null;
     }
-
 
 }

@@ -16,6 +16,7 @@ public class Array extends AnalysisVisitor {
         addVisit(Kind.ARRAY_EXPR, this::visitArrayExpr);
     }
 
+    // Checks if all elements of the array are of the type of the array
     private Void visitArrayExpr(JmmNode thisExpr, SymbolTable table) {
         TypeUtils typeUtils = new TypeUtils(table);
         if (thisExpr.getChildren().isEmpty()) return null;

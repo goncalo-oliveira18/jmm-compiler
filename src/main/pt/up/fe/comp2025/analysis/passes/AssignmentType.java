@@ -15,6 +15,7 @@ public class AssignmentType extends AnalysisVisitor {
         addVisit(Kind.ASSIGN_STMT, this::visitAssignStatementExpr);
     }
 
+    // Checks if the data that is being assigned to the variable corresponds to the type asked for
     private Void visitAssignStatementExpr(JmmNode thisExpr, SymbolTable table) {
         TypeUtils typeUtils = new TypeUtils(table);
         var var1Type = typeUtils.getSyntaxExprType(thisExpr.getChild(0));
