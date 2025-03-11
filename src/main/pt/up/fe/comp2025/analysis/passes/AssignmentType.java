@@ -20,8 +20,8 @@ public class AssignmentType extends AnalysisVisitor {
 
     // Checks if the data that is being assigned to the variable corresponds to the type asked for
     private Void visitAssignStatementExpr(JmmNode thisExpr, SymbolTable table) {
-        var var1Type = getSyntaxExprType(thisExpr.getChild(0));
-        var var2Type = getSyntaxExprType(thisExpr.getChild(1));
+        var var1Type = getSyntaxExprType(thisExpr.getChild(0), table);
+        var var2Type = getSyntaxExprType(thisExpr.getChild(1), table);
         System.out.println("ASSIGN STATEMENT:" + var1Type + " " + var2Type);
         if(!isTypeMatch(var1Type, var2Type, table)){
             addReport(

@@ -21,8 +21,8 @@ public class ArrayAccess extends AnalysisVisitor {
     // Checks if accesses to arrays are done correctly
     private Void visitArrayAccessExpr(JmmNode thisExpr, SymbolTable table) {
         var currentMethod = thisExpr.getAncestor(Kind.METHOD_DECL).orElseThrow();
-        var varType = getSyntaxExprType(thisExpr.getChild(0));
-        var indexType = getSyntaxExprType(thisExpr.getChild(1));
+        var varType = getSyntaxExprType(thisExpr.getChild(0), table);
+        var indexType = getSyntaxExprType(thisExpr.getChild(1), table);
 
         // checks if type of the array is valid
         if(!varType.equals(TypeUtils.newArrayType())){

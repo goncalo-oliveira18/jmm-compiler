@@ -24,8 +24,8 @@ public class Operations extends AnalysisVisitor {
         var op = binaryExp.get("op");
         String message = "";
 
-        Type leftType = getSyntaxExprType(left);
-        Type rightType = getSyntaxExprType(right);
+        Type leftType = getSyntaxExprType(left, table);
+        Type rightType = getSyntaxExprType(right, table);
 
         if (leftType.isArray() || rightType.isArray()) {
             addReport(

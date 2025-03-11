@@ -22,10 +22,10 @@ public class Array extends AnalysisVisitor {
     private Void visitArrayExpr(JmmNode thisExpr, SymbolTable table) {
         if (thisExpr.getChildren().isEmpty()) return null;
 
-        Type firstType = getSyntaxExprType(thisExpr.getChildren().getFirst());
+        Type firstType = getSyntaxExprType(thisExpr.getChildren().getFirst(), table);
 
         for (var child : thisExpr.getChildren()) {
-            Type currentType = getSyntaxExprType(child);
+            Type currentType = getSyntaxExprType(child, table);
             if (!currentType.equals(firstType)) {
                 String message = String.format("Array elements must be of the same type. Multiple found: %s and %s", firstType.getName(), currentType.getName());
                 addReport(
