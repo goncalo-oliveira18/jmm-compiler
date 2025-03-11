@@ -25,7 +25,7 @@ public class ArrayAccess extends AnalysisVisitor {
         var indexType = getSyntaxExprType(thisExpr.getChild(1));
 
         // checks if type of the array is valid
-        if(!varType.equals(TypeUtils.newArrayType())){
+        if(!varType.isArray()){
             addReport(
                 Report.newError(
                     Stage.SEMANTIC,
