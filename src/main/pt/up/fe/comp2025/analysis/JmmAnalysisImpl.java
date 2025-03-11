@@ -11,6 +11,7 @@ import pt.up.fe.comp.jmm.report.ReportType;
 import pt.up.fe.comp.jmm.report.Stage;
 import pt.up.fe.comp2025.analysis.passes.*;
 import pt.up.fe.comp2025.ast.Kind;
+import pt.up.fe.comp2025.ast.TypeUtils;
 import pt.up.fe.comp2025.symboltable.JmmSymbolTableBuilder;
 
 import java.util.ArrayList;
@@ -50,6 +51,8 @@ public class JmmAnalysisImpl implements JmmAnalysis {
 
         var symbolTableBuilder = new JmmSymbolTableBuilder();
         SymbolTable table = symbolTableBuilder.build(rootNode);
+
+        TypeUtils.setTable(table);
 
         List<Report> reports = symbolTableBuilder.getReports();
 

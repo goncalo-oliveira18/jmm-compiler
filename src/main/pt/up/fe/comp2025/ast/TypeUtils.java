@@ -13,12 +13,14 @@ import java.util.Optional;
  * Utility methods regarding types.
  */
 public class TypeUtils {
+    private static SymbolTable table;
 
+    public TypeUtils(SymbolTable newTable) {
+        table = newTable;
+    }
 
-    private final JmmSymbolTable table;
-
-    public TypeUtils(SymbolTable table) {
-        this.table = (JmmSymbolTable) table;
+    public static void setTable(SymbolTable newTable) {
+        table = newTable;
     }
 
     public static Type newIntType() {
@@ -44,24 +46,24 @@ public class TypeUtils {
      * @param expr
      * @return
      */
-    public static Type getSyntaxExprType(JmmNode expr) {
+    /*public static Type getSyntaxExprType(JmmNode expr) {
         var typeNode = expr.getChild(0);
         return new Type(typeNode.get("name"), typeNode.get("isArray").equals("true"));
-    }
+    }*/
 
     //ToDo better name
-    public static Type getSyntaxExprType(JmmNode expr, SymbolTable table) {
+    public static Type getSyntaxExprType(JmmNode expr) {
         return switch (Kind.fromString(expr.getKind())) {
             case Kind.VAR_DECL -> getVarDeclType(expr);
-            case Kind.VAR_REF_EXPR -> getVarRefType(expr, table);
+            case Kind.VAR_REF_EXPR -> getVarRefType(expr);
             case Kind.INTEGER_LITERAL -> getIntegerLiteralType(expr);
             case Kind.BOOLEAN_LITERAL -> getBooleanLiteralType(expr);
             case Kind.NEW_OBJECT_EXPR -> getNewObjectExprType(expr);
-            case Kind.THIS_EXPR ->  getThisExprType(expr, table);
-            case Kind.BINARY_EXPR -> getBinaryExprType(expr, table);
+            case Kind.THIS_EXPR ->  getThisExprType(expr);
+            case Kind.BINARY_EXPR -> getBinaryExprType(expr);
             case Kind.NEW_INT_ARRAY_EXPR -> getNewIntArrayExprType(expr);
-            case Kind.ARRAY_EXPR -> getArrayExprType(expr, table);
-            case Kind.METHOD_CALL -> getMethodCallType(expr, table);
+            case Kind.ARRAY_EXPR -> getArrayExprType(expr);
+            case Kind.METHOD_CALL -> getMethodCallType(expr);
             default -> throw new RuntimeException("Unsupported expression: " + expr);
         };
 
@@ -73,7 +75,7 @@ public class TypeUtils {
         throw new RuntimeException(expr + " isn't a valid new int array expression");
     }
 
-    public static Type getBinaryExprType(JmmNode expr, SymbolTable table){
+    public static Type getBinaryExprType(JmmNode expr){
         if(Kind.BINARY_EXPR.check(expr)) {
             String op = expr.get("op");
             if (Objects.equals(op, "+") || Objects.equals(op, "-") || Objects.equals(op, "*") || Objects.equals(op, "/")) {
@@ -86,7 +88,7 @@ public class TypeUtils {
 
     }
 
-    public static Type getThisExprType(JmmNode expr, SymbolTable table) {
+    public static Type getThisExprType(JmmNode expr) {
         if((Kind.THIS_EXPR).check(expr)) {
             return new Type(table.getClassName(), false);
         }
@@ -117,7 +119,7 @@ public class TypeUtils {
         }
         throw new RuntimeException( varDecl + " isn't a valid variable declaration");
     }
-    public static Type getVarRefType(JmmNode varRef, SymbolTable table) {
+    public static Type getVarRefType(JmmNode varRef) {
         System.out.println("VAR REF: " + varRef);
         if(varRef.hasAttribute("type")) {
             return varRef.getObject("type", Type.class);
@@ -160,18 +162,18 @@ public class TypeUtils {
         throw new RuntimeException( varRef + " isn't a valid variable reference");
     }
 
-    public static Type getArrayExprType(JmmNode arrayExpr, SymbolTable table) {
+    public static Type getArrayExprType(JmmNode arrayExpr) {
         if((Kind.ARRAY_EXPR).check(arrayExpr)) {
             if (arrayExpr.getChildren().isEmpty()) return new Type("empty", true);
 
-            Type firstType = getSyntaxExprType(arrayExpr.getChildren().getFirst(), table);
+            Type firstType = getSyntaxExprType(arrayExpr.getChildren().getFirst());
 
             return new Type(firstType.getName(), true);
         }
         throw new RuntimeException( arrayExpr + " isn't a valid array expression");
     }
 
-    public static Type getMethodCallType(JmmNode methodCall, SymbolTable table) {
+    public static Type getMethodCallType(JmmNode methodCall) {
         if((Kind.METHOD_CALL).check(methodCall)) {
             if(table.getReturnType(methodCall.get("name")) != null) {
                 return table.getReturnType(methodCall.get("name"));
@@ -184,7 +186,7 @@ public class TypeUtils {
         throw new RuntimeException( methodCall + " isn't a valid array expression");
     }
 
-    public static boolean isTypeMatch(Type type1, Type type2, SymbolTable table) {
+    public static boolean isTypeMatch(Type type1, Type type2) {
         if(type1.equals(type2)){
             return true;
         }

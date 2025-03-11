@@ -20,7 +20,7 @@ public class ControlFlowTypeChecking  extends AnalysisVisitor {
 
     // Checks if the expression in the if(XX) is a boolean result
     private Void visitIfElseStmt(JmmNode thisExpr, SymbolTable table) {
-        var conditionType = getSyntaxExprType(thisExpr.getChild(0), table);
+        var conditionType = getSyntaxExprType(thisExpr.getChild(0));
         if(!conditionType.equals(TypeUtils.newBooleanType())) {
             addReport(
                     Report.newError(
@@ -37,7 +37,7 @@ public class ControlFlowTypeChecking  extends AnalysisVisitor {
 
     // Checks if the expression in the while loop is a boolean
     private Void visitWhileStmt(JmmNode thisExpr, SymbolTable table) {
-        var conditionType = getSyntaxExprType(thisExpr.getChild(0), table);
+        var conditionType = getSyntaxExprType(thisExpr.getChild(0));
         if(!conditionType.equals(TypeUtils.newBooleanType())) {
             addReport(
                     Report.newError(
