@@ -21,7 +21,7 @@ LENGTH: 'length';
 
 /* Type */
 INT : 'int' ;
-STRING : 'String' ;
+//STRING : 'String' ;
 BOOLEAN : 'boolean' ;
 
 
@@ -61,7 +61,7 @@ type locals[boolean isArray=false, boolean isVararg=false]
     | name=BOOLEAN #BoolType
     | name=INT #IntType
     | name=VOID #VoidType
-    | name=STRING ('[' ']' {$isArray=true;})? #StringType
+    | name=ID ('[' ']' {$isArray=true;})? #IdArray
     | name=ID #VarType
     ;
 
