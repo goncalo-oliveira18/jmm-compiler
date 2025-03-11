@@ -116,10 +116,29 @@ public class Method extends AnalysisVisitor {
             return null;
         }
 
+        // The last argument of the method is not a vararg, and there are too many arguments sent
+        // This check is done after, as the code crashes when not valid, but this is a more concise check that returns a report of the error.
+        if (!Boolean.parseBoolean(getMethod(methodCall).getChildren(Kind.PARAM).getLast().getChildren(Kind.TYPE).getFirst().get("isVararg")) && callArgsCount > methodArgsCount) {
+            // Erro -> demasiados argumentos passados.
+            String message = String.format("Method %s is not defined for %s arguments. Max number is %s. The last argument is not a vararg.", methodCall.get("name"), callArgsCount, methodArgsCount);
+            addReport(
+                    Report.newError(
+                            Stage.SEMANTIC,
+                            methodCall.getLine(),
+                            methodCall.getColumn(),
+                            message,
+                            null
+                    )
+            );
+            return null;
+        }
+
+        // varargParamFound is true if the last argument is a vararg
         boolean varargParamFound = Boolean.parseBoolean(getMethod(methodCall).getChildren(Kind.PARAM).getLast().getChildren(Kind.TYPE).getFirst().get("isVararg"));
         boolean variableLengthArg = false;
         String variableLengthArgType = null;
 
+        // This checks if the type of the arguments match the method declaration
         for (int i = 0; i < methodArgsCount; i++) {
             var methodArg = methodParams.get(i);
             var methodArgType = methodArg.getType();
@@ -127,6 +146,7 @@ public class Method extends AnalysisVisitor {
             var callArg = methodCall.getChildren(Kind.EXPR).get(i+1);
             var callArgType = typeUtils.getSyntaxExprType(callArg);
 
+            // TODO: Improve the if(i == methodArgsCount ....) the isArray() looks unnecessary and may cause errors
             if (methodArgType != callArgType) {
                 // This condition is for checking if the evaluated arg could be a valid vararg
                 if (i == methodArgsCount - 1 && varargParamFound && !callArgType.isArray() && methodArgType.getName().equals(callArgType.getName())) {
@@ -150,6 +170,7 @@ public class Method extends AnalysisVisitor {
             }
         }
 
+        // Checks that if there  is a vararg, if the arguments afterwards are all of the same type of the vararg type (and not an array!)
         if (variableLengthArg && callArgsCount > methodArgsCount) {
             for (int i = methodArgsCount; i < callArgsCount; i++) {
                 var callArg = methodCall.getChildren(Kind.EXPR).get(i+1);
@@ -172,6 +193,7 @@ public class Method extends AnalysisVisitor {
             }
         }
         else if (callArgsCount > methodArgsCount) {
+            // There are too few arguments for the method called.
             String message = String.format("Method %s is not defined for %s arguments", methodCall.get("name"), callArgsCount);
             addReport(
                     Report.newError(
