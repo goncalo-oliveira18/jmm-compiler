@@ -26,10 +26,12 @@ public class TypeUtils {
     public static Type newIntType() {
         return new Type("int", false);
     }
-    public static Type newArrayType() {
-        return new Type("int", true);
+    public static Type newArrayType(JmmNode expr) {
+        return new Type(expr.get("name"), true);
     }
     public static Type newBooleanType() {return new Type("boolean", false);}
+
+    public static Type newVoidType() {return new Type("void", false);}
 
     public static Type convertType(JmmNode typeNode) {
 
@@ -62,6 +64,10 @@ public class TypeUtils {
             case Kind.NEW_INT_ARRAY_EXPR -> getNewIntArrayExprType(expr);
             case Kind.ARRAY_EXPR -> getArrayExprType(expr);
             case Kind.METHOD_CALL -> getMethodCallType(expr);
+            case Kind.INT_TYPE -> getNewIntExprType(expr);
+            case Kind.ID -> getNewIdType(expr);
+            case Kind.VOID_TYPE -> newVoidType();
+            case Kind.BOOL_TYPE -> newBooleanType();
             default -> throw new RuntimeException("Unsupported expression: " + expr);
         };
 
@@ -69,9 +75,18 @@ public class TypeUtils {
 
         return exprType;
     }
+
+    public static Type getNewIntExprType(JmmNode expr) {
+        return new Type(expr.get("name"), expr.get("isArray").equals("true"));
+    }
+
+    public static Type getNewIdType(JmmNode expr) {
+        return new Type(expr.get("name"), expr.get("isArray").equals("true"));
+    }
+
     public static Type getNewIntArrayExprType(JmmNode expr) {
         if((Kind.NEW_INT_ARRAY_EXPR).check(expr)){
-            return newArrayType();
+            return new Type("int", true);
         }
         throw new RuntimeException(expr + " isn't a valid new int array expression");
     }

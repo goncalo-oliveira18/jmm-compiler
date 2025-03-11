@@ -120,9 +120,6 @@ public class JmmSymbolTableBuilder {
 
     private Type getExprType(JmmNode expr) {
         var typeNode = expr.getChild(0);
-        return new Type(typeNode.get("name"), typeNode.get("isArray").equals("true"));
+        return TypeUtils.getSyntaxExprType(typeNode);
     }
-
-
-
 }
