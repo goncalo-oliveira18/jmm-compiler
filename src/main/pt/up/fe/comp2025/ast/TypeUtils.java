@@ -46,12 +46,6 @@ public class TypeUtils {
      * @param expr
      * @return
      */
-    /*public static Type getSyntaxExprType(JmmNode expr) {
-        var typeNode = expr.getChild(0);
-        return new Type(typeNode.get("name"), typeNode.get("isArray").equals("true"));
-    }*/
-
-    //ToDo better name
     public static Type getSyntaxExprType(JmmNode expr) {
         return switch (Kind.fromString(expr.getKind())) {
             case Kind.VAR_DECL -> getVarDeclType(expr);
