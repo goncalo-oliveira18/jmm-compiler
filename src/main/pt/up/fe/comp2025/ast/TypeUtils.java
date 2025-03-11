@@ -47,7 +47,11 @@ public class TypeUtils {
      * @return
      */
     public static Type getSyntaxExprType(JmmNode expr) {
-        return switch (Kind.fromString(expr.getKind())) {
+        if (expr.hasAttribute("type")) {
+            return expr.getObject("type", Type.class);
+        }
+
+        Type exprType = switch (Kind.fromString(expr.getKind())) {
             case Kind.VAR_DECL -> getVarDeclType(expr);
             case Kind.VAR_REF_EXPR -> getVarRefType(expr);
             case Kind.INTEGER_LITERAL -> getIntegerLiteralType(expr);
@@ -61,6 +65,9 @@ public class TypeUtils {
             default -> throw new RuntimeException("Unsupported expression: " + expr);
         };
 
+        expr.putObject("type", exprType);
+
+        return exprType;
     }
     public static Type getNewIntArrayExprType(JmmNode expr) {
         if((Kind.NEW_INT_ARRAY_EXPR).check(expr)){
