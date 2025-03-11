@@ -8,6 +8,8 @@ import pt.up.fe.comp2025.analysis.AnalysisVisitor;
 import pt.up.fe.comp2025.ast.Kind;
 import pt.up.fe.comp2025.ast.TypeUtils;
 
+import static pt.up.fe.comp2025.ast.TypeUtils.getSyntaxExprType;
+
 public class ControlFlowTypeChecking  extends AnalysisVisitor {
 
     @Override
@@ -18,8 +20,7 @@ public class ControlFlowTypeChecking  extends AnalysisVisitor {
 
     // Checks if the expression in the if(XX) is a boolean result
     private Void visitIfElseStmt(JmmNode thisExpr, SymbolTable table) {
-        TypeUtils typeUtils = new TypeUtils(table);
-        var conditionType = typeUtils.getSyntaxExprType(thisExpr.getChild(0));
+        var conditionType = getSyntaxExprType(thisExpr.getChild(0));
         if(!conditionType.equals(TypeUtils.newBooleanType())) {
             addReport(
                     Report.newError(
@@ -36,8 +37,7 @@ public class ControlFlowTypeChecking  extends AnalysisVisitor {
 
     // Checks if the expression in the while loop is a boolean
     private Void visitWhileStmt(JmmNode thisExpr, SymbolTable table) {
-        TypeUtils typeUtils = new TypeUtils(table);
-        var conditionType = typeUtils.getSyntaxExprType(thisExpr.getChild(0));
+        var conditionType = getSyntaxExprType(thisExpr.getChild(0));
         if(!conditionType.equals(TypeUtils.newBooleanType())) {
             addReport(
                     Report.newError(

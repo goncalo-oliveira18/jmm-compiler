@@ -8,6 +8,9 @@ import pt.up.fe.comp2025.analysis.AnalysisVisitor;
 import pt.up.fe.comp2025.ast.Kind;
 import pt.up.fe.comp2025.ast.TypeUtils;
 
+import static pt.up.fe.comp2025.ast.TypeUtils.getSyntaxExprType;
+import static pt.up.fe.comp2025.ast.TypeUtils.isTypeMatch;
+
 public class AssignmentType extends AnalysisVisitor {
 
     @Override
@@ -17,11 +20,10 @@ public class AssignmentType extends AnalysisVisitor {
 
     // Checks if the data that is being assigned to the variable corresponds to the type asked for
     private Void visitAssignStatementExpr(JmmNode thisExpr, SymbolTable table) {
-        TypeUtils typeUtils = new TypeUtils(table);
-        var var1Type = typeUtils.getSyntaxExprType(thisExpr.getChild(0));
-        var var2Type = typeUtils.getSyntaxExprType(thisExpr.getChild(1));
+        var var1Type = getSyntaxExprType(thisExpr.getChild(0));
+        var var2Type = getSyntaxExprType(thisExpr.getChild(1));
         System.out.println("ASSIGN STATEMENT:" + var1Type + " " + var2Type);
-        if(!typeUtils.isTypeMatch(var1Type, var2Type)){
+        if(!isTypeMatch(var1Type, var2Type, table)){
             addReport(
                 Report.newError(
                     Stage.SEMANTIC,
