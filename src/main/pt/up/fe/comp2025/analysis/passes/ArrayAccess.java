@@ -9,9 +9,11 @@ import pt.up.fe.comp2025.analysis.AnalysisVisitor;
 import pt.up.fe.comp2025.ast.Kind;
 import pt.up.fe.comp2025.ast.TypeUtils;
 
-import static pt.up.fe.comp2025.ast.TypeUtils.getSyntaxExprType;
 
 public class ArrayAccess extends AnalysisVisitor {
+    public ArrayAccess(SymbolTable symbolTable) {
+        super(symbolTable);
+    }
 
     @Override
     public void buildVisitor() {
@@ -21,8 +23,8 @@ public class ArrayAccess extends AnalysisVisitor {
     // Checks if accesses to arrays are done correctly
     private Void visitArrayAccessExpr(JmmNode thisExpr, SymbolTable table) {
         var currentMethod = thisExpr.getAncestor(Kind.METHOD_DECL).orElseThrow();
-        var varType = getSyntaxExprType(thisExpr.getChild(0));
-        var indexType = getSyntaxExprType(thisExpr.getChild(1));
+        var varType = typeUtils.getSyntaxExprType(thisExpr.getChild(0));
+        var indexType = typeUtils.getSyntaxExprType(thisExpr.getChild(1));
 
         // checks if type of the array is valid
         if(!varType.isArray()){

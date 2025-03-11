@@ -33,14 +33,14 @@ public class JmmAnalysisImpl implements JmmAnalysis {
         var analysisVisitors = new ArrayList<AnalysisVisitor>();
 
         // Add your analysis passes here
-        analysisVisitors.add(new ThisInStaticMethod());
-        analysisVisitors.add(new UndeclaredVariable());
-        analysisVisitors.add(new Operations());
-        analysisVisitors.add(new AssignmentType());
-        analysisVisitors.add(new ControlFlowTypeChecking());
-        analysisVisitors.add(new Array());
-        analysisVisitors.add(new ArrayAccess());
-        analysisVisitors.add(new Method());
+        analysisVisitors.add(new ThisInStaticMethod(table));
+        analysisVisitors.add(new UndeclaredVariable(table));
+        analysisVisitors.add(new Operations(table));
+        analysisVisitors.add(new AssignmentType(table));
+        analysisVisitors.add(new ControlFlowTypeChecking(table));
+        analysisVisitors.add(new Array(table));
+        analysisVisitors.add(new ArrayAccess(table));
+        analysisVisitors.add(new Method(table));
 
         return analysisVisitors;
     }
@@ -51,8 +51,6 @@ public class JmmAnalysisImpl implements JmmAnalysis {
 
         var symbolTableBuilder = new JmmSymbolTableBuilder();
         SymbolTable table = symbolTableBuilder.build(rootNode);
-
-        TypeUtils.setTable(table);
 
         List<Report> reports = symbolTableBuilder.getReports();
 

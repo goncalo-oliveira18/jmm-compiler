@@ -5,6 +5,7 @@ import pt.up.fe.comp.jmm.ast.JmmNode;
 import pt.up.fe.comp.jmm.ast.PreorderJmmVisitor;
 import pt.up.fe.comp.jmm.report.Report;
 import pt.up.fe.comp.jmm.report.Stage;
+import pt.up.fe.comp2025.ast.TypeUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,10 +16,12 @@ import java.util.List;
 public abstract class AnalysisVisitor extends PreorderJmmVisitor<SymbolTable, Void> implements AnalysisPass {
 
     private List<Report> reports;
+    protected TypeUtils typeUtils;
 
-    public AnalysisVisitor() {
+    public AnalysisVisitor(SymbolTable symbolTable) {
         reports = new ArrayList<>();
         setDefaultValue(() -> null);
+        typeUtils = new TypeUtils(symbolTable);
     }
 
     protected void addReport(Report report) {
