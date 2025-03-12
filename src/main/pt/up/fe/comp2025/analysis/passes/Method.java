@@ -26,6 +26,44 @@ public class Method extends AnalysisVisitor {
         var params = method.getChildren(Kind.PARAM);
         boolean varargFound = false;
 
+        // Check if the method requires a return!
+        if(!method.getChild(0).getKind().equals(Kind.VOID_TYPE.toString())){
+            // this means that the function requires some output (the return is not null)
+
+
+            if(!method.getChildren(Kind.RETURN_STMT).isEmpty()){
+                // there is some return statement
+
+                if(!typeUtils.getSyntaxExprType(method.getChildren(Kind.RETURN_STMT).getFirst().getChild(0)).equals(typeUtils.getSyntaxExprType(method.getChild(0))) && !typeUtils.getSyntaxExprType(method.getChildren(Kind.RETURN_STMT).getFirst().getChild(0)).getName().equals("unknown")){
+                    // means that the return != type the function was created for
+                    // we also check that the return is not a unknown
+                    addReport(
+                            Report.newError(
+                                    Stage.SEMANTIC,
+                                    method.getLine(),
+                                    method.getColumn(),
+                                    "Return does not correspond to the return type of method signature",
+                                    null
+                            )
+                    );
+                }
+            }else{
+                // no return statement
+                addReport(
+                        Report.newError(
+                                Stage.SEMANTIC,
+                                method.getLine(),
+                                method.getColumn(),
+                                "No return for a method that requires a return",
+                                null
+                        )
+                );
+            }
+        }
+
+
+
+
         for (var param : params) {
             if (varargFound) {
                 addReport(

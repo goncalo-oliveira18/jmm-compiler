@@ -61,6 +61,10 @@ public class TypeUtils {
             case Kind.ARRAY_EXPR -> getArrayExprType(expr);
             case Kind.METHOD_CALL -> getMethodCallType(expr);
             case Kind.ARRAY_ACCESS_EXPR -> getArrayAccessExprType(expr);
+            case Kind.INT_TYPE -> getNewIntExprType(expr);
+            case Kind.ID -> getNewIdType(expr);
+            case Kind.BOOL_TYPE -> newBooleanType();
+            case Kind.VOID_TYPE -> newVoidType();
             default -> throw new RuntimeException("Unsupported expression: " + expr);
         };
 
@@ -68,6 +72,19 @@ public class TypeUtils {
 
         return exprType;
     }
+
+    private Type getNewIntExprType(JmmNode expr) {
+        Type type = new Type(expr.get("name"), expr.get("isArray").equals("true"));
+        type.put("isVararg", expr.get("isVararg"));
+        return type;
+    }
+
+    private Type getNewIdType(JmmNode expr) {
+        Type type = new Type(expr.get("name"), expr.get("isArray").equals("true"));
+        type.put("isVararg", "false");
+        return type;
+    }
+
 
     private Type getArrayAccessExprType(JmmNode expr) {
         return new Type(getSyntaxExprType(expr.getChild(0)).getName(), false);   // dá uma volta grande para retornar resultado, mas parece funcionar de forma mais escalável
@@ -189,11 +206,16 @@ public class TypeUtils {
     public Type getMethodCallType(JmmNode methodCall) {
 
         // TODO: PLEASE REVIEW THIS IF! (Gonçalos)
+
+        // TODO: The error of Incompatible Return, ... is based on this if!
+
+        // THe comparison MUST NOT BE BASED ON THE NAMES! It must be based on the Types!
+
         // need to check if its not a this. if so, follow to next if and act normally
         // this.XXX() shall not enter here. but M.foo(THIS) must enter here!
         if(methodCall.getAncestor(Kind.CLASS_DECL).isPresent() && !methodCall.getChild(0).getKind().equals(Kind.THIS_EXPR.toString())) { // to avoid errors
             // if the class that is being used is not the same class we are in, just return the unknown type.
-            if(!methodCall.getAncestor(Kind.CLASS_DECL).get().get("name").equals(methodCall.getChild(0).get("name"))){
+            if(!getSyntaxExprType(methodCall.getAncestor(Kind.CLASS_DECL).get()).get("name").equals(methodCall.getChild(0).get("name"))){
                 return newUnknownType();
             }
         }
