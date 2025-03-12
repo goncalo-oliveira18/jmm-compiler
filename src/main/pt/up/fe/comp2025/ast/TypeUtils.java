@@ -205,6 +205,18 @@ public class TypeUtils {
 
     public Type getMethodCallType(JmmNode methodCall) {
 
+
+        // O QUE ESTÁ AQUI ACHO QUE FAZ O QUE QYERES
+
+        Type type = getSyntaxExprType(methodCall.getChild(0));
+        boolean isImported = table.getImports().contains(type.getName());
+
+        if (isImported) {
+            return new Type("unknown", false);
+        }
+        System.out.println(table.getImports().contains(type.getName()));
+
+
         // TODO: PLEASE REVIEW THIS IF! (Gonçalos)
 
         // TODO: The error of Incompatible Return, ... is based on this if!
