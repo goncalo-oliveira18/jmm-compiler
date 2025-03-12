@@ -90,6 +90,8 @@ public class Method extends AnalysisVisitor {
         int callArgsCount = methodCall.getChildren(Kind.EXPR).size() - 1; // Subtract 1, as the first children will be the object on which the method was called
         int methodArgsCount = methodParams.size();
 
+        if (methodArgsCount == 0 && callArgsCount == 0) {return null;}
+
         // Checks if method was called with the right number of arguments.
         if (callArgsCount < methodArgsCount) {
             String message = String.format("Method %s is not defined for %s arguments", methodCall.get("name"), callArgsCount);
