@@ -13,6 +13,18 @@ public class CustomSemanticAnalysisTest {
     }
 
     @Test
+    public void arrayAccessNotArray() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/ArrayAccessNotArray.jmm"));
+        TestUtils.mustFail(result);
+    }
+
+    @Test
+    public void arrayAccessUnexistingArray() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/ArrayAccessUnexistingArray.jmm"));
+        TestUtils.mustFail(result);
+    }
+
+    @Test
     public void thisAsObject1() {
         var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/ThisAsObjectTest2.jmm"));
         TestUtils.noErrors(result);
@@ -24,6 +36,24 @@ public class CustomSemanticAnalysisTest {
         TestUtils.noErrors(result);
     }
 
+
+    @Test
+    public void ImportAndUseMethod() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/ImportAndUseMethods.jmm"));
+        TestUtils.noErrors(result);
+    }
+
+    @Test
+    public void ImportAndUseMethod2() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/ImportAndUseMethods_2.jmm"));
+        TestUtils.noErrors(result);
+    }
+
+    @Test
+    public void ReturnArray() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/ReturnArray.jmm"));
+        TestUtils.noErrors(result);
+    }
 
 
 }
