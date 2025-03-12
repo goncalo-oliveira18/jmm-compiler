@@ -39,6 +39,7 @@ public enum Kind {
     INT_TYPE,
     ID,
     BOOL_TYPE,
+    Paren_Expr,
     VOID_TYPE;
 
 

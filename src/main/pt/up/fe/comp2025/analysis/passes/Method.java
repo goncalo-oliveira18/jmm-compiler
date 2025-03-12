@@ -49,6 +49,16 @@ public class Method extends AnalysisVisitor {
         // gets the arguments of the method
         var methodParams = table.getParameters(methodCall.get("name"));
 
+
+        // we are inside a class and we are not looking for THIS.Method(XXX)
+        if(methodCall.getAncestor(Kind.CLASS_DECL).isPresent() && !methodCall.getChild(0).getKind().equals(Kind.THIS_EXPR.toString()) ) { // to avoid errors
+            // if we are using a method from a import, just trust the user.
+            if (table.getImports().contains(methodCall.getChild(0).get("name"))) {
+                return null;
+            }
+        }
+
+
         if (methodParams == null) {
             // If the method isn't defined in the table, we need to check if the caller is an imported class or if the method is inherited
             Type methodType = typeUtils.getSyntaxExprType(methodCall);
@@ -118,7 +128,7 @@ public class Method extends AnalysisVisitor {
             var callArg = methodCall.getChildren(Kind.EXPR).get(i+1);
             var callArgType = typeUtils.getSyntaxExprType(callArg);
 
-            if (methodArgType != callArgType) {
+            if (!methodArgType.equals(callArgType)) {
                 // This condition is for checking if the evaluated arg could be a valid vararg
                 if (i == methodArgsCount - 1 && varargParamFound && !callArgType.isArray() && methodArgType.getName().equals(callArgType.getName())) {
                     variableLengthArg = true;

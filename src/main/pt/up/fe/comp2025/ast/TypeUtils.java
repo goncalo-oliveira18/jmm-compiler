@@ -26,6 +26,8 @@ public class TypeUtils {
         return new Type("boolean", false);
     }
 
+    public static Type newUnknownType() { return new Type("unknown", false); }
+
     public static Type newVoidType() {return new Type("void", false);}
 
     public static Type convertType(JmmNode typeNode) {
@@ -136,7 +138,7 @@ public class TypeUtils {
                 var fields = table.getFields();
                 var parameters = table.getParameters(currentMethod);
                 var locals = table.getLocalVariables(currentMethod);
-
+                var imports = table.getImports();
                 //Var is a field
                 for(Symbol field : fields){
                     if(field.getName().equals(varRefName)){
@@ -161,6 +163,13 @@ public class TypeUtils {
                         return varType;
                     }
                 }
+                /*
+                NOT SURE OF THIS CODE UTILITY...
+                for(String imported : imports){
+                    if(imported.equals(varRefName)){
+                        return newVoidType(); // For ease, we return a void type...??
+                    }
+                }*/
             }
         }
         throw new RuntimeException( varRef + " isn't a valid variable reference");
@@ -178,6 +187,17 @@ public class TypeUtils {
     }
 
     public Type getMethodCallType(JmmNode methodCall) {
+
+        // TODO: PLEASE REVIEW THIS IF! (Gonçalos)
+        // need to check if its not a this. if so, follow to next if and act normally
+        // this.XXX() shall not enter here. but M.foo(THIS) must enter here!
+        if(methodCall.getAncestor(Kind.CLASS_DECL).isPresent() && !methodCall.getChild(0).getKind().equals(Kind.THIS_EXPR.toString())) { // to avoid errors
+            // if the class that is being used is not the same class we are in, just return the unknown type.
+            if(!methodCall.getAncestor(Kind.CLASS_DECL).get().get("name").equals(methodCall.getChild(0).get("name"))){
+                return newUnknownType();
+            }
+        }
+
         if((Kind.METHOD_CALL).check(methodCall)) {
             if(table.getReturnType(methodCall.get("name")) != null) {
                 return table.getReturnType(methodCall.get("name"));
@@ -185,7 +205,7 @@ public class TypeUtils {
             if (methodCall.get("name").equals("length")) {
                 return new Type("int", false);
             }
-            return new Type("unknown", false);
+            return newUnknownType();
         }
         throw new RuntimeException( methodCall + " isn't a valid array expression");
     }
