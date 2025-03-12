@@ -22,23 +22,16 @@ public class TypeUtils {
     public static Type newIntType() {
         return new Type("int", false);
     }
-    public static Type newArrayType(JmmNode expr) {
-        return new Type(expr.get("name"), true);
-    }
     public static Type newBooleanType() {
-        Type type = new Type("boolean", false);
-        type.put("isVararg", "false");
-        return type;
+        return new Type("boolean", false);
     }
 
     public static Type newVoidType() {return new Type("void", false);}
 
     public static Type convertType(JmmNode typeNode) {
-
-        // TODO: When you support new types, this must be updated
-        var name = typeNode.get("name");
-
-        return new Type(name, typeNode.get("isArray").equals("true"));
+        Type newType = new Type( typeNode.get("name"), typeNode.get("isArray").equals("true"));
+        newType.put("isVararg", typeNode.get("isVararg"));
+        return newType;
     }
 
 
@@ -53,6 +46,7 @@ public class TypeUtils {
             return expr.getObject("type", Type.class);
         }
 
+        // TODO: CHECK IF ALL IN GRAMMAR IS HERE (FILIPE)
         Type exprType = switch (Kind.fromString(expr.getKind())) {
             case Kind.VAR_DECL -> getVarDeclType(expr);
             case Kind.VAR_REF_EXPR -> getVarRefType(expr);
@@ -64,10 +58,7 @@ public class TypeUtils {
             case Kind.NEW_INT_ARRAY_EXPR -> getNewIntArrayExprType(expr);
             case Kind.ARRAY_EXPR -> getArrayExprType(expr);
             case Kind.METHOD_CALL -> getMethodCallType(expr);
-            case Kind.INT_TYPE -> getNewIntExprType(expr);
-            case Kind.ID -> getNewIdType(expr);
-            case Kind.BOOL_TYPE -> newBooleanType();
-            case Kind.VOID_TYPE -> newVoidType();
+            case Kind.ARRAY_ACCESS_EXPR -> getArrayAccessExprType(expr);
             default -> throw new RuntimeException("Unsupported expression: " + expr);
         };
 
@@ -76,17 +67,10 @@ public class TypeUtils {
         return exprType;
     }
 
-    public Type getNewIntExprType(JmmNode expr) {
-        Type type = new Type(expr.get("name"), expr.get("isArray").equals("true"));
-        type.put("isVararg", expr.get("isVararg"));
-        return type;
+    private Type getArrayAccessExprType(JmmNode expr) {
+        return getSyntaxExprType(expr.getChild(0)); // This doesnt work, because it returns isArray = True, which when being compared in the assignment a[1] = 2, doesn't work (as 2 is not a array)
     }
 
-    public Type getNewIdType(JmmNode expr) {
-        Type type = new Type(expr.get("name"), expr.get("isArray").equals("true"));
-        type.put("isVararg", "false");
-        return type;
-    }
 
     public Type getNewIntArrayExprType(JmmNode expr) {
         if((Kind.NEW_INT_ARRAY_EXPR).check(expr)){
