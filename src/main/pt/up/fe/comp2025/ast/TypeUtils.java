@@ -68,7 +68,7 @@ public class TypeUtils {
     }
 
     private Type getArrayAccessExprType(JmmNode expr) {
-        return getSyntaxExprType(expr.getChild(0)); // This doesnt work, because it returns isArray = True, which when being compared in the assignment a[1] = 2, doesn't work (as 2 is not a array)
+        return new Type(getSyntaxExprType(expr.getChild(0)).getName(), false);   // dá uma volta grande para retornar resultado, mas parece funcionar de forma mais escalável
     }
 
 

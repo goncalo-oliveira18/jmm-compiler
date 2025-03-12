@@ -10,6 +10,9 @@ import pt.up.fe.comp2025.ast.Kind;
 import pt.up.fe.comp2025.ast.TypeUtils;
 
 
+
+// TODO: check if type of var is same type of array too (line33) (FILIPE)
+
 public class ArrayAccess extends AnalysisVisitor {
     public ArrayAccess(SymbolTable symbolTable) {
         super(symbolTable);

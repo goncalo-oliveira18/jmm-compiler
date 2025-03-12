@@ -63,4 +63,11 @@ public class CustomSemanticAnalysisTest {
     }
 
 
+    @Test
+    public void ArrayIntVarToNoInt() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/ArrayIntVarToNotInt.jmm"));
+        TestUtils.noErrors(result);
+    }
+
+
 }

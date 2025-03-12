@@ -4,12 +4,11 @@ class ArrayIndexNotInt {
 
     }
 
-    public int foo() {
+    public boolean foo() {
         int[] a;
+        a = [2,4,6,9];
+        a[5] = true;
 
-        int b;
-        b = 4;
-
-        return unexistingArray[b];
+        return a[2];
     }
 }

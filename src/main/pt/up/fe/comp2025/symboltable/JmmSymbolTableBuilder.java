@@ -12,7 +12,6 @@ import pt.up.fe.specs.util.SpecsCheck;
 import java.util.*;
 
 import static pt.up.fe.comp2025.ast.Kind.*;
-import static pt.up.fe.comp2025.ast.TypeUtils.getSyntaxExprType;
 
 public class JmmSymbolTableBuilder {
 
@@ -130,6 +129,6 @@ public class JmmSymbolTableBuilder {
 
     private Type getExprType(JmmNode expr) {
         var typeNode = expr.getChild(0);
-        return typeUtils.getSyntaxExprType(typeNode);
+        return TypeUtils.convertType(typeNode);
     }
 }
