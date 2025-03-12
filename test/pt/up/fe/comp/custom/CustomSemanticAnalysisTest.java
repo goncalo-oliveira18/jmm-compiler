@@ -56,4 +56,11 @@ public class CustomSemanticAnalysisTest {
     }
 
 
+    @Test
+    public void FieldsWithSameName() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/FieldsWithSameName.jmm"));
+        TestUtils.noErrors(result);
+    }
+
+
 }
