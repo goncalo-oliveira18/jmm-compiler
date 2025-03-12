@@ -45,19 +45,6 @@ public class Method extends AnalysisVisitor {
         return null;
     }
 
-    private JmmNode getMethod(JmmNode methodCall) {
-        var classDecl = methodCall.getAncestor(Kind.CLASS_DECL).orElseThrow();
-        var methods = classDecl.getChildren(Kind.METHOD_DECL);
-
-        for (var method : methods) {
-            if (method.get("name").equals(methodCall.get("name"))) {
-                return method;
-            }
-        }
-
-        return null;
-    }
-
     private Void visitMethodCall(JmmNode methodCall, SymbolTable table) {
         // gets the arguments of the method
         var methodParams = table.getParameters(methodCall.get("name"));
@@ -118,7 +105,7 @@ public class Method extends AnalysisVisitor {
             return null;
         }
 
-        boolean varargParamFound = Boolean.parseBoolean(getMethod(methodCall).getChildren(Kind.PARAM).getLast().getChildren(Kind.TYPE).getFirst().get("isVararg"));
+        boolean varargParamFound = methodParams.getLast().getType().get("isVararg").equals("true");
         boolean variableLengthArg = false;
         String variableLengthArgType = null;
 
