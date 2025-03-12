@@ -14,8 +14,11 @@ import pt.up.fe.specs.util.SpecsCheck;
  * @author JBispo
  */
 public class UndeclaredVariable extends AnalysisVisitor {
-
     private String currentMethod;
+
+    public UndeclaredVariable(SymbolTable symbolTable) {
+        super(symbolTable);
+    }
 
     @Override
     public void buildVisitor() {

@@ -18,6 +18,7 @@ public class JmmSymbolTableBuilder {
 
     // In case we want to already check for some semantic errors during symbol table building.
     private List<Report> reports;
+    private final TypeUtils typeUtils = new TypeUtils(null);
 
     public List<Report> getReports() {
         return reports;
@@ -129,9 +130,6 @@ public class JmmSymbolTableBuilder {
 
     private Type getExprType(JmmNode expr) {
         var typeNode = expr.getChild(0);
-        return new Type(typeNode.get("name"), typeNode.get("isArray").equals("true"));
+        return typeUtils.getSyntaxExprType(typeNode);
     }
-
-
-
 }

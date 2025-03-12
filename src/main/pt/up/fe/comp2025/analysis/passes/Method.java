@@ -9,10 +9,12 @@ import pt.up.fe.comp2025.analysis.AnalysisVisitor;
 import pt.up.fe.comp2025.ast.Kind;
 import pt.up.fe.comp2025.ast.TypeUtils;
 
-import static pt.up.fe.comp2025.ast.TypeUtils.getSyntaxExprType;
-
 
 public class Method extends AnalysisVisitor {
+    public Method(SymbolTable symbolTable) {
+        super(symbolTable);
+    }
+
     @Override
     public void buildVisitor() {
         addVisit(Kind.METHOD_DECL, this::visitMethod);
@@ -43,26 +45,13 @@ public class Method extends AnalysisVisitor {
         return null;
     }
 
-    private JmmNode getMethod(JmmNode methodCall) {
-        var classDecl = methodCall.getAncestor(Kind.CLASS_DECL).orElseThrow();
-        var methods = classDecl.getChildren(Kind.METHOD_DECL);
-
-        for (var method : methods) {
-            if (method.get("name").equals(methodCall.get("name"))) {
-                return method;
-            }
-        }
-
-        return null;
-    }
-
     private Void visitMethodCall(JmmNode methodCall, SymbolTable table) {
         // gets the arguments of the method
         var methodParams = table.getParameters(methodCall.get("name"));
 
         if (methodParams == null) {
             // If the method isn't defined in the table, we need to check if the caller is an imported class or if the method is inherited
-            Type methodType = getSyntaxExprType(methodCall, table);
+            Type methodType = typeUtils.getSyntaxExprType(methodCall);
 
             //Defined method
             if(!methodType.getName().equals("unknown")) {
@@ -70,7 +59,7 @@ public class Method extends AnalysisVisitor {
             }
 
             var callerVar = methodCall.getChild(0);
-            var callerVarType = getSyntaxExprType(callerVar, table);
+            var callerVarType = typeUtils.getSyntaxExprType(callerVar);
 
             var methodClass = table.getClassName();
             var methodSuperClass = table.getSuper();
@@ -101,6 +90,8 @@ public class Method extends AnalysisVisitor {
         int callArgsCount = methodCall.getChildren(Kind.EXPR).size() - 1; // Subtract 1, as the first children will be the object on which the method was called
         int methodArgsCount = methodParams.size();
 
+        if (methodArgsCount == 0 && callArgsCount == 0) {return null;}
+
         // Checks if method was called with the right number of arguments.
         if (callArgsCount < methodArgsCount) {
             String message = String.format("Method %s is not defined for %s arguments", methodCall.get("name"), callArgsCount);
@@ -116,7 +107,7 @@ public class Method extends AnalysisVisitor {
             return null;
         }
 
-        boolean varargParamFound = Boolean.parseBoolean(getMethod(methodCall).getChildren(Kind.PARAM).getLast().getChildren(Kind.TYPE).getFirst().get("isVararg"));
+        boolean varargParamFound = methodParams.getLast().getType().get("isVararg").equals("true");
         boolean variableLengthArg = false;
         String variableLengthArgType = null;
 
@@ -125,7 +116,7 @@ public class Method extends AnalysisVisitor {
             var methodArgType = methodArg.getType();
 
             var callArg = methodCall.getChildren(Kind.EXPR).get(i+1);
-            var callArgType = getSyntaxExprType(callArg, table);
+            var callArgType = typeUtils.getSyntaxExprType(callArg);
 
             if (methodArgType != callArgType) {
                 // This condition is for checking if the evaluated arg could be a valid vararg
@@ -153,7 +144,7 @@ public class Method extends AnalysisVisitor {
         if (variableLengthArg && callArgsCount > methodArgsCount) {
             for (int i = methodArgsCount; i < callArgsCount; i++) {
                 var callArg = methodCall.getChildren(Kind.EXPR).get(i+1);
-                var callArgType = getSyntaxExprType(callArg, table);
+                var callArgType = typeUtils.getSyntaxExprType(callArg);
 
                 if (!callArgType.getName().equals(variableLengthArgType) || callArgType.isArray()) {
                     String message = String.format("Invalid use of vararg argument in method %s on index %s, found type: %s", methodCall.get("name"), i, callArgType);
