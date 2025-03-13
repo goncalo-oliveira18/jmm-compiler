@@ -5,6 +5,22 @@ import pt.up.fe.comp.TestUtils;
 import pt.up.fe.specs.util.SpecsIo;
 
 public class CustomSemanticAnalysisTest {
+    // Verify if identifiers used in the code have a corresponding declaration, either as a local variable,
+    // a method parameter, a field of the class or an imported class
+
+    @Test
+    public void idsAreDeclared() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/IdsAreDeclared.jmm"));
+        TestUtils.noErrors(result);
+    }
+
+    @Test
+    public void idsAreNotDeclared() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/IdsAreNotDeclared.jmm"));
+        TestUtils.mustFail(result);
+    }
+
+
 
     @Test
     public void thisInStaticMethod() {

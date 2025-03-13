@@ -1,0 +1,15 @@
+import D;
+
+class IdsAreDeclared {
+    int a;
+
+    public int foo(int b) {
+        int c;
+        D d;
+
+        c = a + b;
+        d = new D();
+
+        return c;
+    }
+}

@@ -1,0 +1,7 @@
+class IdsAreNotDeclared {
+    public void foo(int b) {
+        int a;
+
+        a = b + d;
+    }
+}
