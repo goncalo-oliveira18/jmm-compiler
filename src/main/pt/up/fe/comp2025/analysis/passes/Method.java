@@ -11,10 +11,6 @@ import pt.up.fe.comp2025.ast.TypeUtils;
 
 
 public class Method extends AnalysisVisitor {
-    public Method(SymbolTable symbolTable) {
-        super(symbolTable);
-    }
-
     @Override
     public void buildVisitor() {
         addVisit(Kind.METHOD_DECL, this::visitMethod);
@@ -25,44 +21,6 @@ public class Method extends AnalysisVisitor {
     private Void visitMethod(JmmNode method, SymbolTable table) {
         var params = method.getChildren(Kind.PARAM);
         boolean varargFound = false;
-
-        // Check if the method requires a return!
-        if(!method.getChild(0).getKind().equals(Kind.VOID_TYPE.toString())){
-            // this means that the function requires some output (the return is not null)
-
-
-            if(!method.getChildren(Kind.RETURN_STMT).isEmpty()){
-                // there is some return statement
-
-                if(!typeUtils.getSyntaxExprType(method.getChildren(Kind.RETURN_STMT).getFirst().getChild(0)).equals(typeUtils.getSyntaxExprType(method.getChild(0))) && !typeUtils.getSyntaxExprType(method.getChildren(Kind.RETURN_STMT).getFirst().getChild(0)).getName().equals("unknown")){
-                    // means that the return != type the function was created for
-                    // we also check that the return is not a unknown
-                    addReport(
-                            Report.newError(
-                                    Stage.SEMANTIC,
-                                    method.getLine(),
-                                    method.getColumn(),
-                                    "Return does not correspond to the return type of method signature",
-                                    null
-                            )
-                    );
-                }
-            }else{
-                // no return statement
-                addReport(
-                        Report.newError(
-                                Stage.SEMANTIC,
-                                method.getLine(),
-                                method.getColumn(),
-                                "No return for a method that requires a return",
-                                null
-                        )
-                );
-            }
-        }
-
-
-
 
         for (var param : params) {
             if (varargFound) {
@@ -83,19 +41,24 @@ public class Method extends AnalysisVisitor {
         return null;
     }
 
+    private JmmNode getMethod(JmmNode methodCall) {
+        var classDecl = methodCall.getAncestor(Kind.CLASS_DECL).orElseThrow();
+        var methods = classDecl.getChildren(Kind.METHOD_DECL);
+
+        for (var method : methods) {
+            if (method.get("name").equals(methodCall.get("name"))) {
+                return method;
+            }
+        }
+
+        return null;
+    }
+
     private Void visitMethodCall(JmmNode methodCall, SymbolTable table) {
         // gets the arguments of the method
         var methodParams = table.getParameters(methodCall.get("name"));
 
-
-        // we are inside a class and we are not looking for THIS.Method(XXX)
-        if(methodCall.getAncestor(Kind.CLASS_DECL).isPresent() && !methodCall.getChild(0).getKind().equals(Kind.THIS_EXPR.toString()) ) { // to avoid errors
-            // if we are using a method from a import, just trust the user.
-            if (table.getImports().contains(methodCall.getChild(0).get("name"))) {
-                return null;
-            }
-        }
-
+        TypeUtils typeUtils = new TypeUtils(table);
 
         if (methodParams == null) {
             // If the method isn't defined in the table, we need to check if the caller is an imported class or if the method is inherited
@@ -138,8 +101,6 @@ public class Method extends AnalysisVisitor {
         int callArgsCount = methodCall.getChildren(Kind.EXPR).size() - 1; // Subtract 1, as the first children will be the object on which the method was called
         int methodArgsCount = methodParams.size();
 
-        if (methodArgsCount == 0 && callArgsCount == 0) {return null;}
-
         // Checks if method was called with the right number of arguments.
         if (callArgsCount < methodArgsCount) {
             String message = String.format("Method %s is not defined for %s arguments", methodCall.get("name"), callArgsCount);
@@ -154,8 +115,6 @@ public class Method extends AnalysisVisitor {
             );
             return null;
         }
-
-        //boolean varargParamFound = methodParams.getLast().getType().get("isVararg").equals("true");
 
         // The last argument of the method is not a vararg, and there are too many arguments sent
         // This check is done after, as the code crashes when not valid, but this is a more concise check that returns a report of the error.
@@ -174,10 +133,8 @@ public class Method extends AnalysisVisitor {
             return null;
         }
 
-        // TODO: Check this varargParamFound variable... looks sus 
         // varargParamFound is true if the last argument is a vararg
         boolean varargParamFound = Boolean.parseBoolean(getMethod(methodCall).getChildren(Kind.PARAM).getLast().getChildren(Kind.TYPE).getFirst().get("isVararg"));
-
         boolean variableLengthArg = false;
         String variableLengthArgType = null;
 
@@ -189,12 +146,8 @@ public class Method extends AnalysisVisitor {
             var callArg = methodCall.getChildren(Kind.EXPR).get(i+1);
             var callArgType = typeUtils.getSyntaxExprType(callArg);
 
-<<<<<<< src/main/pt/up/fe/comp2025/analysis/passes/Method.java
-            if (!methodArgType.equals(callArgType)) {
-=======
             // TODO: Improve the if(i == methodArgsCount ....) the isArray() looks unnecessary and may cause errors
             if (methodArgType != callArgType) {
->>>>>>> src/main/pt/up/fe/comp2025/analysis/passes/Method.java
                 // This condition is for checking if the evaluated arg could be a valid vararg
                 if (i == methodArgsCount - 1 && varargParamFound && !callArgType.isArray() && methodArgType.getName().equals(callArgType.getName())) {
                     variableLengthArg = true;

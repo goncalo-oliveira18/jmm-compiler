@@ -61,7 +61,8 @@ type locals[boolean isArray=false, boolean isVararg=false]
     | name=BOOLEAN #BoolType
     | name=INT #IntType
     | name=VOID #VoidType
-    | name=ID ('[' ']' {$isArray=true;})? #Id
+    | name=ID ('[' ']' {$isArray=true;})? #IdArray
+    | name=ID #VarType
     ;
 
 methodDecl locals[boolean isPublic=false, boolean isStatic=false]

@@ -9,17 +9,7 @@ import pt.up.fe.comp2025.analysis.AnalysisVisitor;
 import pt.up.fe.comp2025.ast.Kind;
 import pt.up.fe.comp2025.ast.TypeUtils;
 
-
-
-// TODO: check if type of var is same type of array too (line33) (FILIPE)
-// Comment to this TODO. It doesn't look like this is a valid thing to do. As it's now, there is the
-// possibility to check if var is an array. We don't need to check anything else here... There is no info if the
-// following var is of any kind. The type of var was checked on the TypeUtils, which checks for valid assignments
-
 public class ArrayAccess extends AnalysisVisitor {
-    public ArrayAccess(SymbolTable symbolTable) {
-        super(symbolTable);
-    }
 
     @Override
     public void buildVisitor() {
@@ -28,12 +18,13 @@ public class ArrayAccess extends AnalysisVisitor {
 
     // Checks if accesses to arrays are done correctly
     private Void visitArrayAccessExpr(JmmNode thisExpr, SymbolTable table) {
+        TypeUtils typeUtils = new TypeUtils(table);
         var currentMethod = thisExpr.getAncestor(Kind.METHOD_DECL).orElseThrow();
         var varType = typeUtils.getSyntaxExprType(thisExpr.getChild(0));
         var indexType = typeUtils.getSyntaxExprType(thisExpr.getChild(1));
 
         // checks if type of the array is valid
-        if(!varType.isArray()){
+        if(!varType.equals(TypeUtils.newArrayType())){
             addReport(
                 Report.newError(
                     Stage.SEMANTIC,
