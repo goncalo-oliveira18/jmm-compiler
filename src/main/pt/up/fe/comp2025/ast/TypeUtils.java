@@ -13,7 +13,7 @@ import java.util.Optional;
  * Utility methods regarding types.
  */
 public class TypeUtils {
-    private SymbolTable table;
+    private final SymbolTable table;
 
     public TypeUtils(SymbolTable newTable) {
         table = newTable;
@@ -61,11 +61,11 @@ public class TypeUtils {
             case Kind.ARRAY_EXPR -> getArrayExprType(expr);
             case Kind.METHOD_CALL -> getMethodCallType(expr);
             case Kind.ARRAY_ACCESS_EXPR -> getArrayAccessExprType(expr);
+            case Kind.PAREN_EXPR -> getParenthesisExprType(expr);
             case Kind.INT_TYPE -> getNewIntExprType(expr);
             case Kind.ID -> getNewIdType(expr);
             case Kind.BOOL_TYPE -> newBooleanType();
             case Kind.VOID_TYPE -> newVoidType();
-            case Kind.Paren_Expr -> getSyntaxExprType(expr.getChild(0));
             default -> throw new RuntimeException("Unsupported expression: " + expr);
         };
 
@@ -75,9 +75,7 @@ public class TypeUtils {
     }
 
     private Type getNewIntExprType(JmmNode expr) {
-        Type type = new Type(expr.get("name"), expr.get("isArray").equals("true"));
-        type.put("isVararg", expr.get("isVararg"));
-        return type;
+        return convertType(expr);
     }
 
     private Type getNewIdType(JmmNode expr) {
@@ -88,7 +86,7 @@ public class TypeUtils {
 
 
     private Type getArrayAccessExprType(JmmNode expr) {
-        return new Type(getSyntaxExprType(expr.getChild(0)).getName(), false);   // dá uma volta grande para retornar resultado, mas parece funcionar de forma mais escalável
+        return new Type(getSyntaxExprType(expr.getChild(0)).getName(), false);
     }
 
 
@@ -143,8 +141,13 @@ public class TypeUtils {
         }
         throw new RuntimeException( varDecl + " isn't a valid variable declaration");
     }
+    public Type getParenthesisExprType(JmmNode expr) {
+        if((Kind.PAREN_EXPR).check(expr)) {
+            return getSyntaxExprType(expr.getChild(0));
+        }
+        throw new RuntimeException(expr + " isn't a valid parenthesis expression");
+    }
     public Type getVarRefType(JmmNode varRef) {
-        System.out.println("VAR REF: " + varRef);
         if(varRef.hasAttribute("type")) {
             return varRef.getObject("type", Type.class);
         }
@@ -205,36 +208,13 @@ public class TypeUtils {
     }
 
     public Type getMethodCallType(JmmNode methodCall) {
-
-
-        // O QUE ESTÁ AQUI ACHO QUE FAZ O QUE QYERES
-
         Type type = getSyntaxExprType(methodCall.getChild(0));
         boolean isImported = table.getImports().contains(type.getName());
-        if (isImported || type.getName().equals("unknown")) {
-            return new Type("unknown", false);
-        }
-        System.out.println(table.getImports().contains(type.getName()));
-
-
-
-
-        // TODO: PLEASE REVIEW THIS IF! (Gonçalos)
-
-        // TODO: The error of Incompatible Return, ... is based on this if!
-
-        // THe comparison MUST NOT BE BASED ON THE NAMES! It must be based on the Types!
-
-        // need to check if its not a this. if so, follow to next if and act normally
-        // this.XXX() shall not enter here. but M.foo(THIS) must enter here!
-        /*if(methodCall.getAncestor(Kind.CLASS_DECL).isPresent() && !methodCall.getChild(0).getKind().equals(Kind.THIS_EXPR.toString())) { // to avoid errors
-            // if the class that is being used is not the same class we are in, just return the unknown type.
-            if(!getSyntaxExprType(methodCall.getAncestor(Kind.CLASS_DECL).get()).get("name").equals(methodCall.getChild(0).get("name"))){
-                return newUnknownType();
-            }
-        }*/
 
         if((Kind.METHOD_CALL).check(methodCall)) {
+            if (isImported || type.getName().equals("unknown")) {
+                return newUnknownType();
+            }
             if(table.getReturnType(methodCall.get("name")) != null) {
                 return table.getReturnType(methodCall.get("name"));
             }
@@ -250,7 +230,6 @@ public class TypeUtils {
         if(type1.equals(type2)){
             return true;
         }
-        System.out.println("Type1Name: " + type1.getName() + " Type2Name: " + type2.getName() + " ClassName " + table.getClassName() + " Super " + table.getSuper());
         if(type1.getName().equals(table.getSuper()) && type2.getName().equals(table.getClassName())) {
             return true;
         }
