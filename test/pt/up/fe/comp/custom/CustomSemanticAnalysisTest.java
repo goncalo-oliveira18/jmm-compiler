@@ -70,4 +70,19 @@ public class CustomSemanticAnalysisTest {
     }
 
 
+    // THESE ARE STUPID TESTS just to check out if all good
+    @Test
+    public void generalTests() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/t1.jmm"));
+        var result2 = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/t2.jmm"));
+        TestUtils.noErrors(result);
+        TestUtils.noErrors(result2);
+    }
+
+    @Test
+    public void MethodOverloading() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/MethodOverloading.jmm"));
+        TestUtils.noErrors(result);
+    }
+
 }

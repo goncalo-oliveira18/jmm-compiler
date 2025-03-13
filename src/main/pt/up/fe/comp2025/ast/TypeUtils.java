@@ -65,6 +65,7 @@ public class TypeUtils {
             case Kind.ID -> getNewIdType(expr);
             case Kind.BOOL_TYPE -> newBooleanType();
             case Kind.VOID_TYPE -> newVoidType();
+            case Kind.Paren_Expr -> getSyntaxExprType(expr.getChild(0));
             default -> throw new RuntimeException("Unsupported expression: " + expr);
         };
 
@@ -180,13 +181,13 @@ public class TypeUtils {
                         return varType;
                     }
                 }
-                /*
-                NOT SURE OF THIS CODE UTILITY...
+
+                // This code is useful, if we get that the type of the var is of the imported class..
                 for(String imported : imports){
                     if(imported.equals(varRefName)){
-                        return newVoidType(); // For ease, we return a void type...??
+                        return newUnknownType(); // For ease, we return a void type...??
                     }
-                }*/
+                }
             }
         }
         throw new RuntimeException( varRef + " isn't a valid variable reference");
@@ -210,11 +211,12 @@ public class TypeUtils {
 
         Type type = getSyntaxExprType(methodCall.getChild(0));
         boolean isImported = table.getImports().contains(type.getName());
-
-        if (isImported) {
+        if (isImported || type.getName().equals("unknown")) {
             return new Type("unknown", false);
         }
         System.out.println(table.getImports().contains(type.getName()));
+
+
 
 
         // TODO: PLEASE REVIEW THIS IF! (Gonçalos)
@@ -225,12 +227,12 @@ public class TypeUtils {
 
         // need to check if its not a this. if so, follow to next if and act normally
         // this.XXX() shall not enter here. but M.foo(THIS) must enter here!
-        if(methodCall.getAncestor(Kind.CLASS_DECL).isPresent() && !methodCall.getChild(0).getKind().equals(Kind.THIS_EXPR.toString())) { // to avoid errors
+        /*if(methodCall.getAncestor(Kind.CLASS_DECL).isPresent() && !methodCall.getChild(0).getKind().equals(Kind.THIS_EXPR.toString())) { // to avoid errors
             // if the class that is being used is not the same class we are in, just return the unknown type.
             if(!getSyntaxExprType(methodCall.getAncestor(Kind.CLASS_DECL).get()).get("name").equals(methodCall.getChild(0).get("name"))){
                 return newUnknownType();
             }
-        }
+        }*/
 
         if((Kind.METHOD_CALL).check(methodCall)) {
             if(table.getReturnType(methodCall.get("name")) != null) {
