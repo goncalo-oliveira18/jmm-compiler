@@ -18,6 +18,7 @@ public class ThisInStaticMethod extends AnalysisVisitor {
         addVisit(Kind.THIS_EXPR, this::visitThis);
     }
 
+    // Checks if usage of this is not done in static methods
     private Void visitThis(JmmNode thisExpr, SymbolTable table) {
         var currentMethod = thisExpr.getAncestor(Kind.METHOD_DECL).orElseThrow();
 
