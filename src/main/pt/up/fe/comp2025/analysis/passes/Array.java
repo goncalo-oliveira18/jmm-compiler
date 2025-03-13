@@ -7,10 +7,13 @@ import pt.up.fe.comp.jmm.report.Report;
 import pt.up.fe.comp.jmm.report.Stage;
 import pt.up.fe.comp2025.analysis.AnalysisVisitor;
 import pt.up.fe.comp2025.ast.Kind;
-import pt.up.fe.comp2025.ast.TypeUtils;
 
 
 public class Array extends AnalysisVisitor {
+    public Array(SymbolTable symbolTable) {
+        super(symbolTable);
+    }
+
     @Override
     public void buildVisitor() {
         addVisit(Kind.ARRAY_EXPR, this::visitArrayExpr);
@@ -18,7 +21,6 @@ public class Array extends AnalysisVisitor {
 
     // Checks if all elements of the array are of the type of the array
     private Void visitArrayExpr(JmmNode thisExpr, SymbolTable table) {
-        TypeUtils typeUtils = new TypeUtils(table);
         if (thisExpr.getChildren().isEmpty()) return null;
 
         Type firstType = typeUtils.getSyntaxExprType(thisExpr.getChildren().getFirst());

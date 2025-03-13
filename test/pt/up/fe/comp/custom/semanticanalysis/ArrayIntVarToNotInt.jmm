@@ -1,0 +1,14 @@
+class ArrayIndexNotInt {
+
+    public static void main(String[] args) {
+
+    }
+
+    public boolean foo() {
+        int[] a;
+        a = [2,4,6,9];
+        a[5] = true;
+
+        return a[2];
+    }
+}

@@ -9,13 +9,15 @@ import pt.up.fe.comp2025.ast.Kind;
 import pt.up.fe.specs.util.SpecsCheck;
 
 public class ThisInStaticMethod extends AnalysisVisitor {
+    public ThisInStaticMethod(SymbolTable symbolTable) {
+        super(symbolTable);
+    }
 
     @Override
     public void buildVisitor() {
         addVisit(Kind.THIS_EXPR, this::visitThis);
     }
 
-    // Checks if usage of this is not done in static methods
     private Void visitThis(JmmNode thisExpr, SymbolTable table) {
         var currentMethod = thisExpr.getAncestor(Kind.METHOD_DECL).orElseThrow();
 

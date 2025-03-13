@@ -35,7 +35,12 @@ public enum Kind {
     VAR_REF_EXPR,
     NEW_INT_ARRAY_EXPR,
     ARRAY_EXPR,
-    METHOD_CALL;
+    METHOD_CALL,
+    INT_TYPE,
+    ID,
+    BOOL_TYPE,
+    Paren_Expr,
+    VOID_TYPE;
 
 
     private final String name;

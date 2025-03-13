@@ -11,6 +11,7 @@ import pt.up.fe.comp.jmm.report.ReportType;
 import pt.up.fe.comp.jmm.report.Stage;
 import pt.up.fe.comp2025.analysis.passes.*;
 import pt.up.fe.comp2025.ast.Kind;
+import pt.up.fe.comp2025.ast.TypeUtils;
 import pt.up.fe.comp2025.symboltable.JmmSymbolTableBuilder;
 
 import java.util.ArrayList;
@@ -32,14 +33,14 @@ public class JmmAnalysisImpl implements JmmAnalysis {
         var analysisVisitors = new ArrayList<AnalysisVisitor>();
 
         // Add your analysis passes here
-        analysisVisitors.add(new ThisInStaticMethod());
-        analysisVisitors.add(new UndeclaredVariable());
-        analysisVisitors.add(new Operations());
-        analysisVisitors.add(new AssignmentType());
-        analysisVisitors.add(new ControlFlowTypeChecking());
-        analysisVisitors.add(new Array());
-        analysisVisitors.add(new ArrayAccess());
-        analysisVisitors.add(new Method());
+        analysisVisitors.add(new ThisInStaticMethod(table));
+        analysisVisitors.add(new UndeclaredVariable(table));
+        analysisVisitors.add(new Operations(table));
+        analysisVisitors.add(new AssignmentType(table));
+        analysisVisitors.add(new ControlFlowTypeChecking(table));
+        analysisVisitors.add(new Array(table));
+        analysisVisitors.add(new ArrayAccess(table));
+        analysisVisitors.add(new Method(table));
 
         return analysisVisitors;
     }

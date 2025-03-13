@@ -9,10 +9,7 @@ import pt.up.fe.comp2025.ast.Kind;
 import pt.up.fe.comp2025.ast.TypeUtils;
 import pt.up.fe.specs.util.SpecsCheck;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 import static pt.up.fe.comp2025.ast.Kind.*;
 
@@ -20,6 +17,7 @@ public class JmmSymbolTableBuilder {
 
     // In case we want to already check for some semantic errors during symbol table building.
     private List<Report> reports;
+    private final TypeUtils typeUtils = new TypeUtils(null);
 
     public List<Report> getReports() {
         return reports;
@@ -102,6 +100,17 @@ public class JmmSymbolTableBuilder {
         var methods = classDecl.getChildren(METHOD_DECL).stream()
                 .map(method -> method.get("name"))
                 .toList();
+        /*
+         + "(" + method.getChildren(PARAM).stream().map(args -> args.getChildren(TYPE).getFirst().get("name") +  args.getChildren(TYPE).getFirst().get("isArray").equals("true")).toString()
+
+        var params = method.getChildren(PARAM); // here, we get all the params
+        List<Type> paramsName = new ArrayList<Type>();
+        for (var param : params) {
+            Type x = new Type(param.getChildren(TYPE).getFirst().get("name"), param.getChildren(TYPE).getFirst().get("isArray").equals("true"));
+            paramsName.add(x);
+        }
+        System.out.println(paramsName.toString());
+        name += "(" + paramsName.toString() + ")";*/
 
         return methods;
     }
@@ -120,9 +129,6 @@ public class JmmSymbolTableBuilder {
 
     private Type getExprType(JmmNode expr) {
         var typeNode = expr.getChild(0);
-        return new Type(typeNode.get("name"), typeNode.get("isArray").equals("true"));
+        return TypeUtils.convertType(typeNode);
     }
-
-
-
 }
