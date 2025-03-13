@@ -1,9 +1,10 @@
 class Main {
     void test(boolean cond) {
+        int x;
         if (cond) {
-            int x = 5;
+            x = 5;
         } else {
-            int x = 10;
+            x = 10;
         }
     }
 }

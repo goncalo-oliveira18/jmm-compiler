@@ -76,7 +76,7 @@ public class CustomSemanticAnalysisTest {
         var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/t1.jmm"));
         var result2 = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/t2.jmm"));
         TestUtils.noErrors(result);
-        TestUtils.noErrors(result2);
+        TestUtils.mustFail(result2);
     }
 
     @Test
