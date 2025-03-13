@@ -13,27 +13,28 @@ import java.util.Optional;
  * Utility methods regarding types.
  */
 public class TypeUtils {
-    private SymbolTable table;
 
-    public TypeUtils(SymbolTable newTable) {
-        table = newTable;
+
+    private final JmmSymbolTable table;
+
+    public TypeUtils(SymbolTable table) {
+        this.table = (JmmSymbolTable) table;
     }
 
     public static Type newIntType() {
         return new Type("int", false);
     }
-    public static Type newBooleanType() {
-        return new Type("boolean", false);
+    public static Type newArrayType() {
+        return new Type("int", true);
     }
-
-    public static Type newUnknownType() { return new Type("unknown", false); }
-
-    public static Type newVoidType() {return new Type("void", false);}
+    public static Type newBooleanType() {return new Type("boolean", false);}
 
     public static Type convertType(JmmNode typeNode) {
-        Type newType = new Type( typeNode.get("name"), typeNode.get("isArray").equals("true"));
-        newType.put("isVararg", typeNode.get("isVararg"));
-        return newType;
+
+        // TODO: When you support new types, this must be updated
+        var name = typeNode.get("name");
+
+        return new Type(name, typeNode.get("isArray").equals("true"));
     }
 
 
@@ -44,12 +45,7 @@ public class TypeUtils {
      * @return
      */
     public Type getSyntaxExprType(JmmNode expr) {
-        if (expr.hasAttribute("type")) {
-            return expr.getObject("type", Type.class);
-        }
-
-        // TODO: CHECK IF ALL IN GRAMMAR IS HERE (FILIPE)
-        Type exprType = switch (Kind.fromString(expr.getKind())) {
+        return switch (Kind.fromString(expr.getKind())) {
             case Kind.VAR_DECL -> getVarDeclType(expr);
             case Kind.VAR_REF_EXPR -> getVarRefType(expr);
             case Kind.INTEGER_LITERAL -> getIntegerLiteralType(expr);
@@ -60,41 +56,13 @@ public class TypeUtils {
             case Kind.NEW_INT_ARRAY_EXPR -> getNewIntArrayExprType(expr);
             case Kind.ARRAY_EXPR -> getArrayExprType(expr);
             case Kind.METHOD_CALL -> getMethodCallType(expr);
-            case Kind.ARRAY_ACCESS_EXPR -> getArrayAccessExprType(expr);
-            case Kind.INT_TYPE -> getNewIntExprType(expr);
-            case Kind.ID -> getNewIdType(expr);
-            case Kind.BOOL_TYPE -> newBooleanType();
-            case Kind.VOID_TYPE -> newVoidType();
-            case Kind.Paren_Expr -> getSyntaxExprType(expr.getChild(0));
             default -> throw new RuntimeException("Unsupported expression: " + expr);
         };
 
-        expr.putObject("type", exprType);
-
-        return exprType;
     }
-
-    private Type getNewIntExprType(JmmNode expr) {
-        Type type = new Type(expr.get("name"), expr.get("isArray").equals("true"));
-        type.put("isVararg", expr.get("isVararg"));
-        return type;
-    }
-
-    private Type getNewIdType(JmmNode expr) {
-        Type type = new Type(expr.get("name"), expr.get("isArray").equals("true"));
-        type.put("isVararg", "false");
-        return type;
-    }
-
-
-    private Type getArrayAccessExprType(JmmNode expr) {
-        return new Type(getSyntaxExprType(expr.getChild(0)).getName(), false);   // dá uma volta grande para retornar resultado, mas parece funcionar de forma mais escalável
-    }
-
-
     public Type getNewIntArrayExprType(JmmNode expr) {
         if((Kind.NEW_INT_ARRAY_EXPR).check(expr)){
-            return new Type("int", true);
+            return newArrayType();
         }
         throw new RuntimeException(expr + " isn't a valid new int array expression");
     }
@@ -156,7 +124,7 @@ public class TypeUtils {
                 var fields = table.getFields();
                 var parameters = table.getParameters(currentMethod);
                 var locals = table.getLocalVariables(currentMethod);
-                var imports = table.getImports();
+
                 //Var is a field
                 for(Symbol field : fields){
                     if(field.getName().equals(varRefName)){
@@ -181,13 +149,6 @@ public class TypeUtils {
                         return varType;
                     }
                 }
-
-                // This code is useful, if we get that the type of the var is of the imported class..
-                for(String imported : imports){
-                    if(imported.equals(varRefName)){
-                        return newUnknownType(); // For ease, we return a void type...??
-                    }
-                }
             }
         }
         throw new RuntimeException( varRef + " isn't a valid variable reference");
@@ -205,35 +166,6 @@ public class TypeUtils {
     }
 
     public Type getMethodCallType(JmmNode methodCall) {
-
-
-        // O QUE ESTÁ AQUI ACHO QUE FAZ O QUE QYERES
-
-        Type type = getSyntaxExprType(methodCall.getChild(0));
-        boolean isImported = table.getImports().contains(type.getName());
-        if (isImported || type.getName().equals("unknown")) {
-            return new Type("unknown", false);
-        }
-        System.out.println(table.getImports().contains(type.getName()));
-
-
-
-
-        // TODO: PLEASE REVIEW THIS IF! (Gonçalos)
-
-        // TODO: The error of Incompatible Return, ... is based on this if!
-
-        // THe comparison MUST NOT BE BASED ON THE NAMES! It must be based on the Types!
-
-        // need to check if its not a this. if so, follow to next if and act normally
-        // this.XXX() shall not enter here. but M.foo(THIS) must enter here!
-        /*if(methodCall.getAncestor(Kind.CLASS_DECL).isPresent() && !methodCall.getChild(0).getKind().equals(Kind.THIS_EXPR.toString())) { // to avoid errors
-            // if the class that is being used is not the same class we are in, just return the unknown type.
-            if(!getSyntaxExprType(methodCall.getAncestor(Kind.CLASS_DECL).get()).get("name").equals(methodCall.getChild(0).get("name"))){
-                return newUnknownType();
-            }
-        }*/
-
         if((Kind.METHOD_CALL).check(methodCall)) {
             if(table.getReturnType(methodCall.get("name")) != null) {
                 return table.getReturnType(methodCall.get("name"));
@@ -241,7 +173,7 @@ public class TypeUtils {
             if (methodCall.get("name").equals("length")) {
                 return new Type("int", false);
             }
-            return newUnknownType();
+            return new Type("unknown", false);
         }
         throw new RuntimeException( methodCall + " isn't a valid array expression");
     }

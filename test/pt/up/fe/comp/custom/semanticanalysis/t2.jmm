@@ -1,5 +1,0 @@
-class Main {
-    void test() {
-        x = 5;  // 'x' is not declared
-    }
-}

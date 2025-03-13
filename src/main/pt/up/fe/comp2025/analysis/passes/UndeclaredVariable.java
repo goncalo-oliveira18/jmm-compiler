@@ -14,11 +14,8 @@ import pt.up.fe.specs.util.SpecsCheck;
  * @author JBispo
  */
 public class UndeclaredVariable extends AnalysisVisitor {
-    private String currentMethod;
 
-    public UndeclaredVariable(SymbolTable symbolTable) {
-        super(symbolTable);
-    }
+    private String currentMethod;
 
     @Override
     public void buildVisitor() {
@@ -52,10 +49,6 @@ public class UndeclaredVariable extends AnalysisVisitor {
         // Var is a declared variable, return
         if (table.getLocalVariables(currentMethod).stream()
                 .anyMatch(varDecl -> varDecl.getName().equals(varRefName))) {
-            return null;
-        }
-
-        if(table.getImports().contains(varRefName)) {
             return null;
         }
 
