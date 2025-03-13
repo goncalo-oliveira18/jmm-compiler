@@ -9,6 +9,9 @@ import pt.up.fe.comp2025.ast.Kind;
 import pt.up.fe.specs.util.SpecsCheck;
 
 public class ThisInStaticMethod extends AnalysisVisitor {
+    public ThisInStaticMethod(SymbolTable symbolTable) {
+        super(symbolTable);
+    }
 
     @Override
     public void buildVisitor() {

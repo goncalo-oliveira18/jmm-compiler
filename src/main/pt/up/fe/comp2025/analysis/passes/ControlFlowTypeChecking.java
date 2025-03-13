@@ -9,6 +9,9 @@ import pt.up.fe.comp2025.ast.Kind;
 import pt.up.fe.comp2025.ast.TypeUtils;
 
 public class ControlFlowTypeChecking  extends AnalysisVisitor {
+    public ControlFlowTypeChecking(SymbolTable symbolTable) {
+        super(symbolTable);
+    }
 
     @Override
     public void buildVisitor() {
@@ -18,7 +21,6 @@ public class ControlFlowTypeChecking  extends AnalysisVisitor {
 
     // Checks if the expression in the if(XX) is a boolean result
     private Void visitIfElseStmt(JmmNode thisExpr, SymbolTable table) {
-        TypeUtils typeUtils = new TypeUtils(table);
         var conditionType = typeUtils.getSyntaxExprType(thisExpr.getChild(0));
         if(!conditionType.equals(TypeUtils.newBooleanType())) {
             addReport(
@@ -36,7 +38,6 @@ public class ControlFlowTypeChecking  extends AnalysisVisitor {
 
     // Checks if the expression in the while loop is a boolean
     private Void visitWhileStmt(JmmNode thisExpr, SymbolTable table) {
-        TypeUtils typeUtils = new TypeUtils(table);
         var conditionType = typeUtils.getSyntaxExprType(thisExpr.getChild(0));
         if(!conditionType.equals(TypeUtils.newBooleanType())) {
             addReport(

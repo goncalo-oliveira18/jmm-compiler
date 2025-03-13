@@ -7,17 +7,20 @@ import pt.up.fe.comp.jmm.report.Report;
 import pt.up.fe.comp.jmm.report.Stage;
 import pt.up.fe.comp2025.analysis.AnalysisVisitor;
 import pt.up.fe.comp2025.ast.Kind;
-import pt.up.fe.comp2025.ast.TypeUtils;
+
 
 
 public class Operations extends AnalysisVisitor {
+    public Operations(SymbolTable symbolTable) {
+        super(symbolTable);
+    }
+
     @Override
     public void buildVisitor() {
         addVisit(Kind.BINARY_EXPR, this::visitBinaryOperation);
     }
 
     private Void visitBinaryOperation(JmmNode binaryExp, SymbolTable table) {
-        TypeUtils typeUtils = new TypeUtils(table);
         var left = binaryExp.getChild(0);
         var right = binaryExp.getChild(1);
         var op = binaryExp.get("op");
