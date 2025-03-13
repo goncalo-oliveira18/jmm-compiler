@@ -22,7 +22,6 @@ public class AssignmentType extends AnalysisVisitor {
     private Void visitAssignStatementExpr(JmmNode thisExpr, SymbolTable table) {
         var var1Type = typeUtils.getSyntaxExprType(thisExpr.getChild(0));
         var var2Type = typeUtils.getSyntaxExprType(thisExpr.getChild(1));
-        System.out.println("ASSIGN STATEMENT:" + var1Type + " " + var2Type);
         if(var1Type.getName().equals("unknown") || (var2Type.getName().equals("unknown"))) {
             return null; // for the cases where it's impossible to know the return type of a certain method, for example (or when we just dont know the type
         }

@@ -53,8 +53,6 @@ public class JmmSymbolTableBuilder {
 
     private Map<String, Type> buildReturnTypes(JmmNode classDecl) {
         Map<String, Type> map = new HashMap<>();
-        System.out.println("METHOD DECL GET CHILDRREN");
-        System.out.println(classDecl.getChildren(METHOD_DECL));
         for (var method : classDecl.getChildren(METHOD_DECL)) {
             var name = method.get("name");
             var returnType = getExprType(method);
@@ -91,28 +89,13 @@ public class JmmSymbolTableBuilder {
                     .toList();
             map.put(name, locals);
         }
-        System.out.println("LOCAL VARIABLES " + map);
         return map;
     }
 
     private List<String> buildMethods(JmmNode classDecl) {
-
-        var methods = classDecl.getChildren(METHOD_DECL).stream()
+        return classDecl.getChildren(METHOD_DECL).stream()
                 .map(method -> method.get("name"))
                 .toList();
-        /*
-         + "(" + method.getChildren(PARAM).stream().map(args -> args.getChildren(TYPE).getFirst().get("name") +  args.getChildren(TYPE).getFirst().get("isArray").equals("true")).toString()
-
-        var params = method.getChildren(PARAM); // here, we get all the params
-        List<Type> paramsName = new ArrayList<Type>();
-        for (var param : params) {
-            Type x = new Type(param.getChildren(TYPE).getFirst().get("name"), param.getChildren(TYPE).getFirst().get("isArray").equals("true"));
-            paramsName.add(x);
-        }
-        System.out.println(paramsName.toString());
-        name += "(" + paramsName.toString() + ")";*/
-
-        return methods;
     }
 
     private List<String> buildImports(List<JmmNode> importDecls) {
