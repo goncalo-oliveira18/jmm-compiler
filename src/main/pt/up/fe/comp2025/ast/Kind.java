@@ -40,6 +40,7 @@ public enum Kind {
     ID,
     BOOL_TYPE,
     PAREN_EXPR,
+    LENGTH_EXPR,
     VOID_TYPE;
 
 

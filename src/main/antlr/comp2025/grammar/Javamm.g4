@@ -94,6 +94,7 @@ expr
     | NEW INT '[' expr ']' #NewIntArrayExpr
     | NEW name=ID '(' ')' #NewObjectExpr
     | expr '[' expr ']' #ArrayAccessExpr
+    | name=ID #VarRefExpr
     | expr op='.' LENGTH #LengthExpr
     | expr '.' name=ID '(' (expr (',' expr)*)?')' #MethodCall
     | '[' (expr (',' expr)*)? ']' #ArrayExpr
@@ -104,6 +105,5 @@ expr
     | expr op='&&' expr #BinaryExpr
     | value=INTEGER #IntegerLiteral
     | value=BOOL #BooleanLiteral
-    | name=ID #VarRefExpr
     | THIS #ThisExpr
     ;

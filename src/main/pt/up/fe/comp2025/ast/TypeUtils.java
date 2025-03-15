@@ -66,6 +66,7 @@ public class TypeUtils {
             case Kind.ID -> getNewIdType(expr);
             case Kind.BOOL_TYPE -> newBooleanType();
             case Kind.VOID_TYPE -> newVoidType();
+            case Kind.LENGTH_EXPR -> newIntType();
             default -> throw new RuntimeException("Unsupported expression: " + expr);
         };
 
