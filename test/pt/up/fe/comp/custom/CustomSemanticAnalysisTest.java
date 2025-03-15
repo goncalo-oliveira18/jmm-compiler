@@ -126,9 +126,14 @@ public class CustomSemanticAnalysisTest {
         TestUtils.noErrors(result);
     }
     @Test
-    public void testBooleanNegation() {
+    public void booleanNegationTest() {
         var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/BooleanNegation.jmm"));
         TestUtils.noErrors(result);
+    }
+    @Test
+    public void invalidNegationTest() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/InvalidNegation.jmm"));
+        TestUtils.mustFail(result);
     }
     @Test
     public void a() {
