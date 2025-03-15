@@ -1,0 +1,13 @@
+class FieldLookupTest {
+    int value;
+
+    int getValue10() {
+        value = 10;
+        return value;
+    }
+
+    void testScope() {
+        boolean value;
+        value = false;
+    }
+}

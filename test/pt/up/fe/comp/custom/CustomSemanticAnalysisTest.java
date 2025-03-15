@@ -100,5 +100,13 @@ public class CustomSemanticAnalysisTest {
         var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/MethodOverloading.jmm"));
         TestUtils.noErrors(result);
     }
+    @Test
+    public void fieldLookupTest() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/FieldLookupTest.jmm"));
+        TestUtils.noErrors(result);
+    }
+
+
+
 
 }

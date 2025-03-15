@@ -160,10 +160,11 @@ public class TypeUtils {
                 var parameters = table.getParameters(currentMethod);
                 var locals = table.getLocalVariables(currentMethod);
                 var imports = table.getImports();
-                //Var is a field
-                for(Symbol field : fields){
-                    if(field.getName().equals(varRefName)){
-                        var varType = field.getType();
+
+                //Var is a local
+                for(Symbol local : locals){
+                    if(local.getName().equals(varRefName)){
+                        var varType = local.getType();
                         varRef.putObject("type", varType);
                         return varType;
                     }
@@ -176,15 +177,14 @@ public class TypeUtils {
                         return varType;
                     }
                 }
-
-                for(Symbol local : locals){
-                    if(local.getName().equals(varRefName)){
-                        var varType = local.getType();
+                //Var is a field
+                for(Symbol field : fields){
+                    if(field.getName().equals(varRefName)){
+                        var varType = field.getType();
                         varRef.putObject("type", varType);
                         return varType;
                     }
                 }
-
                 // This code is useful, if we get that the type of the var is of the imported class..
                 for(String imported : imports){
                     if(imported.equals(varRefName)){
