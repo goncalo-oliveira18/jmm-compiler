@@ -1,0 +1,11 @@
+class Test {
+
+    int func(int[] array) {
+        int a;
+
+        a = array[0] + 7;
+        a = 3 + array[1] + 10 + array[2];
+
+        return a;
+    }
+}

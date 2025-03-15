@@ -105,7 +105,11 @@ public class CustomSemanticAnalysisTest {
         var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/FieldLookupTest.jmm"));
         TestUtils.noErrors(result);
     }
-
+    @Test
+    public void arrayAccessTest() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/ArrayAccessTest.jmm"));
+        TestUtils.noErrors(result);
+    }
 
 
 

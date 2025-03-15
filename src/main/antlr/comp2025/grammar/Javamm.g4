@@ -93,8 +93,10 @@ expr
     : '(' expr ')' #ParenExpr
     | NEW INT '[' expr ']' #NewIntArrayExpr
     | NEW name=ID '(' ')' #NewObjectExpr
+    | expr '[' expr ']' #ArrayAccessExpr
     | expr op='.' LENGTH #LengthExpr
     | expr '.' name=ID '(' (expr (',' expr)*)?')' #MethodCall
+    | '[' (expr (',' expr)*)? ']' #ArrayExpr
     | op='!' expr #NotExpr
     | expr op=('*' | '/') expr #BinaryExpr
     | expr op=('+' | '-') expr #BinaryExpr
@@ -103,7 +105,5 @@ expr
     | value=INTEGER #IntegerLiteral
     | value=BOOL #BooleanLiteral
     | name=ID #VarRefExpr
-    | expr '[' expr ']' #ArrayAccessExpr
-    | '[' (expr (',' expr)*)? ']' #ArrayExpr
     | THIS #ThisExpr
     ;
