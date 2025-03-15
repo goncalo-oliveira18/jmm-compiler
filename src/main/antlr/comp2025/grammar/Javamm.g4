@@ -52,7 +52,7 @@ classDecl
     ;
 
 varDecl
-    : typename=type name=ID ';'
+    : typename=type name=(ID | LENGTH) ';'
     ;
 
 type locals[boolean isArray=false, boolean isVararg=false]
@@ -76,7 +76,7 @@ methodDecl locals[boolean isPublic=false, boolean isStatic=false]
     ;
 
 param
-    : typename=type name=ID
+    : typename=type name=(ID | LENGTH)
     ;
 
 stmt
@@ -94,7 +94,7 @@ expr
     | NEW INT '[' expr ']' #NewIntArrayExpr
     | NEW name=ID '(' ')' #NewObjectExpr
     | expr '[' expr ']' #ArrayAccessExpr
-    | name=ID #VarRefExpr
+    | name=(ID | LENGTH) #VarRefExpr
     | expr op='.' LENGTH #LengthExpr
     | expr '.' name=ID '(' (expr (',' expr)*)?')' #MethodCall
     | '[' (expr (',' expr)*)? ']' #ArrayExpr

@@ -1,0 +1,9 @@
+class Test {
+
+    public int foo() {
+        int[] a;
+        int c;
+        c = a.length;
+        return c;
+    }
+}

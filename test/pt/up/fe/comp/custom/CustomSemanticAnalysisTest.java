@@ -116,9 +116,14 @@ public class CustomSemanticAnalysisTest {
         TestUtils.noErrors(result);
     }
     @Test
-    public void testArrayLengthAccess() {
+    public void varDeclNameTest() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/VarDeclName.jmm"));
+        TestUtils.noErrors(result);
+    }
+    @Test
+    public void arrayLengthAccessTest() {
         var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/ArrayLengthAccess.jmm"));
-        TestUtils.mustFail(result);
+        TestUtils.noErrors(result);
     }
 
 
