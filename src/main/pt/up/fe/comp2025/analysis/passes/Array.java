@@ -19,6 +19,7 @@ public class Array extends AnalysisVisitor {
     public void buildVisitor() {
         addVisit(Kind.ARRAY_EXPR, this::visitArrayExpr);
         addVisit(Kind.ARRAY_ACCESS_EXPR, this::visitArrayAccessExpr);
+        addVisit(Kind.NEW_INT_ARRAY_EXPR, this::visitNewIntArrayExpr);
     }
 
     // Checks if all elements of the array are of the type of the array
@@ -52,7 +53,7 @@ public class Array extends AnalysisVisitor {
         var indexType = typeUtils.getSyntaxExprType(arrayAccessExpr.getChild(1));
 
         // checks if type of the array is valid
-        if(!varType.isArray()){
+        if (!varType.isArray()) {
             addReport(
                     Report.newError(
                             Stage.SEMANTIC,
@@ -64,13 +65,33 @@ public class Array extends AnalysisVisitor {
             );
         }
         // checks if the index type is an int
-        if(!indexType.equals(TypeUtils.newIntType())){
+        if (!indexType.equals(TypeUtils.newIntType())) {
             addReport(
                     Report.newError(
                             Stage.SEMANTIC,
                             arrayAccessExpr.getLine(),
                             arrayAccessExpr.getColumn(),
                             " Array access index must be an integer.",
+                            null
+                    )
+            );
+        }
+
+        return null;
+    }
+
+    // Checks if the size of a new array expression is an integer
+    private Void visitNewIntArrayExpr(JmmNode newArrayExpr, SymbolTable table) {
+        var sizeType = typeUtils.getSyntaxExprType(newArrayExpr.getChild(0));
+
+        // Ensure the array size is an integer
+        if (!sizeType.equals(TypeUtils.newIntType())) {
+            addReport(
+                    Report.newError(
+                            Stage.SEMANTIC,
+                            newArrayExpr.getLine(),
+                            newArrayExpr.getColumn(),
+                            "Array size must be an integer.",
                             null
                     )
             );

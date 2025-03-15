@@ -136,6 +136,16 @@ public class CustomSemanticAnalysisTest {
         TestUtils.mustFail(result);
     }
     @Test
+    public void NewArraySizeTest() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/NewArraySize.jmm"));
+        TestUtils.noErrors(result);
+    }
+    @Test
+    public void InvalidArraySizeTest() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/InvalidArraySize.jmm"));
+        TestUtils.mustFail(result);
+    }
+    @Test
     public void a() {
         var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/a.jmm"));
         TestUtils.noErrors(result);
