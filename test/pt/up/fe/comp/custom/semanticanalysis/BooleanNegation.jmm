@@ -1,0 +1,6 @@
+class BooleanNegationTest {
+
+    public boolean checkValue() {
+        return !false;
+    }
+}

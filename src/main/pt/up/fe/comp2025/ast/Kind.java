@@ -41,6 +41,7 @@ public enum Kind {
     BOOL_TYPE,
     PAREN_EXPR,
     LENGTH_EXPR,
+    NOT_EXPR,
     VOID_TYPE;
 
 

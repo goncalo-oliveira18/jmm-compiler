@@ -125,6 +125,16 @@ public class CustomSemanticAnalysisTest {
         var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/ArrayLengthAccess.jmm"));
         TestUtils.noErrors(result);
     }
+    @Test
+    public void testBooleanNegation() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/BooleanNegation.jmm"));
+        TestUtils.noErrors(result);
+    }
+    @Test
+    public void a() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/a.jmm"));
+        TestUtils.noErrors(result);
+    }
 
 
 
