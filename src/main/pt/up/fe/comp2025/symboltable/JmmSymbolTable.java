@@ -3,6 +3,7 @@ package pt.up.fe.comp2025.symboltable;
 import pt.up.fe.comp.jmm.analysis.table.Symbol;
 import pt.up.fe.comp.jmm.analysis.table.Type;
 import pt.up.fe.comp2025.ast.TypeUtils;
+import pt.up.fe.comp2025.utils.MethodUtils;
 import pt.up.fe.specs.util.SpecsCheck;
 import pt.up.fe.specs.util.exceptions.NotImplementedException;
 
@@ -66,7 +67,18 @@ public class JmmSymbolTable extends AJmmSymbolTable {
         return methods;
     }
 
-
+    /* USELESS... We use the SymbolTable and not the JMMSymbolTable..
+    it's impossible to use this
+    // This gets as input the name of the method like "add" and returns all methods that have that name. It's the responsibility of the user of this method to check if the function is the correct one.
+    public List<String> getMethodsbyFunctionName(String functionName) {
+        List<String> methods = new ArrayList<>();
+        for (var method : this.methods) {
+            if (method.startsWith(functionName)){
+                methods.add(method);
+            }
+        }
+        return methods;
+    }*/
     @Override
     public Type getReturnType(String methodSignature) {
         return returnTypes.get(methodSignature);

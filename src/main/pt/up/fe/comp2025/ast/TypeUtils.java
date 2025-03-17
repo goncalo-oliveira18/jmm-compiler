@@ -5,6 +5,7 @@ import pt.up.fe.comp.jmm.analysis.table.SymbolTable;
 import pt.up.fe.comp.jmm.analysis.table.Type;
 import pt.up.fe.comp.jmm.ast.JmmNode;
 import pt.up.fe.comp2025.symboltable.JmmSymbolTable;
+import pt.up.fe.comp2025.utils.MethodUtils;
 
 import java.util.Objects;
 import java.util.Optional;
@@ -156,7 +157,7 @@ public class TypeUtils {
             var varRefName = varRef.get("name");
             Optional<JmmNode> currentMethodNode = varRef.getAncestor(Kind.METHOD_DECL);
             if (currentMethodNode.isPresent()) {
-                String currentMethod = currentMethodNode.get().get("name");
+                String currentMethod = MethodUtils.getMethodName(currentMethodNode.get());
                 var fields = table.getFields();
                 var parameters = table.getParameters(currentMethod);
                 var locals = table.getLocalVariables(currentMethod);

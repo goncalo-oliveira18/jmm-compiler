@@ -8,6 +8,7 @@ import pt.up.fe.comp.jmm.report.Stage;
 import pt.up.fe.comp2025.analysis.AnalysisVisitor;
 import pt.up.fe.comp2025.ast.Kind;
 import pt.up.fe.comp2025.ast.TypeUtils;
+import pt.up.fe.comp2025.symboltable.JmmSymbolTable;
 
 
 public class Method extends AnalysisVisitor {
@@ -86,7 +87,13 @@ public class Method extends AnalysisVisitor {
 
     private Void visitMethodCall(JmmNode methodCall, SymbolTable table) {
         // gets the arguments of the method
+
+        // HERE WE NEED TO CHECK WHAT IS THE METHOD THAT IS BEING CALLED:
+        var t = table.getMethodsbyFunctionName(methodCall.get("name"));
         var methodParams = table.getParameters(methodCall.get("name"));
+
+        // TODO: IMPLEMENT SOME GREAT LOGIC HERE TO CHECK THE METHOD THAT WE ARE USING!
+
 
 
         // we are inside a class and we are not looking for THIS.Method(XXX)

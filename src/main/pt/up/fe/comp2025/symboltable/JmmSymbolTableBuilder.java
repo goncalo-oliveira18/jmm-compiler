@@ -55,7 +55,7 @@ public class JmmSymbolTableBuilder {
     private Map<String, Type> buildReturnTypes(JmmNode classDecl) {
         Map<String, Type> map = new HashMap<>();
         for (var method : classDecl.getChildren(METHOD_DECL)) {
-            var name = method.get("name");
+            var name = MethodUtils.getMethodName(method);
             var returnType = getExprType(method);
             map.put(name, returnType);
         }
@@ -68,7 +68,7 @@ public class JmmSymbolTableBuilder {
         Map<String, List<Symbol>> map = new HashMap<>();
 
         for (var method : classDecl.getChildren(METHOD_DECL)) {
-            var name = method.get("name");
+            var name = MethodUtils.getMethodName(method);
             var params = method.getChildren(PARAM).stream()
                     .map(param -> new Symbol(getExprType(param), param.get("name")))
                     .toList();
@@ -84,7 +84,7 @@ public class JmmSymbolTableBuilder {
         var map = new HashMap<String, List<Symbol>>();
 
         for (var method : classDecl.getChildren(METHOD_DECL)) {
-            var name = method.get("name");
+            var name = MethodUtils.getMethodName(method);
             var locals = method.getChildren(VAR_DECL).stream()
                     .map(varDecl -> new Symbol(getExprType(varDecl), varDecl.get("name")))
                     .toList();
@@ -93,9 +93,6 @@ public class JmmSymbolTableBuilder {
         return map;
     }
 
-    public static String methodName(JmmNode method) {
-        return method.get("name");
-    }
 
     private List<String> buildMethods(JmmNode classDecl) {
         var methods = classDecl.getChildren(METHOD_DECL);

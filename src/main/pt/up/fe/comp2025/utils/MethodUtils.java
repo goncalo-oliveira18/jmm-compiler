@@ -32,6 +32,12 @@ public class MethodUtils {
         return node.get("name").toString(); // WRONG!!
     }
 
+
+    public static String getNameFromMethod(String method) {
+        int end = method.indexOf('(');
+        return method.substring(0, end);
+    }
+
     public static int countArgsInMethodName(String name){
         int start = name.indexOf('(');
         int end = name.lastIndexOf(')');
