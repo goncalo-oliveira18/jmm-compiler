@@ -99,11 +99,14 @@ public class JmmSymbolTableBuilder {
 
         List<String> methodNames = new ArrayList<>();
         for (JmmNode method : methods) {
-            methodNames.add(MethodUtils.getMethodName(method));
-            if(false){
-                reports.add(newError(method, "Method " + method.get("name") + " already exists or is incorrectly overloaded."));
+            String methodName = MethodUtils.getMethodName(method);
+            if(methodNames.contains(methodName)){
+                reports.add(newError(method, "Method " + methodName + " already exists. Incorrectly overloaded."));
             }
+            methodNames.add(MethodUtils.getMethodName(method));
         }
+        // here, we also need to check if there is some method that is incorrectly overloaded
+        // like a method with 4 args and other with 3, where the last is a vararg
 
 
         return methods.stream()

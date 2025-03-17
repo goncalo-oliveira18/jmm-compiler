@@ -9,6 +9,7 @@ import pt.up.fe.comp2025.analysis.AnalysisVisitor;
 import pt.up.fe.comp2025.ast.Kind;
 import pt.up.fe.comp2025.ast.TypeUtils;
 import pt.up.fe.comp2025.symboltable.JmmSymbolTable;
+import pt.up.fe.comp2025.utils.MethodUtils;
 
 
 public class Method extends AnalysisVisitor {
@@ -89,7 +90,28 @@ public class Method extends AnalysisVisitor {
         // gets the arguments of the method
 
         // HERE WE NEED TO CHECK WHAT IS THE METHOD THAT IS BEING CALLED:
-        var t = table.getMethodsbyFunctionName(methodCall.get("name"));
+        var methods = table.getMethods();
+
+        var calledParams = methodCall.getChildren(Kind.EXPR); // Subtract the first, as the first children will be the object on which the method was called
+        calledParams = calledParams.subList(1, calledParams.size());
+        // these are the methods that start with the correct name.
+        var correspondingMethods = MethodUtils.getMethodByFunctionName(methods, methodCall.get("name"), calledParams);
+
+        if (correspondingMethods.isEmpty()) {
+            // check if it's imported or something.
+            addReport(
+                    Report.newError(
+                            Stage.SEMANTIC,
+                            methodCall.getLine(),
+                            methodCall.getColumn(),
+                            "Nonexistent method called.",
+                            null
+                    )
+            );
+        }
+
+
+
         var methodParams = table.getParameters(methodCall.get("name"));
 
         // TODO: IMPLEMENT SOME GREAT LOGIC HERE TO CHECK THE METHOD THAT WE ARE USING!

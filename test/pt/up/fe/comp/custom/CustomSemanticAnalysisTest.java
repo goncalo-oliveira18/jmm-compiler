@@ -101,6 +101,11 @@ public class CustomSemanticAnalysisTest {
         TestUtils.noErrors(result);
     }
     @Test
+    public void CallingMethods() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/CallingMethods.jmm"));
+        TestUtils.noErrors(result);
+    }
+    @Test
     public void fieldLookupTest() {
         var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/FieldLookupTest.jmm"));
         TestUtils.noErrors(result);

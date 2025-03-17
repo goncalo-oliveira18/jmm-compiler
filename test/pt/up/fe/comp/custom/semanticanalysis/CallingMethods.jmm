@@ -1,0 +1,15 @@
+class Test {
+
+    public int foo() {
+        int[] a;
+        int c;
+        c = a.length;
+        return c;
+    }
+
+    public int main(){
+        int x;
+        x = this.foo();
+        return x;
+    }
+}
