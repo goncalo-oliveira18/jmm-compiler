@@ -7,6 +7,7 @@ import pt.up.fe.comp.jmm.report.Report;
 import pt.up.fe.comp.jmm.report.Stage;
 import pt.up.fe.comp2025.ast.Kind;
 import pt.up.fe.comp2025.ast.TypeUtils;
+import pt.up.fe.comp2025.utils.MethodUtils;
 import pt.up.fe.specs.util.SpecsCheck;
 
 import java.util.*;
@@ -92,21 +93,24 @@ public class JmmSymbolTableBuilder {
         return map;
     }
 
+    public static String methodName(JmmNode method) {
+        return method.get("name");
+    }
+
     private List<String> buildMethods(JmmNode classDecl) {
         var methods = classDecl.getChildren(METHOD_DECL);
 
-        int i = 0;
-        for (var method : methods) {
-            for (int j = i + 1; j < methods.size(); j++) {
-                if (methods.get(j).get("name").equals(method.get("name"))) {
-                    reports.add(newError(methods.get(j), "Method " + method.get("name") + " already exists."));
-                }
+        List<String> methodNames = new ArrayList<>();
+        for (JmmNode method : methods) {
+            methodNames.add(MethodUtils.getMethodName(method));
+            if(false){
+                reports.add(newError(method, "Method " + method.get("name") + " already exists or is incorrectly overloaded."));
             }
-            i++;
         }
 
+
         return methods.stream()
-                .map(method -> method.get("name"))
+                .map(method -> MethodUtils.getMethodName(method))
                 .toList();
     }
 
