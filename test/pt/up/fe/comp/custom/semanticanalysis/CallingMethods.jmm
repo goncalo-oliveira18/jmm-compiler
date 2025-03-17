@@ -1,6 +1,6 @@
 class Test {
 
-    public int foo() {
+    public int foo(int x) {
         int[] a;
         int c;
         c = a.length;
@@ -9,7 +9,7 @@ class Test {
 
     public int main(){
         int x;
-        x = this.foo();
+        x = this.foo(4);
         return x;
     }
 }

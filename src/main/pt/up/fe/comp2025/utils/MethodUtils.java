@@ -2,8 +2,10 @@ package pt.up.fe.comp2025.utils;
 
 import pt.up.fe.comp.jmm.ast.JmmNode;
 import pt.up.fe.comp2025.ast.Kind;
+import pt.up.fe.comp2025.ast.TypeUtils;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 public class MethodUtils {
@@ -36,39 +38,74 @@ public class MethodUtils {
 
 
 
-    public static List<String> getMethodByFunctionName(List<String> methods, String functionNameCalled, List<JmmNode> args) {
-        List<String> resMethods = new ArrayList<>();
+    // ONLY USE THIS FUNCTION IF YOU HAVE GUARANTEES THAT THE METHOD CALL IS USING A METHOD OF OUR CLASS.
+    // OTHERWISE, THERE ARE POSSIBILITIES OF FAILING
+    public static String getMethodByFunctionName(List<String> methods, String functionNameCalled, List<JmmNode> args, TypeUtils typeUtils) {
+        int maxNArgs = 0;
+        String methodNameWithMaxArgs = "";
         for(String method : methods) {
             if(method.startsWith(functionNameCalled)) {
                 // here, the method at the list starts with the correct name of the method.
                 int numArgsMethod = countArgsInMethodName(method);
 
+                if(numArgsMethod > maxNArgs){
+                    maxNArgs = numArgsMethod;
+                    methodNameWithMaxArgs = method;
+                }
+
                 if(numArgsMethod == args.size() && numArgsMethod == 0){
                     // success. called the method with 0 arguments. And, we found a correspondence.
-                    resMethods.add(method);
-                    continue;
+                    return method;
                 }
 
                 if(numArgsMethod == args.size()){
                     // there is the same number of arguments, but need to check the type.
                     int i = 0;
                     boolean found = true;
+
+                    // TODO: Update this for loop with new function below
                     for(String argMethod : method.substring(method.indexOf("(") + 1, method.indexOf(")")).split(",")) {
                         boolean isArray = argMethod.contains("[]");
                         if(isArray){
                             argMethod = argMethod.substring(0, argMethod.indexOf("[]"));
                         }
-                        if(args.get(i).equals(argMethod)){
-
+                        var typeOfArg = typeUtils.getSyntaxExprType(args.get(i));
+                        if(!(typeOfArg.getName().equals(argMethod) && typeOfArg.isArray() == isArray)){
+                            found = false;
+                            break;
                         }
-
                         i++;
                     }
+                    if(found){
+                        return method;
+                    }
                 }
-                resMethods.add(method);
+
             }
         }
-        return resMethods;
+
+        // if nothing was returned until here: it's using a method with a vararg.
+        // here, we use the methodNameWithMaxArgs
+        List<String> argsMaxMethod = getArgsInMethodName(methodNameWithMaxArgs);
+
+        // TODO: THIS IS NOT YET FULLY DEVELOPED - IN THE LAST ARG WE MUST IGNORE THE isARRAY.
+        if(argsMaxMethod.getLast().contains("[]")){
+            // here, we know the last element is a vararg so maybe it's possible to have this methodcall. We will check all args of the method declaration.
+            int i = 0;
+            for(String argMethod : argsMaxMethod) {
+                boolean isArray = argMethod.contains("[]");
+                if(isArray){
+                    argMethod = argMethod.substring(0, argMethod.indexOf("[]"));
+                }
+                var typeOfArg = typeUtils.getSyntaxExprType(args.get(i));
+                if(!(typeOfArg.getName().equals(argMethod) && typeOfArg.isArray() == isArray)){
+                    return null;
+                }
+                i++;
+            }
+        }
+
+        return null;
     }
 
 
@@ -85,6 +122,20 @@ public class MethodUtils {
         return methods;
     }*/
 
+    public static List<String> getArgsInMethodName(String name) {
+        List<String> args = new ArrayList<>();
+        int start = name.indexOf('(');
+        int end = name.lastIndexOf(')');
+        if(start != -1 && end != -1){
+            var argSpace = name.substring(start +1, end);
+            if(argSpace.isEmpty()){
+                return args;
+            }else{
+                return Arrays.stream(argSpace.split(",")).toList();
+            }
+        }
+        return args;
+    }
 
     public static int countArgsInMethodName(String name){
         int start = name.indexOf('(');

@@ -49,7 +49,7 @@ public class TypeUtils {
             return expr.getObject("type", Type.class);
         }
 
-        // TODO: CHECK IF ALL IN GRAMMAR IS HERE (FILIPE)
+
         Type exprType = switch (Kind.fromString(expr.getKind())) {
             case Kind.VAR_DECL -> getVarDeclType(expr);
             case Kind.VAR_REF_EXPR -> getVarRefType(expr);
@@ -190,7 +190,7 @@ public class TypeUtils {
                 // This code is useful, if we get that the type of the var is of the imported class..
                 for(String imported : imports){
                     if(imported.equals(varRefName)){
-                        return newUnknownType(); // For ease, we return a void type...??
+                        return newUnknownType(); // For ease, we return a unknown type...
                     }
                 }
             }
@@ -213,12 +213,17 @@ public class TypeUtils {
         Type type = getSyntaxExprType(methodCall.getChild(0));
         boolean isImported = table.getImports().contains(type.getName());
 
+        var methods = table.getMethods();
+        var args = methodCall.getChildren();
+        args.removeFirst();
+        var correspondingMethod = MethodUtils.getMethodByFunctionName(methods, methodCall.get("name"), args, this);
+
         if((Kind.METHOD_CALL).check(methodCall)) {
             if (isImported || type.getName().equals("unknown")) {
                 return newUnknownType();
             }
-            if(table.getReturnType(methodCall.get("name")) != null) {
-                return table.getReturnType(methodCall.get("name"));
+            if(correspondingMethod != null) {
+                return table.getReturnType(correspondingMethod);
             }
             if (methodCall.get("name").equals("length")) {
                 return new Type("int", false);

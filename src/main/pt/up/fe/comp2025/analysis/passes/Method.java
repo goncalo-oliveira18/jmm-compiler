@@ -33,7 +33,6 @@ public class Method extends AnalysisVisitor {
         if(!method.getChild(0).getKind().equals(Kind.VOID_TYPE.toString())){
             // this means that the function requires some output (the return is not null)
 
-
             if(!method.getChildren(Kind.RETURN_STMT).isEmpty()){
                 // there is some return statement
 
@@ -94,29 +93,20 @@ public class Method extends AnalysisVisitor {
 
         var calledParams = methodCall.getChildren(Kind.EXPR); // Subtract the first, as the first children will be the object on which the method was called
         calledParams = calledParams.subList(1, calledParams.size());
-        // these are the methods that start with the correct name.
-        var correspondingMethods = MethodUtils.getMethodByFunctionName(methods, methodCall.get("name"), calledParams);
 
-        if (correspondingMethods.isEmpty()) {
-            // check if it's imported or something.
-            addReport(
-                    Report.newError(
-                            Stage.SEMANTIC,
-                            methodCall.getLine(),
-                            methodCall.getColumn(),
-                            "Nonexistent method called.",
-                            null
-                    )
-            );
+
+        // this magic function checks if the method call corresponds to a method that has been saved in the table.
+        var correspondingMethods = MethodUtils.getMethodByFunctionName(methods, methodCall.get("name"), calledParams, typeUtils);
+
+        if(correspondingMethods != null){
+            // great success: we found the correct method!
+            return null;
         }
 
 
+        // AFTER THIS, WE NEED TO CHECK THE IMPORTS!
 
         var methodParams = table.getParameters(methodCall.get("name"));
-
-        // TODO: IMPLEMENT SOME GREAT LOGIC HERE TO CHECK THE METHOD THAT WE ARE USING!
-
-
 
         // we are inside a class and we are not looking for THIS.Method(XXX)
         if(methodCall.getAncestor(Kind.CLASS_DECL).isPresent() && !methodCall.getChild(0).getKind().equals(Kind.THIS_EXPR.toString()) ) { // to avoid errors
