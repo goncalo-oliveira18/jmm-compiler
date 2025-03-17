@@ -146,4 +146,10 @@ public class CustomSemanticAnalysisTest {
         TestUtils.mustFail(result);
     }
 
+    @Test
+    public void MethodCallWithoutParenthesesTest() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/MethodCallWithoutParentheses.jmm"));
+        TestUtils.mustFail(result);
+    }
+
 }
