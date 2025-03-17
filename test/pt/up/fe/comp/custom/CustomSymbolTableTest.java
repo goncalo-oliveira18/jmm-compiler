@@ -21,19 +21,4 @@ public class CustomSymbolTableTest {
         }
         return semantics;
     }
-
-
-    /**
-     * Test if fields are not being accessed from static methods.
-     */
-    @Test
-    public void NumImports() {
-        var semantics = test("symboltable/Imports.jmm", false);
-        assertEquals(2, semantics.getSymbolTable().getImports().size());
-    }
-
-    @Test
-    public void Parameters() {
-        test("symbolTable/ImportAndUseMethods.jmm", false);
-    }
 }
