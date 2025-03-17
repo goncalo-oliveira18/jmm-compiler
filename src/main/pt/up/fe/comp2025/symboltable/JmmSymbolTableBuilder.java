@@ -93,12 +93,33 @@ public class JmmSymbolTableBuilder {
     }
 
     private List<String> buildMethods(JmmNode classDecl) {
-        return classDecl.getChildren(METHOD_DECL).stream()
+        var methods = classDecl.getChildren(METHOD_DECL);
+
+        int i = 0;
+        for (var method : methods) {
+            for (int j = i + 1; j < methods.size(); j++) {
+                if (methods.get(j).get("name").equals(method.get("name"))) {
+                    reports.add(newError(methods.get(j), "Method " + method.get("name") + " already exists."));
+                }
+            }
+            i++;
+        }
+
+        return methods.stream()
                 .map(method -> method.get("name"))
                 .toList();
     }
 
     private List<String> buildImports(List<JmmNode> importDecls) {
+        int i = 0;
+        for (var importDecl : importDecls) {
+            for (int j = i + 1; j < importDecls.size(); j++) {
+                if (importDecls.get(j).get("name").equals(importDecl.get("name"))) {
+                    reports.add(newError(importDecls.get(j), "Import " + importDecl.get("name") + " already exists."));
+                }
+            }
+            i++;
+        }
 
         return importDecls.stream()
                 .map(importDecl -> importDecl.get("name"))
@@ -107,6 +128,17 @@ public class JmmSymbolTableBuilder {
 
     private List<Symbol> buildFields(JmmNode classDecl) {
         var fields = classDecl.getChildren(VAR_DECL);
+
+        int i = 0;
+        for (var field : fields) {
+            for (int j = i + 1; j < fields.size(); j++) {
+                if (fields.get(j).get("name").equals(field.get("name"))) {
+                    reports.add(newError(fields.get(j), "Field " + field.get("name") + " is already declared."));
+                }
+            }
+            i++;
+        }
+
         return fields.stream().map(varDecl -> new Symbol(getExprType(varDecl), varDecl.get("name"))).toList();
     }
 
