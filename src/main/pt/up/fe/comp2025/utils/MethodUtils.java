@@ -88,6 +88,12 @@ public class MethodUtils {
         // here, we use the methodNameWithMaxArgs
         List<String> argsMaxMethod = getArgsInMethodName(methodNameWithMaxArgs);
 
+
+        // this is needed to avoid going after this "if" methods that do not have args. (for imported cases, basically)
+        if(argsMaxMethod.isEmpty()){
+            return null;
+        }
+
         // TODO: THIS IS NOT YET FULLY DEVELOPED - IN THE LAST ARG WE MUST IGNORE THE isARRAY.
         if(argsMaxMethod.getLast().contains("[]")){
             // here, we know the last element is a vararg so maybe it's possible to have this methodcall. We will check all args of the method declaration.
@@ -98,8 +104,15 @@ public class MethodUtils {
                     argMethod = argMethod.substring(0, argMethod.indexOf("[]"));
                 }
                 var typeOfArg = typeUtils.getSyntaxExprType(args.get(i));
-                if(!(typeOfArg.getName().equals(argMethod) && typeOfArg.isArray() == isArray)){
-                    return null;
+                if(i == maxNArgs - 1){
+                    // if it's the last element of the array, then we just need to check the type
+                    if(argMethod.equals(typeOfArg.getName())){
+                        return methodNameWithMaxArgs;
+                    }
+                }else{
+                    if(!(typeOfArg.getName().equals(argMethod) && typeOfArg.isArray() == isArray)){
+                        return null;
+                    }
                 }
                 i++;
             }
