@@ -19,6 +19,7 @@ public class Method extends AnalysisVisitor {
     public void buildVisitor() {
         addVisit(Kind.METHOD_DECL, this::visitMethod);
         addVisit(Kind.METHOD_CALL, this::visitMethodCall);
+        addVisit(Kind.LENGTH_EXPR, this::visitLengthExpr);
     }
 
     // Checks if vararg argument was used and was not the last argument
@@ -218,6 +219,23 @@ public class Method extends AnalysisVisitor {
                             methodCall.getLine(),
                             methodCall.getColumn(),
                             message,
+                            null
+                    )
+            );
+        }
+
+        return null;
+    }
+
+    private Void visitLengthExpr(JmmNode thisExpr, SymbolTable table) {
+        var methodName = thisExpr.get("name");
+        if(!methodName.equals("length")){
+            addReport(
+                    Report.newError(
+                            Stage.SEMANTIC,
+                            thisExpr.getLine(),
+                            thisExpr.getColumn(),
+                            String.format("Expected method length, but got a method named %s", methodName),
                             null
                     )
             );
