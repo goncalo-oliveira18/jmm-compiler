@@ -85,10 +85,23 @@ public class JmmSymbolTableBuilder {
 
         for (var method : classDecl.getChildren(METHOD_DECL)) {
             var name = MethodUtils.getMethodName(method);
-            var locals = method.getChildren(VAR_DECL).stream()
+            var locals = method.getChildren(VAR_DECL);
+
+            int i = 0;
+            for (var local : locals) {
+                for (int j = i + 1; j < locals.size(); j++) {
+                    if (locals.get(j).get("name").equals(local.get("name"))) {
+                        reports.add(newError(locals.get(j), "Local Variable " + local.get("name") + " is already declared in method " + name));
+                    }
+                }
+                i++;
+            }
+
+            var locals_symbols = locals.stream()
                     .map(varDecl -> new Symbol(getExprType(varDecl), varDecl.get("name")))
                     .toList();
-            map.put(name, locals);
+
+            map.put(name, locals_symbols);
         }
         return map;
     }
