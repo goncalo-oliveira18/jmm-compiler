@@ -13,6 +13,10 @@ import java.util.List;
 public class MethodUtils {
 
     public static String getMethodName(JmmNode node) {
+        if (node.hasAttribute("completeName")) {
+            return node.get("completeName");
+        }
+
         List<JmmNode> params = node.getChildren(Kind.PARAM);
         StringBuilder name = new StringBuilder(node.get("name"));
         name.append("(");
@@ -27,6 +31,9 @@ public class MethodUtils {
             name.deleteCharAt(name.length() - 1); // só para remover a vírgula
         }
         name.append(")");
+
+        node.put("completeName", name.toString());
+
         return name.toString();
     }
 
