@@ -25,6 +25,7 @@ public class AssignmentType extends AnalysisVisitor {
         if(var1Type.getName().equals("unknown") || (var2Type.getName().equals("unknown"))) {
             return null; // for the cases where it's impossible to know the return type of a certain method, for example (or when we just dont know the type
         }
+
         if(!typeUtils.isTypeMatch(var1Type, var2Type)){
             addReport(
                 Report.newError(

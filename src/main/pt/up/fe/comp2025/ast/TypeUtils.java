@@ -234,13 +234,21 @@ public class TypeUtils {
     }
 
     public boolean isTypeMatch(Type type1, Type type2) {
+        // It is a match if:
+        // 1. The types are the same
         if(type1.equals(type2)){
             return true;
         }
+        // 2. The type2 is a subclass of type1
         if(type1.getName().equals(table.getSuper()) && type2.getName().equals(table.getClassName())) {
             return true;
         }
-        return table.getImports().contains(type1.getName()) && table.getImports().contains(type2.getName());
+        // 3. Both types are imported
+        if(table.getImports().contains(type1.getName()) && (table.getImports().contains(type2.getName()))){
+            return true;
+        }
+        // 4. The type1 is imported and type2 is the class type (which must extend an imported class)
+        return table.getImports().contains(type1.getName()) && (type2.getName().equals(type2.getName())) && (!Objects.equals(table.getSuper(), ""));
     }
 
 }
