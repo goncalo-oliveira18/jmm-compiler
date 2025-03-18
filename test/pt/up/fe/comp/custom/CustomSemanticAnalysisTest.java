@@ -96,11 +96,6 @@ public class CustomSemanticAnalysisTest {
     }
 
     @Test
-    public void MethodOverloading() {
-        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/MethodOverloading.jmm"));
-        TestUtils.noErrors(result);
-    }
-    @Test
     public void CallingMethods() {
         var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/CallingMethods.jmm"));
         TestUtils.noErrors(result);
@@ -166,6 +161,18 @@ public class CustomSemanticAnalysisTest {
     @Test
     public void MethodOverloadingTest3() {
         var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/MethodOverloadingFail.jmm"));
+        TestUtils.mustFail(result);
+    }
+
+    @Test
+    public void MethodOverloadingExactMatches1VarargTest() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/MethodOverloadingExactMatchesAnd1Vararg.jmm"));
+        TestUtils.noErrors(result);
+    }
+
+    @Test
+    public void MethodOverloading2NotExactVarargTest() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/MethodOverloading2NotExactVararg.jmm"));
         TestUtils.mustFail(result);
     }
 

@@ -70,6 +70,8 @@ public class MethodCall extends AnalysisVisitor {
         }
 
         Report aux_report = null;
+        boolean ambiguous = false;
+        String potentialVarargCandidate = null;
 
         for (String candidate : candidates) {
             var methodParams = table.getParameters(candidate);
@@ -129,13 +131,28 @@ public class MethodCall extends AnalysisVisitor {
 
             if (foundError) continue;
 
-            if (varargParamFound) {
+            // if this is true here, it means that we found an exact match without varargs
+            // it means that we found the right candidate
+            if (!varargParamFound) {
+                methodCall.put("realMethodName", candidate);
+
+                return null;
+            }
+            else {
                 var varargType = methodParams.getLast().getType();
 
                 // Here we need to test if the types match (call argument can be an array or not)
                 if (callArgsCount == methodArgsCount) {
                     var callArg = methodCall.getChildren(Kind.EXPR).get(callArgsCount);
                     var callArgType = typeUtils.getSyntaxExprType(callArg);
+
+                    // if this is true here, it means that we found an exact match with varargs
+                    // it means that we found the right candidate
+                    if (callArgType.equals(varargType)) {
+                        methodCall.put("realMethodName", candidate);
+
+                        return null;
+                    }
 
                     if (!callArgType.getName().equals(varargType.getName())) {
                         String message = String.format("Invalid use of vararg argument in method %s on index %s, found type: %s", candidate, callArgsCount-1, callArgType);
@@ -179,8 +196,33 @@ public class MethodCall extends AnalysisVisitor {
 
             if (foundError) continue;
 
-            // When we get here is because the method call with candidate method is valid
-            methodCall.put("realMethodName", candidate);
+            // If we reach this zone, it means that we found a potential not exact match with vararg
+            // If this is not the first one, we need to signal that if no exact match is found, we need to throw an error due to call ambiguity
+            if (potentialVarargCandidate == null) {
+                potentialVarargCandidate = candidate;
+            }
+            else {
+                ambiguous = true;
+            }
+        }
+
+        if (potentialVarargCandidate != null && !ambiguous) {
+            methodCall.put("realMethodName", potentialVarargCandidate);
+
+            return null;
+        }
+
+        if (ambiguous) {
+            String message = String.format("Call to method %s is ambiguous", methodCall.get("name"));
+            addReport(
+                    Report.newError(
+                            Stage.SEMANTIC,
+                            methodCall.getLine(),
+                            methodCall.getColumn(),
+                            message,
+                            null
+                    )
+            );
 
             return null;
         }
