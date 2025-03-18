@@ -94,6 +94,9 @@ public class Method extends AnalysisVisitor {
 
         System.out.println("AQUUIII");
         System.out.println(candidates);
+        System.out.println("Super = " + table.getSuper());
+        System.out.println(table.getSuper().equals(""));
+        System.out.println(table.getSuper());
 
         /*// gets the arguments of the method
 
@@ -113,33 +116,24 @@ public class Method extends AnalysisVisitor {
         }*/
 
         if (candidates.isEmpty()) {
-            if(!methodCall.getChild(0).getKind().equals(Kind.THIS_EXPR.toString()) ) { // to avoid errors
-                // if we are using a method from a import, just trust the user.
-                if (table.getImports().contains(methodCall.getChild(0).get("name"))) {
+            var caller = methodCall.getChild(0);
+            Type callerType = typeUtils.getSyntaxExprType(caller);
+
+            // these tests cannot work on 'this'
+            if(!caller.getKind().equals(Kind.THIS_EXPR.toString()) ) { // to avoid errors
+                // if we are using a method from an import or from the super class, just trust the user.
+                if (table.getImports().contains(callerType.getName()) || table.getSuper().equals(callerType.getName())) {
+                    return null;
+                }
+
+                // if we are using a static method from an import or from the super class, just trust the user
+                if (table.getImports().contains(caller.get("name")) || table.getSuper().equals(caller.get("name"))) {
                     return null;
                 }
             }
 
-            // If the method isn't defined in the table, we need to check if the caller is an imported class or if the method is inherited
-            Type methodType = typeUtils.getSyntaxExprType(methodCall);
-
-            //Defined method
-            if(!methodType.getName().equals("unknown")) {
-                throw new RuntimeException("Method " + methodCall.get("name") + " is not defined in the table but has type " + methodType.getName());
-            }
-
-            var callerVar = methodCall.getChild(0);
-            var callerVarType = typeUtils.getSyntaxExprType(callerVar);
-
-            var methodClass = table.getClassName();
-            var methodSuperClass = table.getSuper();
-
-            //If the caller's type was imported
-            if(table.getImports().contains(callerVarType.getName())){
-                return null;
-            }
-            //ToDo Don't we need to check if callerVarType is the class type?
-            if(methodSuperClass != null && table.getImports().contains(methodSuperClass)){
+            // if it is an object from this class and extends another, just trust the user
+            if (callerType.getName().equals(table.getClassName()) && !table.getSuper().isEmpty()) {
                 return null;
             }
 
@@ -149,7 +143,7 @@ public class Method extends AnalysisVisitor {
                             Stage.SEMANTIC,
                             methodCall.getLine(),
                             methodCall.getColumn(),
-                            "Undefined method " + methodCall.get("name") + " in class " + methodClass,
+                            "Undefined method " + methodCall.get("name"),
                             null
                     )
             );

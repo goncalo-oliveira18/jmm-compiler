@@ -38,7 +38,6 @@ public class MethodUtils {
         name.append("(");
         for (JmmNode param : params) {
             Type paramType = typeUtils.getSyntaxExprType(param);
-            //Type paramType = (Type)param.getObject("type");
             name.append(paramType.getName());
             if(paramType.isArray()){
                 name.append("[]");
