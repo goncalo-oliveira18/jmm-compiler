@@ -157,4 +157,16 @@ public class CustomSemanticAnalysisTest {
         TestUtils.mustFail(result);
     }
 
+    @Test
+    public void MethodOverloadingTest2() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/MethodOverloading2.jmm"));
+        TestUtils.noErrors(result);
+    }
+
+    @Test
+    public void MethodOverloadingTest3() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/MethodOverloadingFail.jmm"));
+        TestUtils.mustFail(result);
+    }
+
 }

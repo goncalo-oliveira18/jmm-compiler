@@ -1,0 +1,25 @@
+import scanner;
+
+class Main {
+    int add(int a, int b) {
+        return a + b;
+    }
+
+    int add(int a, int b, int c) {
+        return a + b + c;
+    }
+
+    int add(boolean a, int... varArg) {
+        return varArg[0];
+    }
+
+    int main(){
+        Main a;
+        int result;
+        result = a.add(2,3);
+        result = a.add(2,3,4);
+        result = a.add(true, 2, 3, 4, 5);
+        result = a.add(true, [2, 3, 4, 5, 6]);
+        return result;
+    }
+}
