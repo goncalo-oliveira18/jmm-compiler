@@ -156,12 +156,11 @@ public class Method extends AnalysisVisitor {
                 continue;
             }
 
-            boolean variableLengthArg = false;
-            String variableLengthArgType = null;
-
             boolean foundError = false;
 
-            for (int i = 0; i < methodArgsCount; i++) {
+            int nonVarargArgsCount = !varargParamFound ? methodArgsCount : (methodArgsCount - 1);
+
+            for (int i = 0; i < nonVarargArgsCount; i++) {
                 var methodArg = methodParams.get(i);
                 var methodArgType = methodArg.getType();
 
@@ -169,38 +168,34 @@ public class Method extends AnalysisVisitor {
                 var callArgType = typeUtils.getSyntaxExprType(callArg);
 
                 if (!methodArgType.equals(callArgType)) {
-                    // This condition is for checking if the evaluated arg could be a valid vararg
-                    if (i == methodArgsCount - 1 && varargParamFound && !callArgType.isArray() && methodArgType.getName().equals(callArgType.getName())) {
-                        variableLengthArg = true;
-                        variableLengthArgType = callArgType.getName();
-                    }
-                    else {
-                        String message = String.format("Argument of method %s in index %s mismatch types: %s and %s", candidate, i, methodArgType, callArgType);
-                        aux_report = (
-                                Report.newError(
-                                        Stage.SEMANTIC,
-                                        methodCall.getLine(),
-                                        methodCall.getColumn(),
-                                        message,
-                                        null
-                                )
-                        );
+                    String message = String.format("Argument of method %s in index %s mismatch types: %s and %s", candidate, i, methodArgType, callArgType);
+                    aux_report = (
+                            Report.newError(
+                                    Stage.SEMANTIC,
+                                    methodCall.getLine(),
+                                    methodCall.getColumn(),
+                                    message,
+                                    null
+                            )
+                    );
 
-                        foundError = true;
-                        break;
-                    }
+                    foundError = true;
+                    break;
                 }
             }
 
             if (foundError) continue;
 
-            if (variableLengthArg && callArgsCount > methodArgsCount) {
-                for (int i = methodArgsCount; i < callArgsCount; i++) {
-                    var callArg = methodCall.getChildren(Kind.EXPR).get(i+1);
+            if (varargParamFound) {
+                var varargType = methodParams.getLast().getType();
+
+                // Here we need to test if the types match (call argument can be an array or not)
+                if (callArgsCount == methodArgsCount) {
+                    var callArg = methodCall.getChildren(Kind.EXPR).get(callArgsCount);
                     var callArgType = typeUtils.getSyntaxExprType(callArg);
 
-                    if (!callArgType.getName().equals(variableLengthArgType) || callArgType.isArray()) {
-                        String message = String.format("Invalid use of vararg argument in method %s on index %s, found type: %s", candidate, i, callArgType);
+                    if (!callArgType.getName().equals(varargType.getName())) {
+                        String message = String.format("Invalid use of vararg argument in method %s on index %s, found type: %s", candidate, callArgsCount-1, callArgType);
                         aux_report = (
                                 Report.newError(
                                         Stage.SEMANTIC,
@@ -210,22 +205,30 @@ public class Method extends AnalysisVisitor {
                                         null
                                 )
                         );
-
-                        break;
                     }
                 }
-            }
-            else if (callArgsCount > methodArgsCount) {
-                String message = String.format("Method %s is not defined for %s arguments", candidate, callArgsCount);
-                aux_report = (
-                        Report.newError(
-                                Stage.SEMANTIC,
-                                methodCall.getLine(),
-                                methodCall.getColumn(),
-                                message,
-                                null
-                        )
-                );
+                // Here we need to test if all types match and call argument can never be an array
+                else {
+                    for (int i = methodArgsCount; i < callArgsCount; i++) {
+                        var callArg = methodCall.getChildren(Kind.EXPR).get(i);
+                        var callArgType = typeUtils.getSyntaxExprType(callArg);
+
+                        if (!callArgType.getName().equals(varargType.getName()) || callArgType.isArray()) {
+                            System.out.println("AQUIIIII");
+                            System.out.println(i);
+                            String message = String.format("Invalid use of vararg argument in method %s on index %s, found type: %s", candidate, i, callArgType);
+                            aux_report = (
+                                    Report.newError(
+                                            Stage.SEMANTIC,
+                                            methodCall.getLine(),
+                                            methodCall.getColumn(),
+                                            message,
+                                            null
+                                    )
+                            );
+                        }
+                    }
+                }
             }
 
             return null;
