@@ -32,7 +32,6 @@ public class MethodUtils {
 
     public static String getCallMethodName(JmmNode node, TypeUtils typeUtils) {
         List<JmmNode> params = node.getChildren().subList(1, node.getChildren().size());
-        System.out.println(params);
 
         StringBuilder name = new StringBuilder(node.get("name"));
         name.append("(");

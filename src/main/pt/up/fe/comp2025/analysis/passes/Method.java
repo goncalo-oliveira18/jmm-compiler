@@ -136,6 +136,7 @@ public class Method extends AnalysisVisitor {
             int methodArgsCount = methodParams.size();
 
             if (methodArgsCount == 0 && callArgsCount == 0) {
+                methodCall.put("realMethodName", candidate);
                 return null;
             }
 
@@ -205,17 +206,17 @@ public class Method extends AnalysisVisitor {
                                         null
                                 )
                         );
+
+                        continue;
                     }
                 }
                 // Here we need to test if all types match and call argument can never be an array
                 else {
-                    for (int i = methodArgsCount; i < callArgsCount; i++) {
+                    for (int i = methodArgsCount; i < callArgsCount + 1; i++) {
                         var callArg = methodCall.getChildren(Kind.EXPR).get(i);
                         var callArgType = typeUtils.getSyntaxExprType(callArg);
 
                         if (!callArgType.getName().equals(varargType.getName()) || callArgType.isArray()) {
-                            System.out.println("AQUIIIII");
-                            System.out.println(i);
                             String message = String.format("Invalid use of vararg argument in method %s on index %s, found type: %s", candidate, i, callArgType);
                             aux_report = (
                                     Report.newError(
@@ -226,10 +227,18 @@ public class Method extends AnalysisVisitor {
                                             null
                                     )
                             );
+
+                            foundError = true;
+                            break;
                         }
                     }
                 }
             }
+
+            if (foundError) continue;
+
+            // When we get here is because the method call with candidate method is valid
+            methodCall.put("realMethodName", candidate);
 
             return null;
         }
