@@ -69,11 +69,23 @@ public class JmmSymbolTableBuilder {
 
         for (var method : classDecl.getChildren(METHOD_DECL)) {
             var name = MethodUtils.getMethodName(method);
-            var params = method.getChildren(PARAM).stream()
-                    .map(param -> new Symbol(getExprType(param), param.get("name")))
+            var params = method.getChildren(PARAM);
+
+            int i = 0;
+            for (var param : params) {
+                for (int j = i + 1; j < params.size(); j++) {
+                    if (params.get(j).get("name").equals(param.get("name"))) {
+                        reports.add(newError(params.get(j), "Param " + param.get("name") + " is duplicated in method " + name));
+                    }
+                }
+                i++;
+            }
+
+            var params_symbols = params.stream()
+                    .map(varDecl -> new Symbol(getExprType(varDecl), varDecl.get("name")))
                     .toList();
 
-            map.put(name, params);
+            map.put(name, params_symbols);
         }
 
         return map;
