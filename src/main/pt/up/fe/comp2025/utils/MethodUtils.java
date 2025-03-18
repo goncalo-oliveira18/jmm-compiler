@@ -1,5 +1,7 @@
 package pt.up.fe.comp2025.utils;
 
+import pt.up.fe.comp.jmm.analysis.table.SymbolTable;
+import pt.up.fe.comp.jmm.analysis.table.Type;
 import pt.up.fe.comp.jmm.ast.JmmNode;
 import pt.up.fe.comp2025.ast.Kind;
 import pt.up.fe.comp2025.ast.TypeUtils;
@@ -28,6 +30,44 @@ public class MethodUtils {
         return name.toString();
     }
 
+    public static String getCallMethodName(JmmNode node, TypeUtils typeUtils) {
+        List<JmmNode> params = node.getChildren().subList(1, node.getChildren().size());
+        System.out.println(params);
+
+        StringBuilder name = new StringBuilder(node.get("name"));
+        name.append("(");
+        for (JmmNode param : params) {
+            Type paramType = typeUtils.getSyntaxExprType(param);
+            //Type paramType = (Type)param.getObject("type");
+            name.append(paramType.getName());
+            if(paramType.isArray()){
+                name.append("[]");
+            }
+            name.append(",");
+        }
+        if(!params.isEmpty()){
+            name.deleteCharAt(name.length() - 1); // só para remover a vírgula
+        }
+        name.append(")");
+
+        return name.toString();
+    }
+
+    public static List<String> getCandidateMethods(JmmNode node, SymbolTable table, TypeUtils typeUtils) {
+        String callName = MethodUtils.getCallMethodName(node, typeUtils);
+
+        var methods = table.getMethods();
+
+        List<String> candidates = new ArrayList<>();
+        for (String method : methods) {
+            String methodPrefix = method.substring(0, method.length()-3);
+            if (callName.startsWith(methodPrefix)) {
+                candidates.add(method);
+            }
+        }
+
+        return candidates;
+    }
 
     public static String getCallNameInMethodFormat(JmmNode node) {
         // TODO

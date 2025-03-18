@@ -34,6 +34,7 @@ public class TypeUtils {
     public static Type convertType(JmmNode typeNode) {
         Type newType = new Type( typeNode.get("name"), typeNode.get("isArray").equals("true"));
         newType.put("isVararg", typeNode.get("isVararg"));
+        typeNode.putObject("type", newType);
         return newType;
     }
 
