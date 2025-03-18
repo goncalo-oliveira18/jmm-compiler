@@ -152,4 +152,14 @@ public class CustomSemanticAnalysisTest {
         TestUtils.mustFail(result);
     }
 
+    @Test
+    public void InvalidVarargsUsageTest() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/InvalidVarargsUsage.jmm"));
+        TestUtils.mustFail(result);
+    }
+    @Test
+    public void InheritanceAssignmentTest() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/InheritanceAssignment.jmm"));
+        TestUtils.noErrors(result);
+    }
 }
