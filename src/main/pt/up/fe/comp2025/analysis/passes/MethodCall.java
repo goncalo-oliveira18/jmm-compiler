@@ -61,7 +61,7 @@ public class MethodCall extends AnalysisVisitor {
                             Stage.SEMANTIC,
                             methodCall.getLine(),
                             methodCall.getColumn(),
-                            "Undefined method " + methodCall.get("name"),
+                            "Undefined method " + methodCall.get("name") + " with a signature compatible with" + MethodUtils.getCallMethodName(methodCall, typeUtils),
                             null
                     )
             );
