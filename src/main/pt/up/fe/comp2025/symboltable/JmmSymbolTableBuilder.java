@@ -140,19 +140,21 @@ public class JmmSymbolTableBuilder {
     }
 
     private List<String> buildImports(List<JmmNode> importDecls) {
-        int i = 0;
+        Map<String, String> imports = new HashMap<>();
         for (var importDecl : importDecls) {
-            for (int j = i + 1; j < importDecls.size(); j++) {
-                if (importDecls.get(j).get("name").equals(importDecl.get("name"))) {
-                    reports.add(newError(importDecls.get(j), "Import " + importDecl.get("name") + " already exists."));
-                }
+            var path = importDecl.get("path");
+            String importName = importDecl.get("name");
+
+            String fullImport = String.join(".", path) + (path.isEmpty() ? "" : ".") + importName;
+
+            if (imports.containsKey(importName) && !imports.get(importName).equals(fullImport)) {
+                reports.add(newError(importDecl, "Ambiguous import: " + fullImport + " conflicts with " + imports.get(importName)));
+            } else {
+                imports.put(importName, fullImport);
             }
-            i++;
         }
 
-        return importDecls.stream()
-                .map(importDecl -> importDecl.get("name"))
-                .toList();
+        return new ArrayList<>(imports.keySet());
     }
 
     private List<Symbol> buildFields(JmmNode classDecl) {

@@ -23,7 +23,12 @@ public class CustomSymbolTableTest {
     }
 
     @Test
-    public void MethodOverloadingConflictVarargAndArray() {
-        test("symboltable/MethodOverloadingConflictVarargAndArray.jmm", true);
+    public void DuplicateImportTest() {
+        test("symbolTable/DuplicateImport.jmm", true);
+    }
+
+    @Test
+    public void MethodOverloadingConflictVarargAndArrayTest() {
+        test("symbolTable/MethodOverloadingConflictVarargAndArray.jmm", true);
     }
 }

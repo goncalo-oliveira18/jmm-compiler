@@ -1,12 +1,11 @@
-import M;
-import M;
-
+import A.B.M;
+import A.C.M;
 
 class Test {
     int foo(int param) {
-        M a;
-        a = M.foo();
-        a.bar(param);
+        //M a;
+        //a = M.foo();
+        //a.bar(param);
         return 0;
     }
 }

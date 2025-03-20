@@ -39,7 +39,7 @@ program
     ;
 
 importDecl
-    : IMPORT name=ID ('.' ID)* ';' #ImportDeclaration
+    : IMPORT (path+=ID '.')* name=ID ';' #ImportDeclaration
     ;
 
 classDecl
