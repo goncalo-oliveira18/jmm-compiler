@@ -21,4 +21,9 @@ public class CustomSymbolTableTest {
         }
         return semantics;
     }
+
+    @Test
+    public void MethodOverloadingConflictVarargAndArray() {
+        test("symboltable/MethodOverloadingConflictVarargAndArray.jmm", true);
+    }
 }

@@ -34,6 +34,7 @@ public class TypeUtils {
     public static Type convertType(JmmNode typeNode) {
         Type newType = new Type( typeNode.get("name"), typeNode.get("isArray").equals("true"));
         newType.put("isVararg", typeNode.get("isVararg"));
+        typeNode.putObject("type", newType);
         return newType;
     }
 
@@ -210,26 +211,21 @@ public class TypeUtils {
     }
 
     public Type getMethodCallType(JmmNode methodCall) {
-        Type type = getSyntaxExprType(methodCall.getChild(0));
-        boolean isImported = table.getImports().contains(type.getName());
+        if (methodCall.hasAttribute("realMethodName")) {
+            return table.getReturnType(methodCall.get("realMethodName"));
+        }
+        else if (methodCall.get("name").equals("length")) {
+            return new Type("int", false);
+        }
+        else {
+            Type type = getSyntaxExprType(methodCall.getChild(0));
+            boolean isImported = table.getImports().contains(type.getName());
 
-        var methods = table.getMethods();
-        var args = methodCall.getChildren();
-        args.removeFirst();
-        var correspondingMethod = MethodUtils.getMethodByFunctionName(methods, methodCall.get("name"), args, this);
-
-        if((Kind.METHOD_CALL).check(methodCall)) {
-            if (isImported || type.getName().equals("unknown")) {
+            if (isImported || type.equals(newUnknownType())) {
                 return newUnknownType();
             }
-            if(correspondingMethod != null) {
-                return table.getReturnType(correspondingMethod);
-            }
-            if (methodCall.get("name").equals("length")) {
-                return new Type("int", false);
-            }
-            return newUnknownType();
         }
+
         throw new RuntimeException( methodCall + " isn't a valid array expression");
     }
 
