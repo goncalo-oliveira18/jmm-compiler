@@ -145,7 +145,7 @@ public class JmmSymbolTableBuilder {
             var path = importDecl.get("path");
             String importName = importDecl.get("name");
 
-            String fullImport = String.join(".", path) + (path.isEmpty() ? "" : ".") + importName;
+            String fullImport = path + (path.isEmpty() ? "" : ".") + importName;
 
             if (imports.containsKey(importName) && !imports.get(importName).equals(fullImport)) {
                 reports.add(newError(importDecl, "Ambiguous import: " + fullImport + " conflicts with " + imports.get(importName)));
