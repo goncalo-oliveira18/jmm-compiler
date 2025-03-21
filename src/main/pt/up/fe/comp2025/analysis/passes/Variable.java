@@ -14,10 +14,10 @@ import pt.up.fe.specs.util.SpecsCheck;
  *
  * @author JBispo
  */
-public class UndeclaredVariable extends AnalysisVisitor {
+public class Variable extends AnalysisVisitor {
     private String currentMethod;
 
-    public UndeclaredVariable(SymbolTable symbolTable) {
+    public Variable(SymbolTable symbolTable) {
         super(symbolTable);
     }
 
@@ -25,6 +25,7 @@ public class UndeclaredVariable extends AnalysisVisitor {
     public void buildVisitor() {
         addVisit(Kind.METHOD_DECL, this::visitMethodDecl);
         addVisit(Kind.VAR_REF_EXPR, this::visitVarRefExpr);
+        addVisit(Kind.VAR_DECL, this::visitVarDeclExpr);
     }
 
     private Void visitMethodDecl(JmmNode method, SymbolTable table) {
@@ -71,6 +72,29 @@ public class UndeclaredVariable extends AnalysisVisitor {
                 null)
         );
 
+        return null;
+    }
+    //For variables with ID as type, check if they exist in the symbol table
+    private Void visitVarDeclExpr(JmmNode varDeclExpr, SymbolTable table) {
+        var varType = varDeclExpr.getChild(0).getKind();
+        var varTypeName = varDeclExpr.getChild(0).get("name");
+        if(varType.equals("Id")){
+            if(table.getImports().contains(varTypeName)) {
+                return null;
+            }
+            if(table.getClassName().equals(varTypeName)) {
+                return null;
+            }
+            System.out.println("VarTypeName: " + varTypeName + " ClassName: " + table.getClassName());
+            var message = String.format("Type '%s' does not exist.", varTypeName);
+            addReport(Report.newError(
+                    Stage.SEMANTIC,
+                    varDeclExpr.getLine(),
+                    varDeclExpr.getColumn(),
+                    message,
+                    null)
+            );
+        }
         return null;
     }
 

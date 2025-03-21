@@ -42,7 +42,7 @@ public class CustomSemanticAnalysisTest {
 
     @Test
     public void thisAsObject1() {
-        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/ThisAsObjectTest2.jmm"));
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/ThisAsObjectTest1.jmm"));
         TestUtils.noErrors(result);
     }
 
@@ -185,5 +185,17 @@ public class CustomSemanticAnalysisTest {
     public void InheritanceAssignmentTest() {
         var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/InheritanceAssignment.jmm"));
         TestUtils.noErrors(result);
+    }
+
+    @Test
+    public void SuperClassNotImportedTest() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/SuperClassNotImported.jmm"));
+        TestUtils.mustFail(result);
+    }
+
+    @Test
+    public void VariableWithTypeNotImportedTest() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/VariableWithTypeNotImported.jmm"));
+        TestUtils.mustFail(result);
     }
 }

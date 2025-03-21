@@ -1,0 +1,7 @@
+class SuperClassNotImported extends C{
+    int foo(){
+        int a;
+        C c;
+        return 0;
+    }
+}

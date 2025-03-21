@@ -1,0 +1,7 @@
+class ClassNotImported{
+    int foo(){
+        int a;
+        D d;
+        return 0;
+    }
+}
