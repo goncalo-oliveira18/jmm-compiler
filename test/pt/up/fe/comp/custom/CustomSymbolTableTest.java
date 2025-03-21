@@ -31,4 +31,9 @@ public class CustomSymbolTableTest {
     public void MethodOverloadingConflictVarargAndArrayTest() {
         test("symbolTable/MethodOverloadingConflictVarargAndArray.jmm", true);
     }
+
+    @Test
+    public void SuperClassNotImportedTest2() {
+        test("symbolTable/SuperClassNotImported2.jmm", true);
+    }
 }

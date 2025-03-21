@@ -188,10 +188,11 @@ public class CustomSemanticAnalysisTest {
     }
 
     @Test
-    public void SuperClassNotImportedTest() {
-        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/SuperClassNotImported.jmm"));
+    public void SuperClassNotImportedTest1() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/SuperClassNotImported1.jmm"));
         TestUtils.mustFail(result);
     }
+
 
     @Test
     public void VariableWithTypeNotImportedTest() {

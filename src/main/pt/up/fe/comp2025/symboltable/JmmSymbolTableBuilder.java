@@ -40,8 +40,8 @@ public class JmmSymbolTableBuilder {
         var classDecl = root.getChildren("ClassDeclaration").getFirst();
 
         String className = classDecl.get("name");
-        var imports = buildImports(root.getChildren("ImportDeclaration"));
-        var superClass = classDecl.hasAttribute("ext") ? classDecl.get("ext") : "";
+        var superClass = buildSuperClass(classDecl);
+        var imports = buildImports(root.getChildren("ImportDeclaration"), classDecl);
         var fields = buildFields(classDecl);
         var methods = buildMethods(classDecl);
         var returnTypes = buildReturnTypes(classDecl);
@@ -61,6 +61,10 @@ public class JmmSymbolTableBuilder {
         }
 
         return map;
+    }
+
+    private String buildSuperClass(JmmNode classDecl) {
+        return classDecl.hasAttribute("ext") ? classDecl.get("ext") : "";
     }
 
 
@@ -139,7 +143,7 @@ public class JmmSymbolTableBuilder {
                 .toList();
     }
 
-    private List<String> buildImports(List<JmmNode> importDecls) {
+    private List<String> buildImports(List<JmmNode> importDecls, JmmNode classDecl) {
         Map<String, String> imports = new HashMap<>();
         for (var importDecl : importDecls) {
             var path = importDecl.get("path");
@@ -153,7 +157,13 @@ public class JmmSymbolTableBuilder {
                 imports.put(importName, fullImport);
             }
         }
-
+        var superClass = buildSuperClass(classDecl);
+        if(!superClass.isEmpty()){
+            if(!imports.containsKey(superClass)){
+                reports.add(newError(classDecl, "Superclass " + superClass + " not found in imports."));
+                System.out.println(reports);
+            }
+        }
         return new ArrayList<>(imports.keySet());
     }
 
