@@ -1,0 +1,15 @@
+import B;
+import C;
+class A extends B{
+    int foo() {
+        A a;
+        B b;
+        C c;
+
+        a = this;
+        b = this;
+        c = this; //B might extend C
+
+        return 0;
+    }
+}

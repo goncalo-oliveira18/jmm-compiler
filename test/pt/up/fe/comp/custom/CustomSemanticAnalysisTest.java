@@ -199,4 +199,16 @@ public class CustomSemanticAnalysisTest {
         var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/VariableWithTypeNotImported.jmm"));
         TestUtils.mustFail(result);
     }
+
+    @Test
+    public void InvalidThisAssignmentTest() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/InvalidThisAssignment.jmm"));
+        TestUtils.mustFail(result);
+    }
+    @Test
+    public void ValidThisAssignmentTest() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/ValidThisAssignment.jmm"));
+        TestUtils.noErrors(result);
+    }
+
 }

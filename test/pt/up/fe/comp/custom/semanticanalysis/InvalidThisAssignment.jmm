@@ -1,0 +1,12 @@
+import B;
+class A {
+    int foo() {
+        A a;
+        B b;
+
+        a = this; // OK
+        b = this;
+
+        return 0;
+    }
+}
