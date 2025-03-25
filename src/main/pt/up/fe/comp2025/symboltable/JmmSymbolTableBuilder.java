@@ -102,6 +102,15 @@ public class JmmSymbolTableBuilder {
         for (var method : classDecl.getChildren(METHOD_DECL)) {
             var name = MethodUtils.getMethodName(method);
             var locals = method.getChildren(VAR_DECL);
+            var param_names = method.getChildren(PARAM).stream().map(varDecl -> varDecl.get("name")).toList();
+            System.out.println("PARAMSSSS");
+            System.out.println(name);
+            System.out.println(param_names);
+
+            if (name.equals("bar(int)")) {
+                System.out.println("DENTROOOO");
+                System.out.println(param_names.contains("b"));
+            }
 
             int i = 0;
             for (var local : locals) {
@@ -109,6 +118,9 @@ public class JmmSymbolTableBuilder {
                     if (locals.get(j).get("name").equals(local.get("name"))) {
                         reports.add(newError(locals.get(j), "Local Variable " + local.get("name") + " is already declared in method " + name));
                     }
+                }
+                if (param_names.contains(local.get("name"))) {
+                    reports.add(newError(local, "Local Variable " + local.get("name") + " is already declared as param in method " + name));
                 }
                 i++;
             }

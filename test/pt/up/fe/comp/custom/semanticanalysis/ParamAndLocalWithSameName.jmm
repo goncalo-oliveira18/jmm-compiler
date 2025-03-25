@@ -1,0 +1,8 @@
+class ParamAndLocalWithSameName {
+
+    public int[] bar(int b) {
+        int[] b;
+        b = [1, 5, 12];
+        return b;
+    }
+}

@@ -211,4 +211,10 @@ public class CustomSemanticAnalysisTest {
         TestUtils.noErrors(result);
     }
 
+    @Test
+    public void ParamLocalSameName() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/ParamAndLocalWithSameName.jmm"));
+        TestUtils.mustFail(result);
+    }
+
 }
