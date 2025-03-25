@@ -212,9 +212,14 @@ public class CustomSemanticAnalysisTest {
     }
 
     @Test
-    public void ParamLocalSameName() {
+    public void ParamLocalSameNameTest() {
         var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/ParamAndLocalWithSameName.jmm"));
         TestUtils.mustFail(result);
     }
 
+    @Test
+    public void WrongVoidReturnTest() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/WrongVoidReturn.jmm"));
+        TestUtils.mustFail(result);
+    }
 }

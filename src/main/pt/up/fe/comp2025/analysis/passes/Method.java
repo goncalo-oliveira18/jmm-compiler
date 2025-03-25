@@ -64,6 +64,21 @@ public class Method extends AnalysisVisitor {
                 );
             }
         }
+        // Void Return
+        else {
+            // Check if there is some kind of return
+            if(!method.getChildren(Kind.RETURN_STMT).isEmpty()) {
+                addReport(
+                        Report.newError(
+                                Stage.SEMANTIC,
+                                method.getLine(),
+                                method.getColumn(),
+                                "Return does not correspond to the return type of method " + method.get("name") + " signature",
+                                null
+                        )
+                );
+            }
+        }
 
 
 
