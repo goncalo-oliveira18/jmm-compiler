@@ -103,14 +103,6 @@ public class JmmSymbolTableBuilder {
             var name = MethodUtils.getMethodName(method);
             var locals = method.getChildren(VAR_DECL);
             var param_names = method.getChildren(PARAM).stream().map(varDecl -> varDecl.get("name")).toList();
-            System.out.println("PARAMSSSS");
-            System.out.println(name);
-            System.out.println(param_names);
-
-            if (name.equals("bar(int)")) {
-                System.out.println("DENTROOOO");
-                System.out.println(param_names.contains("b"));
-            }
 
             int i = 0;
             for (var local : locals) {
