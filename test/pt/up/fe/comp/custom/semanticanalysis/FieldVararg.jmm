@@ -1,0 +1,7 @@
+class FieldVararg {
+    int... c;
+
+    public static void main(String[] args) {
+
+    }
+}

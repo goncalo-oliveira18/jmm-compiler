@@ -222,4 +222,10 @@ public class CustomSemanticAnalysisTest {
         var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/WrongVoidReturn.jmm"));
         TestUtils.mustFail(result);
     }
+
+    @Test
+    public void FieldVarargsTest() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/FieldVararg.jmm"));
+        TestUtils.mustFail(result);
+    }
 }

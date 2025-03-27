@@ -173,6 +173,7 @@ public class JmmSymbolTableBuilder {
 
     private List<Symbol> buildFields(JmmNode classDecl) {
         var fields = classDecl.getChildren(VAR_DECL);
+        List<Symbol> fieldSymbols = new ArrayList<>();
 
         int i = 0;
         for (var field : fields) {
@@ -181,10 +182,16 @@ public class JmmSymbolTableBuilder {
                     reports.add(newError(fields.get(j), "Field " + field.get("name") + " is already declared."));
                 }
             }
+            Type fieldType = getExprType(field);
+            if (fieldType.get("isVararg").equals("true")) {
+                reports.add(newError(field, "Fields cannot be vararg."));
+            }
+            fieldSymbols.add(new Symbol(fieldType, field.get("name")));
+
             i++;
         }
 
-        return fields.stream().map(varDecl -> new Symbol(getExprType(varDecl), varDecl.get("name"))).toList();
+        return fieldSymbols;
     }
 
     private Type getExprType(JmmNode expr) {
