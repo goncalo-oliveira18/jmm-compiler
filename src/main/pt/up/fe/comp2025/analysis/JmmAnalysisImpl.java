@@ -33,6 +33,7 @@ public class JmmAnalysisImpl implements JmmAnalysis {
         analysisVisitors.add(new ThisInStaticMethod(table));
         analysisVisitors.add(new Variable(table));
         analysisVisitors.add(new MethodCall(table));
+        analysisVisitors.add(new ExpressionStatement(table));
         analysisVisitors.add(new Operations(table));
         analysisVisitors.add(new AssignmentType(table));
         analysisVisitors.add(new ControlFlowTypeChecking(table));

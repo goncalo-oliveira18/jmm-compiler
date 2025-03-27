@@ -1,0 +1,16 @@
+class ArrayIndexNotInt {
+
+    public static void main(String[] args) {
+
+    }
+
+
+    public int foo() {
+        int a;
+        int b;
+
+        a + b;
+
+        return 1;
+    }
+}
