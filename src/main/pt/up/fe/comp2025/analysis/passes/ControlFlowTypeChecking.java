@@ -20,14 +20,14 @@ public class ControlFlowTypeChecking  extends AnalysisVisitor {
     }
 
     // Checks if the expression in the if(XX) is a boolean result
-    private Void visitIfElseStmt(JmmNode thisExpr, SymbolTable table) {
-        var conditionType = typeUtils.getSyntaxExprType(thisExpr.getChild(0));
+    private Void visitIfElseStmt(JmmNode ifStmt, SymbolTable table) {
+        var conditionType = typeUtils.getSyntaxExprType(ifStmt.getChild(0));
         if(!conditionType.equals(TypeUtils.newBooleanType())) {
             addReport(
                     Report.newError(
                             Stage.SEMANTIC,
-                            thisExpr.getLine(),
-                            thisExpr.getColumn(),
+                            ifStmt.getLine(),
+                            ifStmt.getColumn(),
                             String.format("If Condition of type %s isn't allowed", conditionType.getName()),
                             null
                     )
@@ -37,14 +37,14 @@ public class ControlFlowTypeChecking  extends AnalysisVisitor {
     }
 
     // Checks if the expression in the while loop is a boolean
-    private Void visitWhileStmt(JmmNode thisExpr, SymbolTable table) {
-        var conditionType = typeUtils.getSyntaxExprType(thisExpr.getChild(0));
+    private Void visitWhileStmt(JmmNode whileStmt, SymbolTable table) {
+        var conditionType = typeUtils.getSyntaxExprType(whileStmt.getChild(0));
         if(!conditionType.equals(TypeUtils.newBooleanType())) {
             addReport(
                     Report.newError(
                             Stage.SEMANTIC,
-                            thisExpr.getLine(),
-                            thisExpr.getColumn(),
+                            whileStmt.getLine(),
+                            whileStmt.getColumn(),
                             String.format("While Condition of type %s isn't allowed", conditionType.getName()),
                             null
                     )

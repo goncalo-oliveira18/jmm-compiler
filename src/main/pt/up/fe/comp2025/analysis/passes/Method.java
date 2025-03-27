@@ -102,14 +102,14 @@ public class Method extends AnalysisVisitor {
         return null;
     }
 
-    private Void visitLengthExpr(JmmNode thisExpr, SymbolTable table) {
-        var methodName = thisExpr.get("name");
+    private Void visitLengthExpr(JmmNode lengthExpr, SymbolTable table) {
+        var methodName = lengthExpr.get("name");
         if(!methodName.equals("length")){
             addReport(
                     Report.newError(
                             Stage.SEMANTIC,
-                            thisExpr.getLine(),
-                            thisExpr.getColumn(),
+                            lengthExpr.getLine(),
+                            lengthExpr.getColumn(),
                             String.format("Expected method length, but got a method named %s", methodName),
                             null
                     )

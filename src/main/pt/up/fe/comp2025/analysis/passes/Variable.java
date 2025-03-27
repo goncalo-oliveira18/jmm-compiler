@@ -77,7 +77,7 @@ public class Variable extends AnalysisVisitor {
     //For variables with ID as type, check if they exist in the symbol table
     private Void visitVarDeclExpr(JmmNode varDeclExpr, SymbolTable table) {
         var varType = varDeclExpr.getChild(0).getKind();
-        var varTypeName = varDeclExpr.getChild(0).get("name");
+        var varTypeName = typeUtils.getSyntaxExprType(varDeclExpr).getName();
         if(varType.equals("Id")){
             if(table.getImports().contains(varTypeName)) {
                 return null;
