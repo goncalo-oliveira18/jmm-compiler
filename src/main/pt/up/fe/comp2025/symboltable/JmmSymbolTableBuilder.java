@@ -100,6 +100,8 @@ public class JmmSymbolTableBuilder {
         var map = new HashMap<String, List<Symbol>>();
 
         for (var method : classDecl.getChildren(METHOD_DECL)) {
+            List<Symbol> localSymbols = new ArrayList<>();
+
             var name = MethodUtils.getMethodName(method);
             var locals = method.getChildren(VAR_DECL);
             var param_names = method.getChildren(PARAM).stream().map(varDecl -> varDecl.get("name")).toList();
@@ -111,17 +113,21 @@ public class JmmSymbolTableBuilder {
                         reports.add(newError(locals.get(j), "Local Variable " + local.get("name") + " is already declared in method " + name));
                     }
                 }
+
                 if (param_names.contains(local.get("name"))) {
                     reports.add(newError(local, "Local Variable " + local.get("name") + " is already declared as param in method " + name));
                 }
+
+                Type localType = getExprType(local);
+                if (localType.get("isVararg").equals("true")) {
+                    reports.add(newError(local, "Locals cannot be vararg."));
+                }
+                localSymbols.add(new Symbol(localType, local.get("name")));
+
                 i++;
             }
 
-            var locals_symbols = locals.stream()
-                    .map(varDecl -> new Symbol(getExprType(varDecl), varDecl.get("name")))
-                    .toList();
-
-            map.put(name, locals_symbols);
+            map.put(name, localSymbols);
         }
         return map;
     }
