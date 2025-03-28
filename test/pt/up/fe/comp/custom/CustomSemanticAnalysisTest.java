@@ -246,4 +246,10 @@ public class CustomSemanticAnalysisTest {
         var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/ImportsAndExtendsFail.jmm"));
         TestUtils.mustFail(result);
     }
+
+    @Test
+    public void CallInPrimitive() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/CallInPrimitive.jmm"));
+        TestUtils.mustFail(result);
+    }
 }

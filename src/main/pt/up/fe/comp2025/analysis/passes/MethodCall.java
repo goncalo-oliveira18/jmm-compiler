@@ -26,6 +26,22 @@ public class MethodCall extends AnalysisVisitor {
             return null;
         }
 
+        var caller = methodCall.getChild(0);
+        Type callerType = typeUtils.getSyntaxExprType(caller);
+
+        // Caller cannot be a primitive type
+        if (!(callerType.getName().equals(table.getClassName()) || (callerType.getName().equals(table.getSuper()) || (table.getImports().contains(callerType.getName())) || callerType.getName().equals("unknown") ))) {
+            addReport(
+                    Report.newError(
+                            Stage.SEMANTIC,
+                            methodCall.getLine(),
+                            methodCall.getColumn(),
+                            "Cannot call methods in primitive types",
+                            null
+                    )
+            );
+        }
+
         var paramsThatAreMethods = methodCall.getChildren(Kind.METHOD_CALL);
         for (JmmNode param : paramsThatAreMethods) {
             visitMethodCall(param, table);
@@ -34,9 +50,6 @@ public class MethodCall extends AnalysisVisitor {
         List<String> candidates = MethodUtils.getCandidateMethods(methodCall, table, typeUtils);
 
         if (candidates.isEmpty()) {
-            var caller = methodCall.getChild(0);
-            Type callerType = typeUtils.getSyntaxExprType(caller);
-
             // these tests cannot work on 'this'
             if(!caller.getKind().equals(Kind.THIS_EXPR.toString()) ) { // to avoid errors
                 // if we are using a method from an import or from the super class, just trust the user.

@@ -1,0 +1,10 @@
+class CallInPrimitive {
+
+    public int foo() {
+       int a;
+
+       a.foo();
+
+       return 1;
+    }
+}
