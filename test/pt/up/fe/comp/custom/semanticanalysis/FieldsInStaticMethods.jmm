@@ -1,0 +1,7 @@
+class FieldsInStaticMethods {
+    int a;
+
+    public static void main(String[] args) {
+        a = 3;
+    }
+}

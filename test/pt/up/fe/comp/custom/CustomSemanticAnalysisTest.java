@@ -248,8 +248,14 @@ public class CustomSemanticAnalysisTest {
     }
 
     @Test
-    public void CallInPrimitive() {
+    public void CallInPrimitiveTest() {
         var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/CallInPrimitive.jmm"));
+        TestUtils.mustFail(result);
+    }
+
+    @Test
+    public void FieldsInStaticMethodsTest() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/FieldsInStaticMethods.jmm"));
         TestUtils.mustFail(result);
     }
 }

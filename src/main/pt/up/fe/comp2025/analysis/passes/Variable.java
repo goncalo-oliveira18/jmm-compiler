@@ -39,12 +39,6 @@ public class Variable extends AnalysisVisitor {
         // Check if exists a parameter or variable declaration with the same name as the variable reference
         var varRefName = varRefExpr.get("name");
 
-        // Var is a field, return
-        if (table.getFields().stream()
-                .anyMatch(param -> param.getName().equals(varRefName))) {
-            return null;
-        }
-
         // Var is a parameter, return
         if (table.getParameters(currentMethod).stream()
                 .anyMatch(param -> param.getName().equals(varRefName))) {
@@ -54,6 +48,25 @@ public class Variable extends AnalysisVisitor {
         // Var is a declared variable, return
         if (table.getLocalVariables(currentMethod).stream()
                 .anyMatch(varDecl -> varDecl.getName().equals(varRefName))) {
+            return null;
+        }
+
+        // Var is a field, return
+        if (table.getFields().stream()
+                .anyMatch(param -> param.getName().equals(varRefName))) {
+
+            var currentMethod = varRefExpr.getAncestor(Kind.METHOD_DECL).orElseThrow();
+
+            if(Boolean.parseBoolean(currentMethod.get("isStatic"))) {
+                addReport(Report.newError(
+                        Stage.SEMANTIC,
+                        varRefExpr.getLine(),
+                        varRefExpr.getColumn(),
+                        "Cannot use fields in static methods",
+                        null)
+                );
+            }
+
             return null;
         }
 
