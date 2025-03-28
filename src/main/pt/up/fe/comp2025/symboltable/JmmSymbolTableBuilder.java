@@ -57,6 +57,11 @@ public class JmmSymbolTableBuilder {
         for (var method : classDecl.getChildren(METHOD_DECL)) {
             var name = MethodUtils.getMethodName(method);
             var returnType = getExprType(method);
+
+            if (returnType.get("isVararg").equals("true")) {
+                reports.add(newError(classDecl, "Return types cannot be vararg"));
+            }
+
             map.put(name, returnType);
         }
 

@@ -113,7 +113,7 @@ public class CustomSemanticAnalysisTest {
     @Test
     public void varargsReturnTest() {
         var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/VarargsReturn.jmm"));
-        TestUtils.noErrors(result);
+        TestUtils.mustFail(result);
     }
     @Test
     public void varDeclNameTest() {
