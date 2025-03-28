@@ -234,4 +234,16 @@ public class CustomSemanticAnalysisTest {
         var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/LocalVararg.jmm"));
         TestUtils.mustFail(result);
     }
+
+    @Test
+    public void ImportsAndExtendsTest() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/ImportsAndExtends.jmm"));
+        TestUtils.noErrors(result);
+    }
+
+    @Test
+    public void ImportsAndExtendsFailTest() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/ImportsAndExtendsFail.jmm"));
+        TestUtils.mustFail(result);
+    }
 }

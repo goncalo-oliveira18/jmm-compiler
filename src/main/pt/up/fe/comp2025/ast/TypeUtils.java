@@ -220,13 +220,14 @@ public class TypeUtils {
         else {
             Type type = getSyntaxExprType(methodCall.getChild(0));
             boolean isImported = table.getImports().contains(type.getName());
+            boolean hasSuperClass =type.getName().equals(table.getClassName()) && !table.getSuper().isEmpty();
 
-            if (isImported || type.equals(newUnknownType())) {
+            if (isImported || hasSuperClass || type.equals(newUnknownType())) {
                 return newUnknownType();
             }
         }
 
-        throw new RuntimeException( methodCall + " isn't a valid array expression");
+        throw new RuntimeException( methodCall + " isn't a valid method call");
     }
 
     public boolean isTypeMatch(Type type1, Type type2) {
@@ -243,7 +244,11 @@ public class TypeUtils {
         if(table.getImports().contains(type1.getName()) && (table.getImports().contains(type2.getName()))){
             return true;
         }
-        // 4. The type1 is imported and type2 is the class type (which must extend an imported class)
+        // 4. The type1 is this class and extends another. Type2 is imported and is not the super class
+        if(type1.getName().equals(table.getClassName()) && !(table.getSuper().isEmpty()) && (table.getImports().contains(type2.getName()) && !(table.getSuper().equals(type2.getName())))) {
+            return true;
+        }
+        // 5. The type1 is imported and type2 is the class type (which must extend an imported class)
         return table.getImports().contains(type1.getName()) && (type2.getName().equals(type2.getName())) && (!Objects.equals(table.getSuper(), ""));
     }
 

@@ -1,0 +1,37 @@
+import B;
+import C;
+
+class A extends B {
+
+    int foo(String a) {
+        return 0;
+    }
+
+    public static void main(String[] args) {
+        A a;
+        B b;
+        C c;
+        int i;
+
+        b = new B(); // ; assume constructor takes no parameters; this is expected :)
+        b = new A(); // A is a subclass of B, so this is also expected
+
+        // Now comes the weird stuff :)
+
+        a = new C(); // assume C extends A; assume constructor takes no parameters
+        b = new C(); // assume C extends B; assume constructor takes no parameters
+
+        // These next two instructions will never appear if the previous two appear, they are mutually exclusive
+
+        c = new A(); // assume B extends C; assume constructor takes no parameters
+        c = new B(); // assume B extends C; assume constructor takes no parameters
+
+        // The following examples are also valid assuming `a` was correctly initialized:
+
+        i = a.foo(args[0]); // this is expected :)
+        i = a.foo(new A()); // assume foo is overloaded and B declares an overload that accepts A as its parameter
+
+        a.bar(); // assume B declares bar, assume return type is void
+        c.print(1, 2, 3); // assume C declares a method print with 3 parameters of type int and void as return type
+    }
+}
