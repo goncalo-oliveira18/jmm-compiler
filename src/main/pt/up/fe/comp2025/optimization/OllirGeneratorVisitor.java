@@ -6,6 +6,7 @@ import pt.up.fe.comp.jmm.ast.AJmmVisitor;
 import pt.up.fe.comp.jmm.ast.JmmNode;
 import pt.up.fe.comp2025.ast.TypeUtils;
 
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 import static pt.up.fe.comp2025.ast.Kind.*;
@@ -21,7 +22,7 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
     private final String NL = "\n";
     private final String L_BRACKET = " {\n";
     private final String R_BRACKET = "}\n";
-
+    private final String IMPORT = "import ";
 
     private final SymbolTable table;
 
@@ -48,10 +49,34 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
         addVisit(PARAM, this::visitParam);
         addVisit(RETURN_STMT, this::visitReturn);
         addVisit(ASSIGN_STMT, this::visitAssignStmt);
+        addVisit(IMPORT_DECLARATION, this::visitImportDecl);
+        addVisit(VAR_DECL, this::visitVarDecl);
         // ifs, expr,
 
 
 //        setDefaultVisit(this::defaultVisit);
+    }
+
+    private String visitVarDecl(JmmNode node, Void unused) {
+        if(Objects.equals(node.getParent().getKind(), "ClassDecl")){
+            StringBuilder code = new StringBuilder();
+            code.append(".field public");
+            code.append(SPACE);
+            code.append(node.get("name"));
+            code.append(ollirTypes.toOllirType(types.getSyntaxExprType(node.getChild(1))));
+            code.append(END_STMT);
+            return code.toString();
+        }
+        return "";
+    }
+
+    private String visitImportDecl(JmmNode node, Void unused) {
+        StringBuilder code = new StringBuilder();
+        code.append(IMPORT);
+        code.append(SPACE);
+        code.append(node.get("name"));
+        code.append(END_STMT);
+        return code.toString();
     }
 
 
@@ -88,12 +113,10 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
 
 
     private String visitReturn(JmmNode node, Void unused) {
-        // TODO: Hardcoded for int type, needs to be expanded
         // see what is the type of the method
         Type retType = node.getChild(0).getObject("type",Type.class);
 
-        // here I have retType [name, isArray]
-
+        // here I have retType = [name, isArray]
 
         StringBuilder code = new StringBuilder();
 
