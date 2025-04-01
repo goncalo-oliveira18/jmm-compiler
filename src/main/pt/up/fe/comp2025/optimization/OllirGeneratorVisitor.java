@@ -48,6 +48,8 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
         addVisit(PARAM, this::visitParam);
         addVisit(RETURN_STMT, this::visitReturn);
         addVisit(ASSIGN_STMT, this::visitAssignStmt);
+        // ifs, expr,
+
 
 //        setDefaultVisit(this::defaultVisit);
     }
@@ -87,7 +89,10 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
 
     private String visitReturn(JmmNode node, Void unused) {
         // TODO: Hardcoded for int type, needs to be expanded
-        Type retType = TypeUtils.newIntType();
+        // see what is the type of the method
+        Type retType = node.getChild(0).getObject("type",Type.class);
+
+        // here I have retType [name, isArray]
 
 
         StringBuilder code = new StringBuilder();
