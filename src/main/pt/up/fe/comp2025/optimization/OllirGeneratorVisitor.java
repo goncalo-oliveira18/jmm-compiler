@@ -90,7 +90,7 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
     private String visitReturn(JmmNode node, Void unused) {
         // TODO: Hardcoded for int type, needs to be expanded
         // see what is the type of the method
-        Type retType = node.getChild(0).getObject("type",Type.class);
+        Type retType = types.getSyntaxExprType(node.getChild(0));
 
         // here I have retType [name, isArray]
 
@@ -140,13 +140,26 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
         code.append(name);
 
         // params
-        // TODO: Hardcoded for a single parameter, needs to be expanded
-        var paramsCode = visit(node.getChild(1));
-        code.append("(" + paramsCode + ")");
+        var parameters = node.getChildren(PARAM);
+        StringBuilder paramsCode = new StringBuilder();
+        for (var param : parameters) {
+            paramsCode.append(visit(param));
+            paramsCode.append(", ");
+        }
+        if (!paramsCode.isEmpty() && paramsCode.charAt(paramsCode.length() - 2) == ',') {
+            paramsCode.deleteCharAt(paramsCode.length() - 2);
+        }
+        code.append("(").append(paramsCode).append(")");
+        /*//Need to do VarDecl First
+        for(int i = parameters.size() + 1; i < node.getNumChildren(); i++) {
+            var child = node.getChild(i);
+            var childCode = visit(child);
+            code.append(childCode);
 
-        // type
-        // TODO: Hardcoded for int, needs to be expanded
-        var retType = ".i32";
+        }*/
+        var returnNode = node.getChildren(RETURN_STMT).getFirst();
+        var retType = visit(returnNode);
+
         code.append(retType);
         code.append(L_BRACKET);
 
