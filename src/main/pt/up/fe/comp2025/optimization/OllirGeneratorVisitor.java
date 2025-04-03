@@ -59,6 +59,8 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
         addVisit(IF_ELSE_STMT, this::visitIfElseStmt);
         addVisit(BLOCK_STMT, this::defaultVisit); // TODO: NEEDS REVIEW
         addVisit(NEW_INT_ARRAY_EXPR, this::visitNewIntArrayExpr);
+        addVisit(EXPR_STMT, this::visitExpressions);
+
         /*
             PROGRAM,
     CLASS_DECL,
@@ -94,6 +96,11 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
          */
 
 //        setDefaultVisit(this::defaultVisit);
+    }
+
+    private String visitExpressions(JmmNode node, Void unused) {
+        var expression = exprVisitor.visit(node);
+        return expression.getComputation();
     }
 
     private String visitNewIntArrayExpr(JmmNode node, Void unused) {
