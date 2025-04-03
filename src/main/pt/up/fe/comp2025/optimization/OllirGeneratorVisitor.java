@@ -241,29 +241,17 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
             paramsCode.deleteCharAt(paramsCode.length() - 2);
         }
         code.append("(").append(paramsCode).append(")");
-        /*//Need to do VarDecl First
-        for(int i = parameters.size() + 1; i < node.getNumChildren(); i++) {
-            var child = node.getChild(i);
-            var childCode = visit(child);
-            code.append(childCode);
 
-        }*/
-        var returnNode = node.getChildren(RETURN_STMT).getFirst();
-        var retType = visit(returnNode);
-
-        code.append(retType);
+        var ollirType = ollirTypes.toOllirType(types.getSyntaxExprType(node.getChild(0)));
+        code.append(ollirType);
         code.append(L_BRACKET);
-
-
         // rest of its children stmts
         var stmtsCode = node.getChildren(STMT).stream()
                 .map(this::visit)
                 .collect(Collectors.joining("\n   ", "   ", ""));
-
         code.append(stmtsCode);
         code.append(R_BRACKET);
         code.append(NL);
-
         return code.toString();
     }
 
@@ -274,7 +262,12 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
 
         code.append(NL);
         code.append(table.getClassName());
-        
+
+        if(!table.getSuper().isEmpty()){
+            code.append(" extends ").append(table.getSuper());
+        }
+
+
         code.append(L_BRACKET);
         code.append(NL);
         code.append(NL);
@@ -288,7 +281,6 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
         }
 
         code.append(R_BRACKET);
-
         return code.toString();
     }
 
@@ -309,7 +301,6 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
         node.getChildren().stream()
                 .map(this::visit)
                 .forEach(code::append);
-
         return code.toString();
     }
 

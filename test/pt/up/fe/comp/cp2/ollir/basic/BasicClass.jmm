@@ -1,7 +1,9 @@
+import io;
+import Quicksort;
 
 class CompileBasic extends Quicksort {
 
-    public int method1(int a, int b) {
+    public int method1() {
         int intLocal1;
         boolean boolLocal1;
 
