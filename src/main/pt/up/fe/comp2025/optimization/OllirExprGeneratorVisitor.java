@@ -39,7 +39,7 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
         addVisit(BINARY_EXPR, this::visitBinExpr);
         addVisit(INTEGER_LITERAL, this::visitInteger);
         addVisit(BOOLEAN_LITERAL, this::visitBooleanLit);
-
+        addVisit(EXPR_STMT, this::defaultVisit); // TODO: REVIEW. WE may remove this later
 //        setDefaultVisit(this::defaultVisit);
     }
 

@@ -44,6 +44,7 @@ public enum Kind {
     LENGTH_EXPR,
     NOT_EXPR,
     VOID_TYPE,
+    BLOCK_STMT,
     IMPORT_DECLARATION;
 
 

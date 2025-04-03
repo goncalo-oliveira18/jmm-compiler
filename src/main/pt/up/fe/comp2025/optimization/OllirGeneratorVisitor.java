@@ -23,6 +23,7 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
     private final String L_BRACKET = " {\n";
     private final String R_BRACKET = "}\n";
     private final String IMPORT = "import ";
+    private final String END_LABEL = ":\n";
 
     private final SymbolTable table;
 
@@ -56,7 +57,8 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
         addVisit(IMPORT_DECLARATION, this::visitImportDecl);
         addVisit(VAR_DECL, this::visitVarDecl);
         addVisit(IF_ELSE_STMT, this::visitIfElseStmt);
-
+        addVisit(BLOCK_STMT, this::defaultVisit); // TODO: NEEDS REVIEW
+        addVisit(NEW_INT_ARRAY_EXPR, this::visitNewIntArrayExpr);
         /*
             PROGRAM,
     CLASS_DECL,
@@ -94,6 +96,20 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
 //        setDefaultVisit(this::defaultVisit);
     }
 
+    private String visitNewIntArrayExpr(JmmNode node, Void unused) {
+        StringBuilder result = new StringBuilder();
+
+        var intexpr = exprVisitor.visit(node.getChild(0));
+
+        result.append(intexpr.getComputation());
+        result.append("new(array,");
+        result.append(intexpr.getCode());
+        result.append(").array");
+        return result.toString();
+
+    }
+
+
     private String visitVarDecl(JmmNode node, Void unused) {
         if(Objects.equals(node.getParent().getKind(), "ClassDecl")){
             StringBuilder code = new StringBuilder();
@@ -120,9 +136,12 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
     private String visitIfElseStmt(JmmNode node, Void unused) {
         StringBuilder result = new StringBuilder();
 
+        var ifexpr = exprVisitor.visit(node.getChild(0));
+        result.append(ifexpr.getComputation());
+
         // adicionar o primeiro if e goto then+indexifCounter
         result.append("if(");
-        result.append(visit(node.getChild(0)));
+        result.append(ifexpr.getCode());
         result.append(") goto ");
         result.append("then" + this.IndexIfCount + END_STMT);
 
@@ -137,13 +156,14 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
 
         // adicionar o then+indexIfCounter + por o codigo do if then
 
-        result.append("then" + this.IndexIfCount + END_STMT);
+        result.append("then" + this.IndexIfCount + END_LABEL);
 
         result.append(visit(node.getChild(2)));
 
         // adicionar o endif+indexCounter
 
-        result.append("endif"+this.IndexIfCount + END_STMT);
+        result.append("endif"+this.IndexIfCount + END_LABEL);
+
         return result.toString();
     }
 
