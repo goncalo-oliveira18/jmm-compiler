@@ -43,7 +43,8 @@ public enum Kind {
     PAREN_EXPR,
     LENGTH_EXPR,
     NOT_EXPR,
-    VOID_TYPE;
+    VOID_TYPE,
+    IMPORT_DECLARATION;
 
 
     private final String name;

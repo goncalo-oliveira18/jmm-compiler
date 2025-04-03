@@ -46,13 +46,22 @@ public class OptUtils {
     }
 
     public String toOllirType(Type type) {
-        return toOllirType(type.getName());
+        // if is array, append array
+        StringBuilder result = new StringBuilder();
+        if(type.isArray()) {
+            result.append(".array");
+        }
+        result.append(toOllirType(type.getName()));
+        return result.toString();
     }
 
     private String toOllirType(String typeName) {
 
         String type = "." + switch (typeName) {
             case "int" -> "i32";
+            case "boolean" -> "bool";
+            case "void" -> "V"; // if used. not asked.
+            case "String" -> "String";
             default -> throw new NotImplementedException(typeName);
         };
 

@@ -7,6 +7,8 @@ import pt.up.fe.comp.jmm.ast.JmmNode;
 import pt.up.fe.comp.jmm.ast.PreorderJmmVisitor;
 import pt.up.fe.comp2025.ast.TypeUtils;
 
+import java.util.Objects;
+
 import static pt.up.fe.comp2025.ast.Kind.*;
 
 /**
@@ -36,8 +38,20 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
         addVisit(VAR_REF_EXPR, this::visitVarRef);
         addVisit(BINARY_EXPR, this::visitBinExpr);
         addVisit(INTEGER_LITERAL, this::visitInteger);
+        addVisit(BOOLEAN_LITERAL, this::visitBooleanLit);
 
 //        setDefaultVisit(this::defaultVisit);
+    }
+
+
+
+    private OllirExprResult visitBooleanLit(JmmNode jmmNode, Void unused) {
+        String ollirBoolType = ollirTypes.toOllirType(jmmNode.getObject("type", Type.class));
+        if(Objects.equals(jmmNode.get("value"), "False") || Objects.equals(jmmNode.get("value"), "0")) {
+            return new OllirExprResult("0." + ollirBoolType);
+        }else{
+            return new OllirExprResult("1." + ollirBoolType);
+        }
     }
 
 

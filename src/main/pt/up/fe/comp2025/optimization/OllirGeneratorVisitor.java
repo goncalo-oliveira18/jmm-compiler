@@ -6,6 +6,7 @@ import pt.up.fe.comp.jmm.ast.AJmmVisitor;
 import pt.up.fe.comp.jmm.ast.JmmNode;
 import pt.up.fe.comp2025.ast.TypeUtils;
 
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 import static pt.up.fe.comp2025.ast.Kind.*;
@@ -21,12 +22,16 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
     private final String NL = "\n";
     private final String L_BRACKET = " {\n";
     private final String R_BRACKET = "}\n";
-
+    private final String IMPORT = "import ";
 
     private final SymbolTable table;
 
     private final TypeUtils types;
     private final OptUtils ollirTypes;
+
+
+    private int IndexIfCount = 0; // to be used on the labels of the if else gotos
+
 
 
     private final OllirExprGeneratorVisitor exprVisitor;
@@ -48,10 +53,98 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
         addVisit(PARAM, this::visitParam);
         addVisit(RETURN_STMT, this::visitReturn);
         addVisit(ASSIGN_STMT, this::visitAssignStmt);
-        // ifs, expr,
+        addVisit(IMPORT_DECLARATION, this::visitImportDecl);
+        addVisit(VAR_DECL, this::visitVarDecl);
+        addVisit(IF_ELSE_STMT, this::visitIfElseStmt);
 
+        /*
+            PROGRAM,
+    CLASS_DECL,
+    VAR_DECL,
+    TYPE,
+    METHOD_DECL,
+    PARAM,
+    STMT,
+    ASSIGN_STMT,
+    RETURN_STMT,
+    EXPR_STMT,
+    EXPR,
+    BINARY_EXPR,
+    INTEGER_LITERAL,
+    BOOLEAN_LITERAL,
+    NEW_OBJECT_EXPR,
+    IF_ELSE_STMT,
+    WHILE_STMT,
+    THIS_EXPR,
+    ARRAY_ACCESS_EXPR,
+    VAR_REF_EXPR,
+    NEW_INT_ARRAY_EXPR,
+    ARRAY_EXPR,
+    METHOD_CALL,
+    INT_TYPE,
+    ID,
+    BOOL_TYPE,
+    PAREN_EXPR,
+    LENGTH_EXPR,
+    NOT_EXPR,
+    VOID_TYPE,
+    IMPORT_DECLARATION;
+         */
 
 //        setDefaultVisit(this::defaultVisit);
+    }
+
+    private String visitVarDecl(JmmNode node, Void unused) {
+        if(Objects.equals(node.getParent().getKind(), "ClassDecl")){
+            StringBuilder code = new StringBuilder();
+            code.append(".field public");
+            code.append(SPACE);
+            code.append(node.get("name"));
+            code.append(ollirTypes.toOllirType(types.getSyntaxExprType(node.getChild(1))));
+            code.append(END_STMT);
+            return code.toString();
+        }
+        return "";
+    }
+
+    private String visitImportDecl(JmmNode node, Void unused) {
+        StringBuilder code = new StringBuilder();
+        code.append(IMPORT);
+        code.append(SPACE);
+        code.append(node.get("name"));
+        code.append(END_STMT);
+        return code.toString();
+    }
+
+
+    private String visitIfElseStmt(JmmNode node, Void unused) {
+        StringBuilder result = new StringBuilder();
+
+        // adicionar o primeiro if e goto then+indexifCounter
+        result.append("if(");
+        result.append(visit(node.getChild(0)));
+        result.append(") goto ");
+        result.append("then" + this.IndexIfCount + END_STMT);
+
+
+        // por o código dentro do else
+
+        result.append(visit(node.getChild(2)));
+
+        // por no final o goto else+indexIf
+
+        result.append("goto endif"+this.IndexIfCount + END_STMT);
+
+        // adicionar o then+indexIfCounter + por o codigo do if then
+
+        result.append("then" + this.IndexIfCount + END_STMT);
+
+        result.append(visit(node.getChild(2)));
+
+        // adicionar o endif+indexCounter
+
+        result.append("endif"+this.IndexIfCount + END_STMT);
+        return result.toString();
     }
 
 
@@ -88,12 +181,10 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
 
 
     private String visitReturn(JmmNode node, Void unused) {
-        // TODO: Hardcoded for int type, needs to be expanded
         // see what is the type of the method
         Type retType = types.getSyntaxExprType(node.getChild(0));
 
-        // here I have retType [name, isArray]
-
+        // here I have retType = [name, isArray]
 
         StringBuilder code = new StringBuilder();
 
