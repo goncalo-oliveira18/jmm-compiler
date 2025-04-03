@@ -62,7 +62,8 @@ public class OptUtils {
             case "boolean" -> "bool";
             case "void" -> "V"; // if used. not asked.
             case "String" -> "String";
-            default -> throw new NotImplementedException(typeName);
+            case "unknown" -> "V";
+            default -> typeName;
         };
 
         return type;

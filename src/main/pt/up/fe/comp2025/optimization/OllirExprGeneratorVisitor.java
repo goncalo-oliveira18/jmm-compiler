@@ -35,6 +35,8 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
 
     @Override
     protected void buildVisitor() {
+        addVisit(METHOD_CALL, this::visitMethodCall);
+        addVisit(PAREN_EXPR, this::visitParenExpr);
         addVisit(VAR_REF_EXPR, this::visitVarRef);
         addVisit(BINARY_EXPR, this::visitBinExpr);
         addVisit(INTEGER_LITERAL, this::visitInteger);
@@ -62,6 +64,9 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
         return new OllirExprResult(code);
     }
 
+    private OllirExprResult visitParenExpr(JmmNode node, Void unused) {
+        return this.visit(node.getChild(0));
+    }
 
     private OllirExprResult visitBinExpr(JmmNode node, Void unused) {
 
@@ -100,6 +105,34 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
         String code = id + ollirType;
 
         return new OllirExprResult(code);
+    }
+
+    private OllirExprResult visitMethodCall(JmmNode node, Void unused) {
+        var caller = node.getChild(0);
+        var callerName = caller.get("name");
+        var methodName = node.get("name");
+        boolean isStatic = table.getImports().contains(callerName);
+
+        StringBuilder code = new StringBuilder();
+        StringBuilder computation = new StringBuilder();
+
+        if (isStatic) {
+            computation.append("invokestatic(");
+            computation.append(callerName);
+        }
+        else {
+            computation.append("invokevirtual(");
+            computation.append(callerName).append(".").append(ollirTypes.toOllirType(types.getSyntaxExprType(caller)));
+        }
+        computation.append(", \"").append(methodName).append("\"");
+
+        for (int i = 1; i < node.getNumChildren(); i++) {
+            computation.append(", ").append(this.visit(node.getChild(i)).getCode());
+        }
+
+        computation.append(")V;\n");
+
+        return new OllirExprResult(code.toString(), computation.toString());
     }
 
     /**
