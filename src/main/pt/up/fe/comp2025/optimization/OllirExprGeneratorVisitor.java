@@ -130,9 +130,9 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
             computation.append(", ").append(this.visit(node.getChild(i)).getCode());
         }
 
-        computation.append(")V;\n");
+        computation.append(").V;\n");
 
-        return new OllirExprResult(code.toString(), computation.toString());
+        return new OllirExprResult(code.toString(), computation);
     }
 
     /**
@@ -143,12 +143,16 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
      * @return
      */
     private OllirExprResult defaultVisit(JmmNode node, Void unused) {
+        StringBuilder code = new StringBuilder();
+        StringBuilder computation = new StringBuilder();
 
         for (var child : node.getChildren()) {
-            visit(child);
+            OllirExprResult ollirRes = visit(child);
+            code.append(ollirRes.getCode());
+            computation.append(ollirRes.getComputation());
         }
 
-        return OllirExprResult.EMPTY;
+        return new OllirExprResult(code.toString(), computation.toString());
     }
 
 }
