@@ -165,7 +165,7 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
 
         result.append("then" + this.IndexIfCount + END_LABEL);
 
-        result.append(visit(node.getChild(2)));
+        result.append(visit(node.getChild(1)));
 
         // adicionar o endif+indexCounter
 
@@ -248,9 +248,14 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
         StringBuilder code = new StringBuilder(".method ");
 
         boolean isPublic = node.getBoolean("isPublic", false);
+        boolean isStatic = node.getBoolean("isStatic", false);
 
         if (isPublic) {
             code.append("public ");
+        }
+
+        if (isStatic) {
+            code.append("static ");
         }
 
         // name
@@ -277,6 +282,12 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
                 .map(this::visit)
                 .collect(Collectors.joining("\n   ", "   ", ""));
         code.append(stmtsCode);
+
+        var returnType = this.table.getReturnType(node.get("completeName"));
+        if (returnType.getName().equals("void")) {
+            code.append("ret.V;");
+        }
+
         code.append(R_BRACKET);
         code.append(NL);
         return code.toString();
