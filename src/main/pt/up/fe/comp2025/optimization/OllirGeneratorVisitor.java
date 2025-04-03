@@ -30,6 +30,10 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
     private final OptUtils ollirTypes;
 
 
+    private int IndexIfCount = 0; // to be used on the labels of the if else gotos
+
+
+
     private final OllirExprGeneratorVisitor exprVisitor;
 
     public OllirGeneratorVisitor(SymbolTable table) {
@@ -51,8 +55,41 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
         addVisit(ASSIGN_STMT, this::visitAssignStmt);
         addVisit(IMPORT_DECLARATION, this::visitImportDecl);
         addVisit(VAR_DECL, this::visitVarDecl);
-        // ifs, expr,
+        addVisit(IF_ELSE_STMT, this::visitIfElseStmt);
 
+        /*
+            PROGRAM,
+    CLASS_DECL,
+    VAR_DECL,
+    TYPE,
+    METHOD_DECL,
+    PARAM,
+    STMT,
+    ASSIGN_STMT,
+    RETURN_STMT,
+    EXPR_STMT,
+    EXPR,
+    BINARY_EXPR,
+    INTEGER_LITERAL,
+    BOOLEAN_LITERAL,
+    NEW_OBJECT_EXPR,
+    IF_ELSE_STMT,
+    WHILE_STMT,
+    THIS_EXPR,
+    ARRAY_ACCESS_EXPR,
+    VAR_REF_EXPR,
+    NEW_INT_ARRAY_EXPR,
+    ARRAY_EXPR,
+    METHOD_CALL,
+    INT_TYPE,
+    ID,
+    BOOL_TYPE,
+    PAREN_EXPR,
+    LENGTH_EXPR,
+    NOT_EXPR,
+    VOID_TYPE,
+    IMPORT_DECLARATION;
+         */
 
 //        setDefaultVisit(this::defaultVisit);
     }
@@ -77,6 +114,37 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
         code.append(node.get("name"));
         code.append(END_STMT);
         return code.toString();
+    }
+
+
+    private String visitIfElseStmt(JmmNode node, Void unused) {
+        StringBuilder result = new StringBuilder();
+
+        // adicionar o primeiro if e goto then+indexifCounter
+        result.append("if(");
+        result.append(visit(node.getChild(0)));
+        result.append(") goto ");
+        result.append("then" + this.IndexIfCount + END_STMT);
+
+
+        // por o código dentro do else
+
+        result.append(visit(node.getChild(2)));
+
+        // por no final o goto else+indexIf
+
+        result.append("goto endif"+this.IndexIfCount + END_STMT);
+
+        // adicionar o then+indexIfCounter + por o codigo do if then
+
+        result.append("then" + this.IndexIfCount + END_STMT);
+
+        result.append(visit(node.getChild(2)));
+
+        // adicionar o endif+indexCounter
+
+        result.append("endif"+this.IndexIfCount + END_STMT);
+        return result.toString();
     }
 
 
