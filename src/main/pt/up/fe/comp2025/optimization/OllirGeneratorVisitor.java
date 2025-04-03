@@ -202,7 +202,7 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
 
     private String visitReturn(JmmNode node, Void unused) {
         // see what is the type of the method
-        Type retType = node.getChild(0).getObject("type",Type.class);
+        Type retType = types.getSyntaxExprType(node.getChild(0));
 
         // here I have retType = [name, isArray]
 
@@ -251,26 +251,27 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
         code.append(name);
 
         // params
-        // TODO: Hardcoded for a single parameter, needs to be expanded
-        var paramsCode = visit(node.getChild(1));
-        code.append("(" + paramsCode + ")");
+        var parameters = node.getChildren(PARAM);
+        StringBuilder paramsCode = new StringBuilder();
+        for (var param : parameters) {
+            paramsCode.append(visit(param));
+            paramsCode.append(", ");
+        }
+        if (!paramsCode.isEmpty() && paramsCode.charAt(paramsCode.length() - 2) == ',') {
+            paramsCode.deleteCharAt(paramsCode.length() - 2);
+        }
+        code.append("(").append(paramsCode).append(")");
 
-        // type
-        // TODO: Hardcoded for int, needs to be expanded
-        var retType = ".i32";
-        code.append(retType);
+        var ollirType = ollirTypes.toOllirType(types.getSyntaxExprType(node.getChild(0)));
+        code.append(ollirType);
         code.append(L_BRACKET);
-
-
         // rest of its children stmts
         var stmtsCode = node.getChildren(STMT).stream()
                 .map(this::visit)
                 .collect(Collectors.joining("\n   ", "   ", ""));
-
         code.append(stmtsCode);
         code.append(R_BRACKET);
         code.append(NL);
-
         return code.toString();
     }
 
@@ -281,7 +282,12 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
 
         code.append(NL);
         code.append(table.getClassName());
-        
+
+        if(!table.getSuper().isEmpty()){
+            code.append(" extends ").append(table.getSuper());
+        }
+
+
         code.append(L_BRACKET);
         code.append(NL);
         code.append(NL);
@@ -295,7 +301,6 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
         }
 
         code.append(R_BRACKET);
-
         return code.toString();
     }
 
@@ -316,7 +321,6 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
         node.getChildren().stream()
                 .map(this::visit)
                 .forEach(code::append);
-
         return code.toString();
     }
 
