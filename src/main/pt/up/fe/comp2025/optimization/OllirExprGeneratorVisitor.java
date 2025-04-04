@@ -109,7 +109,9 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
 
     private OllirExprResult visitMethodCall(JmmNode node, Void unused) {
         var caller = node.getChild(0);
-        var callerName = caller.get("name");
+        String callerName;
+        if (caller.getKind().equals(THIS_EXPR.toString())) callerName = "this";
+        else callerName = caller.get("name");
         var methodName = node.get("name");
         boolean isStatic = table.getImports().contains(callerName);
 

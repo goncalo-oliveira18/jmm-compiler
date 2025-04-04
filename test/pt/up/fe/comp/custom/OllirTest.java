@@ -168,10 +168,17 @@ public class OllirTest {
     }
 
     @Test
-    public void section2_Arithmetic_Simple_add() {
+    public void parenthesisTest() {
         var ollirResult = getOllirResult("arithmetic/AddAndMultWithParenthesis.jmm");
 
         compileArithmetic(ollirResult.getOllirClass());
+    }
+
+    @Test
+    public void varargsTest() {
+        var ollirResult = getOllirResult("basic/varargs.jmm");
+
+        compileBasic(ollirResult.getOllirClass());
     }
 
 }
