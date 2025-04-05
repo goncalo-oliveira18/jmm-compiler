@@ -186,7 +186,7 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
             temp = ollirTypes.nextTemp();
             tempVarargArray = temp + varargOllirType;
 
-            computation.append(tempVarargArray).append(SPACE).append(ASSIGN).append(varargOllirType).append(" new(array, ").append(numVarargElems).append(")").append(varargElementOllirType).append(END_STMT);
+            computation.append(tempVarargArray).append(SPACE).append(ASSIGN).append(varargOllirType).append(" new(array, ").append(numVarargElems).append(".i32)").append(varargElementOllirType).append(END_STMT);
 
             for (int i = 0; i < numVarargElems; i++) {
                 computation.append(temp).append("[").append(i).append(".i32]").append(varargElementOllirType).append(SPACE).append(ASSIGN).append(varargElementOllirType).append(SPACE).append(node.getChild(i+paramsSize).get("ollirCode")).append(END_STMT);
