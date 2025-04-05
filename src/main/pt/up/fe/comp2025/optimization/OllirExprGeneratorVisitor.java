@@ -7,6 +7,8 @@ import pt.up.fe.comp.jmm.ast.JmmNode;
 import pt.up.fe.comp.jmm.ast.PreorderJmmVisitor;
 import pt.up.fe.comp2025.ast.TypeUtils;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 import static pt.up.fe.comp2025.ast.Kind.*;
@@ -42,9 +44,35 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
         addVisit(INTEGER_LITERAL, this::visitInteger);
         addVisit(BOOLEAN_LITERAL, this::visitBooleanLit);
         addVisit(EXPR_STMT, this::defaultVisit); // TODO: REVIEW. WE may remove this later
+        addVisit(NEW_INT_ARRAY_EXPR, this::visitNewIntArrayExpr);
+        addVisit(LENGTH_EXPR, this::visitLengthExpr);
 //        setDefaultVisit(this::defaultVisit);
     }
 
+    private OllirExprResult visitLengthExpr(JmmNode node, Void unused) {
+        String tmp = ollirTypes.nextTemp("tmp") + ".i32";
+        var expr = visit(node.getChild(0));
+        StringBuilder computation = new StringBuilder();
+
+        computation.append(expr.getComputation());
+        computation.append(tmp).append(SPACE).append(ASSIGN).append(".i32");
+        computation.append(" arraylength(").append(expr.getCode()).append(").i32");
+        computation.append(END_STMT);
+
+        return new OllirExprResult(tmp, computation);
+    }
+    private OllirExprResult visitNewIntArrayExpr(JmmNode node, Void unused) {
+        String tmp = ollirTypes.nextTemp("tmp") + ".array.i32";
+        var expr = visit(node.getChild(0));
+        StringBuilder computation = new StringBuilder();
+
+        computation.append(expr.getComputation());
+        computation.append(tmp).append(SPACE).append(ASSIGN).append(".array.i32");
+        computation.append(" new(array, ").append(expr.getCode()).append(").array.i32");
+        computation.append(END_STMT);
+
+        return new OllirExprResult(tmp, computation);
+    }
 
 
     private OllirExprResult visitBooleanLit(JmmNode jmmNode, Void unused) {
@@ -115,7 +143,13 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
 
         StringBuilder code = new StringBuilder();
         StringBuilder computation = new StringBuilder();
-
+        ArrayList<OllirExprResult> methodArgs = new ArrayList<>();
+        for (int i = 1; i < node.getNumChildren(); i++) {
+            methodArgs.add(this.visit(node.getChild(i)));
+        }
+        for(var arg : methodArgs) {
+            computation.append(arg.getComputation());
+        }
         if (isStatic) {
             computation.append("invokestatic(");
             computation.append(callerName);
@@ -126,8 +160,8 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
         }
         computation.append(", \"").append(methodName).append("\"");
 
-        for (int i = 1; i < node.getNumChildren(); i++) {
-            computation.append(", ").append(this.visit(node.getChild(i)).getCode());
+        for (var arg : methodArgs) {
+            computation.append(", ").append(arg.getCode());
         }
 
         computation.append(").V;\n");

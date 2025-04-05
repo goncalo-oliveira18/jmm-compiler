@@ -58,7 +58,6 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
         addVisit(VAR_DECL, this::visitVarDecl);
         addVisit(IF_ELSE_STMT, this::visitIfElseStmt);
         addVisit(BLOCK_STMT, this::defaultVisit); // TODO: NEEDS REVIEW
-        addVisit(NEW_INT_ARRAY_EXPR, this::visitNewIntArrayExpr);
         addVisit(EXPR_STMT, this::visitExpressions);
 
         /*
@@ -103,18 +102,6 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
         return expression.getComputation();
     }
 
-    private String visitNewIntArrayExpr(JmmNode node, Void unused) {
-        StringBuilder result = new StringBuilder();
-
-        var intexpr = exprVisitor.visit(node.getChild(0));
-
-        result.append(intexpr.getComputation());
-        result.append("new(array,");
-        result.append(intexpr.getCode());
-        result.append(").array");
-        return result.toString();
-
-    }
 
 
     private String visitVarDecl(JmmNode node, Void unused) {
