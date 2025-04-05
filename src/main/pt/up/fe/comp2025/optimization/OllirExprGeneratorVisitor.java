@@ -118,18 +118,55 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
         StringBuilder code = new StringBuilder();
         StringBuilder computation = new StringBuilder();
 
+        // get the computation for all args expressions
+        for (int i = 1; i < node.getNumChildren(); i++) {
+            OllirExprResult ollirArgResult = visit(node.getChild(i), null);
+            computation.append(ollirArgResult.getComputation());
+            node.getChild(i).put("ollirCode", ollirArgResult.getCode());
+        }
+
+        var params = table.getParameters(node.get("realMethodName"));
+        int paramsSize = params.size();
+        var lastParamType = params.getLast().getType();
+        var lastArgType = types.getSyntaxExprType(node.getChildren().getLast());
+        boolean isVarargNotArray = lastParamType.get("isVararg").equals("true") && !lastArgType.isArray();
+        String temp;
+        String tempVarargArray = "";
+
+        if (isVarargNotArray) {
+            // create new array and store there all the elements
+            String varargOllirType = ollirTypes.toOllirType(lastParamType);
+            String varargElementOllirType = ollirTypes.toOllirType(lastArgType);
+            int numVarargElems = node.getNumChildren() - params.size();
+            temp = ollirTypes.nextTemp();
+            tempVarargArray = temp + varargOllirType;
+
+            computation.append(tempVarargArray).append(SPACE).append(ASSIGN).append(varargOllirType).append(" new(array, ").append(numVarargElems).append(")").append(varargElementOllirType).append(END_STMT);
+
+            for (int i = 0; i < numVarargElems; i++) {
+                computation.append(temp).append("[").append(i).append(".i32]").append(varargElementOllirType).append(SPACE).append(ASSIGN).append(varargElementOllirType).append(SPACE).append(node.getChild(i+paramsSize).get("ollirCode")).append(END_STMT);
+            }
+        }
+
         if (isStatic) {
             computation.append("invokestatic(");
             computation.append(callerName);
         }
         else {
             computation.append("invokevirtual(");
-            computation.append(callerName).append(".").append(ollirTypes.toOllirType(types.getSyntaxExprType(caller)));
+            computation.append(callerName).append(ollirTypes.toOllirType(types.getSyntaxExprType(caller)));
         }
         computation.append(", \"").append(methodName).append("\"");
 
-        for (int i = 1; i < node.getNumChildren(); i++) {
-            computation.append(", ").append(this.visit(node.getChild(i)).getCode());
+        for (int i = 1; i < paramsSize; i++) {
+            computation.append(", ").append(node.getChild(i).get("ollirCode"));
+        }
+
+        if (!isVarargNotArray) {
+            computation.append(", ").append(node.getChild(paramsSize).get("ollirCode"));
+        }
+        else {
+            computation.append(", ").append(tempVarargArray);
         }
 
         computation.append(").V;\n");
