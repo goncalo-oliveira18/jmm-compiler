@@ -45,7 +45,8 @@ public enum Kind {
     NOT_EXPR,
     VOID_TYPE,
     BLOCK_STMT,
-    IMPORT_DECLARATION;
+    IMPORT_DECLARATION,
+    ARRAY_ELEMENT_STMT;
 
 
     private final String name;

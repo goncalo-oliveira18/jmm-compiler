@@ -2,6 +2,7 @@ package pt.up.fe.comp2025.optimization;
 
 import pt.up.fe.comp.jmm.analysis.table.SymbolTable;
 import pt.up.fe.comp.jmm.analysis.table.Type;
+import pt.up.fe.comp.jmm.ast.AJmmNode;
 import pt.up.fe.comp.jmm.ast.AJmmVisitor;
 import pt.up.fe.comp.jmm.ast.JmmNode;
 import pt.up.fe.comp.jmm.ast.PreorderJmmVisitor;
@@ -46,9 +47,25 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
         addVisit(EXPR_STMT, this::defaultVisit); // TODO: REVIEW. WE may remove this later
         addVisit(NEW_INT_ARRAY_EXPR, this::visitNewIntArrayExpr);
         addVisit(LENGTH_EXPR, this::visitLengthExpr);
+        addVisit(ARRAY_ACCESS_EXPR, this::visitArrayAccessExpr);
 //        setDefaultVisit(this::defaultVisit);
     }
 
+    private OllirExprResult visitArrayAccessExpr(JmmNode node, Void unused) {
+        String tmp = ollirTypes.nextTemp("tmp") + ".i32";
+        var variable = visit(node.getChild(0));
+        var expr = visit(node.getChild(1));
+        StringBuilder computation = new StringBuilder();
+
+        computation.append(variable.getComputation());
+        computation.append(expr.getComputation());
+        computation.append(tmp).append(SPACE).append(ASSIGN).append(".i32");
+        computation.append(SPACE).append(variable.getCode());
+        computation.append("[").append(expr.getCode()).append("]").append(".i32");
+        computation.append(END_STMT);
+
+        return new OllirExprResult(tmp, computation);
+    }
     private OllirExprResult visitLengthExpr(JmmNode node, Void unused) {
         String tmp = ollirTypes.nextTemp("tmp") + ".i32";
         var expr = visit(node.getChild(0));
