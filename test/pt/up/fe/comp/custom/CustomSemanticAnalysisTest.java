@@ -95,6 +95,16 @@ public class CustomSemanticAnalysisTest {
         TestUtils.mustFail(result2);
     }
 
+
+    @Test
+    public void voidVariable() {
+        var result = TestUtils
+                .analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/VoidVariable.jmm"));
+        TestUtils.mustFail(result);
+        System.out.println(result.getReports());
+    }
+
+
     @Test
     public void CallingMethods() {
         var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/CallingMethods.jmm"));
