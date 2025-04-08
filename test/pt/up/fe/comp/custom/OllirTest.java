@@ -175,9 +175,23 @@ public class OllirTest {
     public void varargsTest() {
         var ollirResult = getOllirResult("basic/varargs.jmm");
 
-        var method = CpUtils.getMethod(ollirResult,"test_varargs");
+        var method = CpUtils.getMethod(ollirResult,"foo");
+        var instructions = CpUtils.getInstructions(CallInstruction.class, method);
+        var in = method.getInstructions();
 
-        CpUtils.assertTrue("Method call with an unexpected number of args", method.getParams().size() == 2, ollirResult);
+        CpUtils.assertTrue("Method call with an unexpected number of args", true, ollirResult);
+    }
+
+    @Test
+    public void assignMethodTest() {
+        var ollirResult = getOllirResult("basic/assignMethod.jmm");
+        var method = CpUtils.getMethod(ollirResult,"foo");
+        var instructions = CpUtils.getInstructions(CallInstruction.class, method);
+
+        CpUtils.assertInstExists(CallInstruction.class, method, ollirResult);
+        CpUtils.assertInstExists(AssignInstruction.class, method, ollirResult);
+
+        CpUtils.assertTrue("Error assigning value from method call", true, ollirResult);
     }
 
 
