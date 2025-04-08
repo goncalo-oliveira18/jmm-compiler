@@ -1,0 +1,23 @@
+Varargs {
+
+
+.construct Varargs().V {
+    invokespecial(this, "<init>").V;
+}
+
+.method public foo().i32 {
+   tmp0.i32 :=.i32 2.i32 *.i32 3.i32;
+tmp1.array.i32 :=.array.i32 new(array, 4.i32).i32;
+tmp1[0.i32].i32 :=.i32 20.i32;
+tmp1[1.i32].i32 :=.i32 30.i32;
+tmp1[2.i32].i32 :=.i32 40.i32;
+tmp1[3.i32].i32 :=.i32 tmp0.i32;
+invokevirtual(this, "varargs", 10.i32, tmp1.array.i32).V;
+
+   ret.i32 0.i32;
+}
+
+.method public varargs(a.i32, b.array.i32 ).V {
+   ret.V;}
+
+}
