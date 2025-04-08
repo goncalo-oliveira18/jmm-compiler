@@ -181,4 +181,20 @@ public class OllirTest {
         compileBasic(ollirResult.getOllirClass());
     }
 
+
+
+    @Test
+    public void section3_WhilesIfsInsideEachOther() {
+
+        var result = getOllirResult("control_flow/IfsAndWhilesInsideEachOther.jmm");
+
+        var method = CpUtils.getMethod(result, "func");
+
+        var branches = CpUtils.assertInstExists(CondBranchInstruction.class, method, result);
+
+        CpUtils.assertTrue("Number of branches must be ", branches.size() > 3 && branches.size() < 5, result);
+    }
+
+
+
 }

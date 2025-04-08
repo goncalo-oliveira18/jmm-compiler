@@ -32,7 +32,7 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
 
 
     private int IndexIfCount = 0; // to be used on the labels of the if else gotos
-
+    private int IndexWhileCount = 0; // to be used on whiles labels
 
 
     private final OllirExprGeneratorVisitor exprVisitor;
@@ -60,7 +60,7 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
         addVisit(BLOCK_STMT, this::defaultVisit); // TODO: NEEDS REVIEW
         addVisit(EXPR_STMT, this::visitExpressions);
         addVisit(ARRAY_ELEMENT_STMT, this::visitArrayElementStmt);
-
+        addVisit(WHILE_STMT, this::visitWhile);
         /*
             PROGRAM,
     CLASS_DECL,
@@ -96,6 +96,30 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
          */
 
 //        setDefaultVisit(this::defaultVisit);
+    }
+
+
+    private String visitWhile(JmmNode node, Void unused) {
+        int whileCount = this.IndexWhileCount;
+        this.IndexWhileCount++;
+        int ifCount = this.IndexIfCount;
+        this.IndexIfCount++;
+
+        StringBuilder result = new StringBuilder();
+        result.append("while");
+        result.append(whileCount).append(END_LABEL);
+
+        var whileifexpr = exprVisitor.visit(node.getChild(0));
+        result.append(whileifexpr.getComputation());
+
+        result.append("if (!.bool ").append(whileifexpr.getCode()).append(") goto endif").append(ifCount).append(END_STMT);
+
+        result.append(visit(node.getChild(1)));
+
+        result.append("goto while").append(whileCount).append(END_STMT);
+        result.append("endif").append(ifCount).append(END_LABEL);
+
+        return result.toString();
     }
 
     private String visitExpressions(JmmNode node, Void unused) {
@@ -144,6 +168,9 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
 
 
     private String visitIfElseStmt(JmmNode node, Void unused) {
+        int ifCount = this.IndexIfCount;
+        this.IndexIfCount++;
+
         StringBuilder result = new StringBuilder();
 
         var ifexpr = exprVisitor.visit(node.getChild(0));
@@ -153,7 +180,7 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
         result.append("if(");
         result.append(ifexpr.getCode());
         result.append(") goto ");
-        result.append("then" + this.IndexIfCount + END_STMT);
+        result.append("then").append(ifCount).append(END_STMT);
 
 
         // por o código dentro do else
@@ -162,17 +189,17 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
 
         // por no final o goto else+indexIf
 
-        result.append("goto endif"+this.IndexIfCount + END_STMT);
+        result.append("goto endif").append(ifCount).append(END_STMT);
 
         // adicionar o then+indexIfCounter + por o codigo do if then
 
-        result.append("then" + this.IndexIfCount + END_LABEL);
+        result.append("then").append(ifCount).append(END_LABEL);
 
         result.append(visit(node.getChild(1)));
 
         // adicionar o endif+indexCounter
 
-        result.append("endif"+this.IndexIfCount + END_LABEL);
+        result.append("endif").append(ifCount).append(END_LABEL);
 
         return result.toString();
     }
