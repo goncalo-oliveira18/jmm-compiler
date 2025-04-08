@@ -214,6 +214,26 @@ public class OllirTest {
         assertEquals("Expected a call to method foo", literalElement.getLiteral(), "foo");
     }
 
+    @Test
+    public void objectDeclarationTest(){
+        var ollirResult = getOllirResult("basic/objectDeclaration.jmm");
+        System.out.println(ollirResult.getOllirCode());
+
+        var classUnit = ollirResult.getOllirClass();
+
+        assertEquals("Class name should be A", "A", classUnit.getClassName());
+
+        Method mainMethod = CpUtils.getMethod(ollirResult, "main");
+        assertNotNull("main method not found", mainMethod);
+        var aaa = mainMethod.getInstructions();
+        List<AssignInstruction> assignInstructions = mainMethod.getInstructions().stream()
+                .filter(inst -> inst instanceof AssignInstruction)
+                .map(inst -> (AssignInstruction) inst)
+                .toList();
+        assertEquals("Number of assign instructions should be 2", 2, assignInstructions.size());
+        NewInstruction newInstruction = (NewInstruction) assignInstructions.getFirst().getRhs();
+        assertEquals(newInstruction.getCaller().toString(), "Operand: B.CLASS(B)");
+    }
 
 
 }
