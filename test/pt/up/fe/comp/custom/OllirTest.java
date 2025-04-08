@@ -1,10 +1,7 @@
 package pt.up.fe.comp.custom;
 
 import org.junit.Test;
-import org.specs.comp.ollir.ArrayOperand;
-import org.specs.comp.ollir.ClassUnit;
-import org.specs.comp.ollir.Method;
-import org.specs.comp.ollir.OperationType;
+import org.specs.comp.ollir.*;
 import org.specs.comp.ollir.inst.*;
 import org.specs.comp.ollir.type.BuiltinKind;
 import pt.up.fe.comp.CpUtils;
@@ -14,6 +11,7 @@ import pt.up.fe.specs.util.SpecsIo;
 
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.List;
 import java.util.stream.Collectors;
 
 import static org.hamcrest.CoreMatchers.hasItem;
@@ -195,5 +193,41 @@ public class OllirTest {
 
         CpUtils.assertTrue("Error assigning value from method call", true, ollirResult);
     }
+
+
+
+    @Test
+    public void section3_WhilesIfsInsideEachOther() {
+
+        var result = getOllirResult("control_flow/IfsAndWhilesInsideEachOther.jmm");
+
+        var method = CpUtils.getMethod(result, "func");
+
+        var branches = CpUtils.assertInstExists(CondBranchInstruction.class, method, result);
+
+        CpUtils.assertTrue("Number of branches must be ", branches.size() > 3 && branches.size() < 5, result);
+    }
+
+    @Test
+    public void importedTest() {
+        var ollirResult = getOllirResult("basic/importedMethodCall.jmm");
+        System.out.println(ollirResult.getOllirCode());
+
+        var classUnit = ollirResult.getOllirClass();
+
+        assertEquals("Class name should be A", "A", classUnit.getClassName());
+
+        Method mainMethod = CpUtils.getMethod(ollirResult, "main");
+        assertNotNull("main method not found", mainMethod);
+        List<InvokeVirtualInstruction> a = mainMethod.getInstructions().stream()
+                .filter(inst -> inst instanceof InvokeVirtualInstruction)
+                .map(inst -> (InvokeVirtualInstruction) inst)
+                .toList();
+
+        LiteralElement literalElement = (LiteralElement) a.getFirst().getMethodName();
+        assertEquals("Expected a call to method foo", literalElement.getLiteral(), "foo");
+    }
+
+
 
 }
