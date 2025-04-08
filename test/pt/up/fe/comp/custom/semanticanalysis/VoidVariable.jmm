@@ -1,0 +1,14 @@
+class VoidVariable {
+
+    public static void main(String[] args) {
+
+    }
+
+    public int foo() {
+        void a;
+
+
+
+        return 0;
+    }
+}
