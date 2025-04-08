@@ -2,11 +2,14 @@ package pt.up.fe.comp2025.optimization;
 
 import pt.up.fe.comp.jmm.analysis.table.SymbolTable;
 import pt.up.fe.comp.jmm.analysis.table.Type;
+import pt.up.fe.comp.jmm.ast.AJmmNode;
 import pt.up.fe.comp.jmm.ast.AJmmVisitor;
 import pt.up.fe.comp.jmm.ast.JmmNode;
 import pt.up.fe.comp.jmm.ast.PreorderJmmVisitor;
 import pt.up.fe.comp2025.ast.TypeUtils;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 import static pt.up.fe.comp2025.ast.Kind.*;
@@ -35,22 +38,66 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
 
     @Override
     protected void buildVisitor() {
+        addVisit(METHOD_CALL, this::visitMethodCall);
+        addVisit(PAREN_EXPR, this::visitParenExpr);
         addVisit(VAR_REF_EXPR, this::visitVarRef);
         addVisit(BINARY_EXPR, this::visitBinExpr);
         addVisit(INTEGER_LITERAL, this::visitInteger);
         addVisit(BOOLEAN_LITERAL, this::visitBooleanLit);
         addVisit(EXPR_STMT, this::defaultVisit); // TODO: REVIEW. WE may remove this later
+        addVisit(NEW_INT_ARRAY_EXPR, this::visitNewIntArrayExpr);
+        addVisit(LENGTH_EXPR, this::visitLengthExpr);
+        addVisit(ARRAY_ACCESS_EXPR, this::visitArrayAccessExpr);
 //        setDefaultVisit(this::defaultVisit);
     }
 
+    private OllirExprResult visitArrayAccessExpr(JmmNode node, Void unused) {
+        String tmp = ollirTypes.nextTemp("tmp") + ".i32";
+        var variable = visit(node.getChild(0));
+        var expr = visit(node.getChild(1));
+        StringBuilder computation = new StringBuilder();
+
+        computation.append(variable.getComputation());
+        computation.append(expr.getComputation());
+        computation.append(tmp).append(SPACE).append(ASSIGN).append(".i32");
+        computation.append(SPACE).append(variable.getCode());
+        computation.append("[").append(expr.getCode()).append("]").append(".i32");
+        computation.append(END_STMT);
+
+        return new OllirExprResult(tmp, computation);
+    }
+    private OllirExprResult visitLengthExpr(JmmNode node, Void unused) {
+        String tmp = ollirTypes.nextTemp("tmp") + ".i32";
+        var expr = visit(node.getChild(0));
+        StringBuilder computation = new StringBuilder();
+
+        computation.append(expr.getComputation());
+        computation.append(tmp).append(SPACE).append(ASSIGN).append(".i32");
+        computation.append(" arraylength(").append(expr.getCode()).append(").i32");
+        computation.append(END_STMT);
+
+        return new OllirExprResult(tmp, computation);
+    }
+    private OllirExprResult visitNewIntArrayExpr(JmmNode node, Void unused) {
+        String tmp = ollirTypes.nextTemp("tmp") + ".array.i32";
+        var expr = visit(node.getChild(0));
+        StringBuilder computation = new StringBuilder();
+
+        computation.append(expr.getComputation());
+        computation.append(tmp).append(SPACE).append(ASSIGN).append(".array.i32");
+        computation.append(" new(array, ").append(expr.getCode()).append(").array.i32");
+        computation.append(END_STMT);
+
+        return new OllirExprResult(tmp, computation);
+    }
 
 
     private OllirExprResult visitBooleanLit(JmmNode jmmNode, Void unused) {
         String ollirBoolType = ollirTypes.toOllirType(jmmNode.getObject("type", Type.class));
         if(Objects.equals(jmmNode.get("value"), "False") || Objects.equals(jmmNode.get("value"), "0")) {
-            return new OllirExprResult("0." + ollirBoolType);
+            return new OllirExprResult("0" + ollirBoolType);
         }else{
-            return new OllirExprResult("1." + ollirBoolType);
+            return new OllirExprResult("1" + ollirBoolType);
         }
     }
 
@@ -62,6 +109,9 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
         return new OllirExprResult(code);
     }
 
+    private OllirExprResult visitParenExpr(JmmNode node, Void unused) {
+        return this.visit(node.getChild(0));
+    }
 
     private OllirExprResult visitBinExpr(JmmNode node, Void unused) {
 
@@ -102,6 +152,73 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
         return new OllirExprResult(code);
     }
 
+    private OllirExprResult visitMethodCall(JmmNode node, Void unused) {
+        var caller = node.getChild(0);
+        String callerName;
+        if (caller.getKind().equals(THIS_EXPR.toString())) callerName = "this";
+        else callerName = caller.get("name");
+        var methodName = node.get("name");
+        boolean isStatic = table.getImports().contains(callerName);
+
+        StringBuilder code = new StringBuilder();
+        StringBuilder computation = new StringBuilder();
+
+        // get the computation for all args expressions
+        for (int i = 1; i < node.getNumChildren(); i++) {
+            OllirExprResult ollirArgResult = visit(node.getChild(i), null);
+            computation.append(ollirArgResult.getComputation());
+            node.getChild(i).put("ollirCode", ollirArgResult.getCode());
+        }
+
+        var params = table.getParameters(node.get("realMethodName"));
+        int paramsSize = params.size();
+        var lastParamType = params.getLast().getType();
+        var lastArgType = types.getSyntaxExprType(node.getChildren().getLast());
+        boolean isVarargNotArray = lastParamType.get("isVararg").equals("true") && !lastArgType.isArray();
+        String temp;
+        String tempVarargArray = "";
+
+        if (isVarargNotArray) {
+            // create new array and store there all the elements
+            String varargOllirType = ollirTypes.toOllirType(lastParamType);
+            String varargElementOllirType = ollirTypes.toOllirType(lastArgType);
+            int numVarargElems = node.getNumChildren() - params.size();
+            temp = ollirTypes.nextTemp();
+            tempVarargArray = temp + varargOllirType;
+
+            computation.append(tempVarargArray).append(SPACE).append(ASSIGN).append(varargOllirType).append(" new(array, ").append(numVarargElems).append(".i32)").append(varargElementOllirType).append(END_STMT);
+
+            for (int i = 0; i < numVarargElems; i++) {
+                computation.append(temp).append("[").append(i).append(".i32]").append(varargElementOllirType).append(SPACE).append(ASSIGN).append(varargElementOllirType).append(SPACE).append(node.getChild(i+paramsSize).get("ollirCode")).append(END_STMT);
+            }
+        }
+
+        if (isStatic) {
+            computation.append("invokestatic(");
+            computation.append(callerName);
+        }
+        else {
+            computation.append("invokevirtual(");
+            computation.append(callerName).append(ollirTypes.toOllirType(types.getSyntaxExprType(caller)));
+        }
+        computation.append(", \"").append(methodName).append("\"");
+
+        for (int i = 1; i < paramsSize; i++) {
+            computation.append(", ").append(node.getChild(i).get("ollirCode"));
+        }
+
+        if (!isVarargNotArray) {
+            computation.append(", ").append(node.getChild(paramsSize).get("ollirCode"));
+        }
+        else {
+            computation.append(", ").append(tempVarargArray);
+        }
+
+        computation.append(").V;\n");
+
+        return new OllirExprResult(code.toString(), computation);
+    }
+
     /**
      * Default visitor. Visits every child node and return an empty result.
      *
@@ -110,12 +227,16 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
      * @return
      */
     private OllirExprResult defaultVisit(JmmNode node, Void unused) {
+        StringBuilder code = new StringBuilder();
+        StringBuilder computation = new StringBuilder();
 
         for (var child : node.getChildren()) {
-            visit(child);
+            OllirExprResult ollirRes = visit(child);
+            code.append(ollirRes.getCode());
+            computation.append(ollirRes.getComputation());
         }
 
-        return OllirExprResult.EMPTY;
+        return new OllirExprResult(code.toString(), computation.toString());
     }
 
 }

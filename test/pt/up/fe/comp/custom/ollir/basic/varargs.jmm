@@ -1,0 +1,12 @@
+class Varargs {
+
+    public int foo() {
+        int a;
+        this.varargs(10, 20, 30, 40, 2*3);
+        return 0;
+    }
+
+    public int[] varargs(int a, int... b) {
+        return b;
+    }
+}
