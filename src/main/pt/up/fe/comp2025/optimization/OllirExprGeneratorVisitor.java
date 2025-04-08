@@ -153,6 +153,11 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
     }
 
     private OllirExprResult visitMethodCall(JmmNode node, Void unused) {
+        var realMethodName = node.hasAttribute("realMethodName") ? node.get("realMethodName") : "";
+        if(realMethodName.isEmpty()) {
+            return this.visitImportedMethodCall(node, unused);
+        }
+
         var caller = node.getChild(0);
         String callerName;
         if (caller.getKind().equals(THIS_EXPR.toString())) callerName = "this";
@@ -170,7 +175,7 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
             node.getChild(i).put("ollirCode", ollirArgResult.getCode());
         }
 
-        var params = table.getParameters(node.get("realMethodName"));
+        var params = table.getParameters(realMethodName);
         int paramsSize = params.size();
         var lastParamType = params.getLast().getType();
         var lastArgType = types.getSyntaxExprType(node.getChildren().getLast());
@@ -218,6 +223,46 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
 
         return new OllirExprResult(code.toString(), computation);
     }
+
+    private OllirExprResult visitImportedMethodCall(JmmNode node, Void unused) {
+        String type = types.getSyntaxExprType(node).getName();
+        //Check if the method call is imported
+        if (!type.equals("unknown")) {
+            throw new IllegalStateException("visitImportedMethodCall called on a non-imported method call");
+        }
+        var caller = node.getChild(0);
+        var callerName = caller.get("name");
+        var methodName = node.get("name");
+        boolean isStatic = table.getImports().contains(callerName);
+
+        StringBuilder code = new StringBuilder();
+        StringBuilder computation = new StringBuilder();
+        ArrayList<OllirExprResult> methodArgs = new ArrayList<>();
+        for (int i = 1; i < node.getNumChildren(); i++) {
+            methodArgs.add(this.visit(node.getChild(i)));
+        }
+        for(var arg : methodArgs) {
+            computation.append(arg.getComputation());
+        }
+        if (isStatic) {
+            computation.append("invokestatic(");
+            computation.append(callerName);
+        }
+        else {
+            computation.append("invokevirtual(");
+            computation.append(callerName).append(ollirTypes.toOllirType(types.getSyntaxExprType(caller)));
+        }
+        computation.append(", \"").append(methodName).append("\"");
+
+        for (var arg : methodArgs) {
+            computation.append(", ").append(arg.getCode());
+        }
+
+        computation.append(").V;\n");
+
+        return new OllirExprResult(code.toString(), computation);
+    }
+
 
     /**
      * Default visitor. Visits every child node and return an empty result.
