@@ -197,31 +197,35 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
             }
         }
 
+        boolean assignType = node.getParent().getKind().equals(ASSIGN_STMT.toString());
+        var concreteCode = assignType ? code : computation;
+
         if (isStatic) {
-            code.append("invokestatic(");
-            code.append(callerName);
+            concreteCode.append("invokestatic(");
+            concreteCode.append(callerName);
         }
         else {
-            code.append("invokevirtual(");
+            concreteCode.append("invokevirtual(");
 
-            code.append(callerName).append(ollirTypes.toOllirType(types.getSyntaxExprType(caller)));
+            concreteCode.append(callerName).append(ollirTypes.toOllirType(types.getSyntaxExprType(caller)));
         }
-        code.append(", \"").append(methodName).append("\"");
+        concreteCode.append(", \"").append(methodName).append("\"");
 
         for (int i = 1; i < paramsSize; i++) {
-            code.append(", ").append(node.getChild(i).get("ollirCode"));
+            concreteCode.append(", ").append(node.getChild(i).get("ollirCode"));
         }
 
         if (paramsSize > 0) {
             if (!isVarargNotArray) {
-                code.append(", ").append(node.getChild(paramsSize).get("ollirCode"));
+                concreteCode.append(", ").append(node.getChild(paramsSize).get("ollirCode"));
             }
             else {
-                code.append(", ").append(tempVarargArray);
+                concreteCode.append(", ").append(tempVarargArray);
             }
         }
 
-        code.append(").V\n");
+        if (assignType) concreteCode.append(").V\n");
+        else concreteCode.append(").V;\n");
 
         return new OllirExprResult(code.toString(), computation);
     }
