@@ -1,0 +1,9 @@
+import B;
+class A {
+
+	public static void main(String[] args) {
+        B b;
+        b = new B();
+
+	}
+}
