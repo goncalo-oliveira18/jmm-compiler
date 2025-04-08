@@ -199,7 +199,13 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
         }
         else {
             computation.append("invokevirtual(");
-            computation.append(callerName).append(ollirTypes.toOllirType(types.getSyntaxExprType(caller)));
+
+            if (caller.getKind().equals(THIS_EXPR.toString())) {
+                computation.append("this");
+            }
+            else {
+                computation.append(callerName).append(ollirTypes.toOllirType(types.getSyntaxExprType(caller)));
+            }
         }
         computation.append(", \"").append(methodName).append("\"");
 

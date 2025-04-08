@@ -25,10 +25,9 @@ public class OllirTest {
         return TestUtils.optimize(SpecsIo.getResource("pt/up/fe/comp/custom/ollir/" + filename));
     }
 
-    public void compileBasic(ClassUnit classUnit) {
+    public void compileBasicVararg(ClassUnit classUnit) {
         // Test name of the class and super
-        assertEquals("Class name not what was expected", "CompileBasic", classUnit.getClassName());
-        assertEquals("Super class name not what was expected", "Quicksort", classUnit.getSuperClass());
+        assertEquals("Class name not what was expected", "Varargs", classUnit.getClassName());
 
         // Test method 1
         Method method1 = classUnit.getMethods().stream()
@@ -178,7 +177,9 @@ public class OllirTest {
     public void varargsTest() {
         var ollirResult = getOllirResult("basic/varargs.jmm");
 
-        compileBasic(ollirResult.getOllirClass());
+        var method = CpUtils.getMethod(ollirResult,"test_varargs");
+
+        CpUtils.assertTrue("Method call with an unexpected number of args", method.getParams().size() == 2, ollirResult);
     }
 
 }
