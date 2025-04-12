@@ -255,5 +255,11 @@ public class OllirTest {
         System.out.println(ollirResult.getOllirCode());
     }
 
+    @Test
+    public void virtualVsStaticInvokeReturnThisTest(){
+        var ollirResult = getOllirResult("basic/virtualVsStaticInvokeReturnThis.jmm");
+        System.out.println(ollirResult.getOllirCode());
+    }
+
 
 }

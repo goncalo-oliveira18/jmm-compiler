@@ -1,0 +1,15 @@
+import ioPlus;
+class ComplexArrayAccess {
+
+    public int func(int a) {
+        return a;
+    }
+
+    public int foo() {
+        int[] a;
+        int b;
+        ComplexArrayAccess c;
+        c.func(b);
+        return this.func(5);
+    }
+}
