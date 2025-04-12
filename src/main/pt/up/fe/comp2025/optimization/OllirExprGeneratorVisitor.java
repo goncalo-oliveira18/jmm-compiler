@@ -67,9 +67,9 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
         return new OllirExprResult(temp, computation);
     }
     private OllirExprResult visitArrayAccessExpr(JmmNode node, Void unused) {
-        String tmp = ollirTypes.nextTemp("tmp") + ".i32";
         var variable = visit(node.getChild(0));
         var expr = visit(node.getChild(1));
+        String tmp = ollirTypes.nextTemp("tmp") + ".i32";
         StringBuilder computation = new StringBuilder();
 
         computation.append(variable.getComputation());
@@ -168,125 +168,85 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
     }
 
     private OllirExprResult visitMethodCall(JmmNode node, Void unused) {
-        var realMethodName = node.hasAttribute("realMethodName") ? node.get("realMethodName") : "";
-        if(realMethodName.isEmpty()) {
-            return this.visitImportedMethodCall(node, unused);
-        }
+        boolean expressionStatement = node.getParent().getKind().equals(EXPR_STMT.toString());
 
-        var caller = node.getChild(0);
-        String callerName;
-        if (caller.getKind().equals(THIS_EXPR.toString())) callerName = "this";
-        else callerName = caller.get("name");
-        var methodName = node.get("name");
-        boolean isStatic = table.getImports().contains(callerName);
+        String realMethodName = node.getAttributes().contains("realMethodName") ? node.get("realMethodName") : "";
+        String methodName = node.get("name");
+        JmmNode caller = node.getChild(0);
 
-        StringBuilder code = new StringBuilder();
+        String callerName = caller.getKind().equals(THIS_EXPR.toString()) ? "this" : caller.get("name");
+        boolean isStatic = table.getImports().contains(callerName); // imported static or not
+        String returnType = ollirTypes.toOllirType(types.getSyntaxExprType(node));
         StringBuilder computation = new StringBuilder();
+        StringBuilder callExpr = new StringBuilder();
 
-        // get the computation for all args expressions
+        // evaluate all args and build computation
+        List<OllirExprResult> argResults = new ArrayList<>();
         for (int i = 1; i < node.getNumChildren(); i++) {
-            OllirExprResult ollirArgResult = visit(node.getChild(i), null);
-            computation.append(ollirArgResult.getComputation());
-            node.getChild(i).put("ollirCode", ollirArgResult.getCode());
+            OllirExprResult argResult = visit(node.getChild(i));
+            computation.append(argResult.getComputation());
+            argResults.add(argResult);
         }
 
-        var params = table.getParameters(realMethodName);
-        int paramsSize = params.size();
-        boolean isVarargNotArray = false;
-        String tempVarargArray = "";
+        // handle varargs if needed
+        String tempVarargArray = null;
+        if (!realMethodName.isEmpty()) {
+            var params = table.getParameters(realMethodName);
+            if (!params.isEmpty()) {
+                var lastParamType = params.getLast().getType();
+                var lastArgType = types.getSyntaxExprType(node.getChildren().getLast());
 
-        if (paramsSize > 0) {
-            var lastParamType = params.getLast().getType();
-            var lastArgType = types.getSyntaxExprType(node.getChildren().getLast());
-            isVarargNotArray = lastParamType.get("isVararg").equals("true") && !lastArgType.isArray();
-            String temp;
+                boolean isVarargNotArray = lastParamType.get("isVararg").equals("true") && !lastArgType.isArray();
 
-            if (isVarargNotArray) {
-                // create new array and store there all the elements
-                String varargOllirType = ollirTypes.toOllirType(lastParamType);
-                String varargElementOllirType = ollirTypes.toOllirType(lastArgType);
-                int numVarargElems = node.getNumChildren() - params.size();
-                temp = ollirTypes.nextTemp();
-                tempVarargArray = temp + varargOllirType;
-
-                computation.append(tempVarargArray).append(SPACE).append(ASSIGN).append(varargOllirType).append(" new(array, ").append(numVarargElems).append(".i32)").append(varargElementOllirType).append(END_STMT);
-
-                for (int i = 0; i < numVarargElems; i++) {
-                    computation.append(temp).append("[").append(i).append(".i32]").append(varargElementOllirType).append(SPACE).append(ASSIGN).append(varargElementOllirType).append(SPACE).append(node.getChild(i+paramsSize).get("ollirCode")).append(END_STMT);
+                if (isVarargNotArray) {
+                    String varargOllirType = ollirTypes.toOllirType(lastParamType);
+                    String varargElementOllirType = ollirTypes.toOllirType(lastArgType);
+                    int numVarargElems = node.getNumChildren() - params.size();
+                    String paramTemp = ollirTypes.nextTemp();
+                    tempVarargArray = paramTemp + varargOllirType;
+                    computation.append(tempVarargArray)
+                            .append(SPACE).append(ASSIGN).append(varargOllirType)
+                            .append(" new(array, ").append(numVarargElems).append(".i32)")
+                            .append(varargElementOllirType).append(END_STMT);
+                    for (int i = 0; i < numVarargElems; i++) {
+                        computation.append(paramTemp)
+                                .append("[").append(i).append(".i32]").append(varargElementOllirType)
+                                .append(" :=").append(varargElementOllirType)
+                                .append(" ").append(argResults.get(i + params.size() - 1).getCode())
+                                .append(END_STMT);
+                    }
                 }
             }
         }
 
-        boolean assignType = node.getParent().getKind().equals(ASSIGN_STMT.toString());
-        var concreteCode = assignType ? code : computation;
-
+        // build method call expression
         if (isStatic) {
-            concreteCode.append("invokestatic(");
-            concreteCode.append(callerName);
+            callExpr.append("invokestatic(").append(callerName);
+        } else {
+            callExpr.append("invokevirtual(").append(callerName).append(ollirTypes.toOllirType(types.getSyntaxExprType(caller)));
         }
-        else {
-            concreteCode.append("invokevirtual(");
-
-            concreteCode.append(callerName).append(ollirTypes.toOllirType(types.getSyntaxExprType(caller)));
+        callExpr.append(", \"").append(methodName).append("\"");
+        // append args
+        for (int i = 0; i < argResults.size(); i++) {
+            if (tempVarargArray != null && i >= table.getParameters(realMethodName).size() - 1) break;
+            callExpr.append(", ").append(argResults.get(i).getCode());
         }
-        concreteCode.append(", \"").append(methodName).append("\"");
-
-        for (int i = 1; i < paramsSize; i++) {
-            concreteCode.append(", ").append(node.getChild(i).get("ollirCode"));
+        // append vararg array if it was built
+        if (tempVarargArray != null) {
+            callExpr.append(", ").append(tempVarargArray);
         }
-
-        if (paramsSize > 0) {
-            if (!isVarargNotArray) {
-                concreteCode.append(", ").append(node.getChild(paramsSize).get("ollirCode"));
-            }
-            else {
-                concreteCode.append(", ").append(tempVarargArray);
-            }
+        callExpr.append(")").append(returnType);
+        // decide where the call expression goes
+        if (expressionStatement) {
+            // its value is not used → whole thing is computation
+            computation.append(callExpr).append(END_STMT);
+            return new OllirExprResult("", computation.toString());
+        } else {
+            // its value is used, store it in a temp
+            String temp = ollirTypes.nextTemp() + returnType;
+            computation.append(temp).append(SPACE).append(ASSIGN).append(returnType).append(SPACE).append(callExpr).append(END_STMT);
+            return new OllirExprResult(temp, computation.toString());
         }
-
-        if (assignType) concreteCode.append(").V\n");
-        else concreteCode.append(").V;\n");
-
-        return new OllirExprResult(code.toString(), computation);
-    }
-
-    private OllirExprResult visitImportedMethodCall(JmmNode node, Void unused) {
-        String type = types.getSyntaxExprType(node).getName();
-        //Check if the method call is imported
-        if (!type.equals("unknown")) {
-            throw new IllegalStateException("visitImportedMethodCall called on a non-imported method call");
-        }
-        var caller = node.getChild(0);
-        var callerName = caller.get("name");
-        var methodName = node.get("name");
-        boolean isStatic = table.getImports().contains(callerName);
-
-        StringBuilder code = new StringBuilder();
-        StringBuilder computation = new StringBuilder();
-        ArrayList<OllirExprResult> methodArgs = new ArrayList<>();
-        for (int i = 1; i < node.getNumChildren(); i++) {
-            methodArgs.add(this.visit(node.getChild(i)));
-        }
-        for(var arg : methodArgs) {
-            computation.append(arg.getComputation());
-        }
-        if (isStatic) {
-            computation.append("invokestatic(");
-            computation.append(callerName);
-        }
-        else {
-            computation.append("invokevirtual(");
-            computation.append(callerName).append(ollirTypes.toOllirType(types.getSyntaxExprType(caller)));
-        }
-        computation.append(", \"").append(methodName).append("\"");
-
-        for (var arg : methodArgs) {
-            computation.append(", ").append(arg.getCode());
-        }
-
-        computation.append(").V;\n");
-
-        return new OllirExprResult(code.toString(), computation);
     }
 
 
