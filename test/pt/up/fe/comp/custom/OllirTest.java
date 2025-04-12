@@ -249,5 +249,11 @@ public class OllirTest {
         assertEquals(newInstruction.getCaller().toString(), "Operand: B.CLASS(B)");
     }
 
+    @Test
+    public void virtualVsStaticInvokeTest(){
+        var ollirResult = getOllirResult("basic/virtualVsStaticInvoke.jmm");
+        System.out.println(ollirResult.getOllirCode());
+    }
+
 
 }

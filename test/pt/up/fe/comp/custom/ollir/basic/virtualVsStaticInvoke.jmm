@@ -1,0 +1,18 @@
+import ioPlus;
+class ComplexArrayAccess {
+
+    public int func(int a) {
+        return a;
+    }
+
+    public static void main(String[] args) {
+        int[] a;
+        int i;
+        ComplexArrayAccess d;
+        d = new ComplexArrayAccess();
+        a = new int[5];
+        d.func(0);
+        ioPlus.printResult(a[d.func(0)]);
+
+    }
+}
