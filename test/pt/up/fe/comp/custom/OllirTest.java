@@ -225,7 +225,7 @@ public class OllirTest {
                 .toList();
 
         LiteralElement literalElement = (LiteralElement) a.getFirst().getMethodName();
-        assertEquals("Expected a call to method foo", literalElement.getLiteral(), "foo");
+        assertEquals("Expected a call to method foo", "foo", literalElement.getLiteral());
     }
 
     @Test
@@ -239,31 +239,81 @@ public class OllirTest {
 
         Method mainMethod = CpUtils.getMethod(ollirResult, "main");
         assertNotNull("main method not found", mainMethod);
-        var aaa = mainMethod.getInstructions();
         List<AssignInstruction> assignInstructions = mainMethod.getInstructions().stream()
                 .filter(inst -> inst instanceof AssignInstruction)
                 .map(inst -> (AssignInstruction) inst)
                 .toList();
         assertEquals("Number of assign instructions should be 2", 2, assignInstructions.size());
         NewInstruction newInstruction = (NewInstruction) assignInstructions.getFirst().getRhs();
-        assertEquals(newInstruction.getCaller().toString(), "Operand: B.CLASS(B)");
+        assertEquals("Operand: B.CLASS(B)", newInstruction.getCaller().toString());
     }
 
     @Test
     public void virtualVsStaticInvokeTest(){
         var ollirResult = getOllirResult("basic/virtualVsStaticInvoke.jmm");
         System.out.println(ollirResult.getOllirCode());
+        var classUnit = ollirResult.getOllirClass();
+
+        assertEquals("Class name should be Test", "Test", classUnit.getClassName());
+
+        Method mainMethod = CpUtils.getMethod(ollirResult, "main");
+        assertNotNull("main method not found", mainMethod);
+        List<InvokeVirtualInstruction> virtualCalls = mainMethod.getInstructions().stream()
+                .filter(inst -> inst instanceof InvokeVirtualInstruction)
+                .map(inst -> (InvokeVirtualInstruction) inst)
+                .toList();
+        assertEquals("Expected 1 virtual call direct child", 1, virtualCalls.size());
+        List<InvokeStaticInstruction> staticCalls = mainMethod.getInstructions().stream()
+                .filter(inst -> inst instanceof InvokeStaticInstruction)
+                .map(inst -> (InvokeStaticInstruction) inst)
+                .toList();
+
+        assertEquals("Expected 1 static call direct child", 1, staticCalls.size());
     }
 
     @Test
     public void virtualVsStaticInvokeReturnThisTest(){
         var ollirResult = getOllirResult("basic/virtualVsStaticInvokeReturnThis.jmm");
         System.out.println(ollirResult.getOllirCode());
+        var classUnit = ollirResult.getOllirClass();
+
+        assertEquals("Class name should be Test", "Test", classUnit.getClassName());
+
+        Method fooMethod = CpUtils.getMethod(ollirResult, "foo");
+        assertNotNull("foo method not found", fooMethod);
+        List<InvokeVirtualInstruction> virtualCalls = fooMethod.getInstructions().stream()
+                .filter(inst -> inst instanceof InvokeVirtualInstruction)
+                .map(inst -> (InvokeVirtualInstruction) inst)
+                .toList();
+        assertEquals("Expected 1 virtual call direct child", 1, virtualCalls.size());
+        List<InvokeStaticInstruction> staticCalls = fooMethod.getInstructions().stream()
+                .filter(inst -> inst instanceof InvokeStaticInstruction)
+                .map(inst -> (InvokeStaticInstruction) inst)
+                .toList();
+
+        assertEquals("Expected 0 static calls direct child", 0, staticCalls.size());
     }
 
     @Test
     public void virtualVsStaticImportedInvokeTest(){
         var ollirResult = getOllirResult("basic/virtualVsStaticImportedInvoke.jmm");
         System.out.println(ollirResult.getOllirCode());
+        var classUnit = ollirResult.getOllirClass();
+
+        assertEquals("Class name should be Test", "Test", classUnit.getClassName());
+
+        Method mainMethod = CpUtils.getMethod(ollirResult, "main");
+        assertNotNull("main method not found", mainMethod);
+        List<InvokeVirtualInstruction> virtualCalls = mainMethod.getInstructions().stream()
+                .filter(inst -> inst instanceof InvokeVirtualInstruction)
+                .map(inst -> (InvokeVirtualInstruction) inst)
+                .toList();
+        assertEquals("Expected 1 virtual call direct child", 1, virtualCalls.size());
+        List<InvokeStaticInstruction> staticCalls = mainMethod.getInstructions().stream()
+                .filter(inst -> inst instanceof InvokeStaticInstruction)
+                .map(inst -> (InvokeStaticInstruction) inst)
+                .toList();
+
+        assertEquals("Expected 1 static call direct child", 1, staticCalls.size());
     }
 }

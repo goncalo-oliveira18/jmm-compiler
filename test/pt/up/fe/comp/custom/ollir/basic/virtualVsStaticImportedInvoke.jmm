@@ -1,6 +1,6 @@
 import ioPlus;
 import A;
-class ComplexArrayAccess {
+class Test {
 
     public int func(int a) {
         return a;

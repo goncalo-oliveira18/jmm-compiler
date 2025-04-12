@@ -1,5 +1,5 @@
 import ioPlus;
-class ComplexArrayAccess {
+class Test {
 
     public int func(int a) {
         return a;
@@ -8,8 +8,8 @@ class ComplexArrayAccess {
     public static void main(String[] args) {
         int[] a;
         int i;
-        ComplexArrayAccess d;
-        d = new ComplexArrayAccess();
+        Test d;
+        d = new Test();
         a = new int[5];
         d.func(0);
         ioPlus.printResult(a[d.func(0)]);

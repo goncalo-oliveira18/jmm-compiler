@@ -1,5 +1,5 @@
 import ioPlus;
-class ComplexArrayAccess {
+class Test {
 
     public int func(int a) {
         return a;
@@ -8,7 +8,7 @@ class ComplexArrayAccess {
     public int foo() {
         int[] a;
         int b;
-        ComplexArrayAccess c;
+        Test c;
         c.func(b);
         return this.func(5);
     }
