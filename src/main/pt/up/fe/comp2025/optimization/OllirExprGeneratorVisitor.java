@@ -168,7 +168,8 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
     }
 
     private OllirExprResult visitMethodCall(JmmNode node, Void unused) {
-        boolean expressionStatement = node.getParent().getKind().equals(EXPR_STMT.toString());
+        boolean simpleAssignStatement = node.getParent().getKind().equals(ASSIGN_STMT.toString());
+        boolean valueUsed = simpleAssignStatement || !(node.getParent().getParent().getKind().equals(METHOD_DECL.toString()));
 
         String realMethodName = node.getAttributes().contains("realMethodName") ? node.get("realMethodName") : "";
         String methodName = node.get("name");
@@ -177,6 +178,7 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
         String callerName = caller.getKind().equals(THIS_EXPR.toString()) ? "this" : caller.get("name");
         boolean isStatic = table.getImports().contains(callerName); // imported static or not
         String returnType = ollirTypes.toOllirType(types.getSyntaxExprType(node));
+        String code;
         StringBuilder computation = new StringBuilder();
         StringBuilder callExpr = new StringBuilder();
 
@@ -237,15 +239,19 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
         }
         callExpr.append(")").append(returnType);
         // decide where the call expression goes
-        if (expressionStatement) {
-            // its value is not used → whole thing is computation
-            computation.append(callExpr).append(END_STMT);
-            return new OllirExprResult("", computation.toString());
-        } else {
-            // its value is used, store it in a temp
+        if (simpleAssignStatement) {
+            code = callExpr.toString();
+            return new OllirExprResult(code, computation.toString());
+        }
+        else if (valueUsed) {
             String temp = ollirTypes.nextTemp() + returnType;
             computation.append(temp).append(SPACE).append(ASSIGN).append(returnType).append(SPACE).append(callExpr).append(END_STMT);
             return new OllirExprResult(temp, computation.toString());
+        }
+        else {
+            // its value is not used → whole thing is computation
+            computation.append(callExpr).append(END_STMT);
+            return new OllirExprResult("", computation.toString());
         }
     }
 

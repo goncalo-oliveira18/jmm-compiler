@@ -12,12 +12,11 @@ import pt.up.fe.specs.util.SpecsIo;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
-import java.util.stream.Collectors;
 
 import static org.hamcrest.CoreMatchers.hasItem;
 import static org.junit.Assert.*;
 
-public class OllirTest {
+public class CustomOllirTest {
 
     static OllirResult getOllirResult(String filename) {
         return TestUtils.optimize(SpecsIo.getResource("pt/up/fe/comp/custom/ollir/" + filename));
@@ -177,9 +176,9 @@ public class OllirTest {
 
         var method = CpUtils.getMethod(ollirResult,"foo");
         var instructions = CpUtils.getInstructions(CallInstruction.class, method);
-        var in = method.getInstructions();
+        var callInst = instructions.get(1);
 
-        CpUtils.assertTrue("Method call with an unexpected number of args", true, ollirResult);
+        CpUtils.assertTrue("Method call with an unexpected number of args", callInst.getArguments().size() == 2, ollirResult);
     }
 
     @Test
@@ -191,7 +190,7 @@ public class OllirTest {
         CpUtils.assertInstExists(CallInstruction.class, method, ollirResult);
         CpUtils.assertInstExists(AssignInstruction.class, method, ollirResult);
 
-        CpUtils.assertTrue("Error assigning value from method call", true, ollirResult);
+        CpUtils.assertTrue("Unexpected behavior assigning value from method call", instructions.size() == 1, ollirResult);
     }
 
 
@@ -285,7 +284,7 @@ public class OllirTest {
                 .filter(inst -> inst instanceof InvokeVirtualInstruction)
                 .map(inst -> (InvokeVirtualInstruction) inst)
                 .toList();
-        assertEquals("Expected 1 virtual call direct child", 1, virtualCalls.size());
+        assertEquals("Expected 2 virtual call direct child", 2, virtualCalls.size());
         List<InvokeStaticInstruction> staticCalls = fooMethod.getInstructions().stream()
                 .filter(inst -> inst instanceof InvokeStaticInstruction)
                 .map(inst -> (InvokeStaticInstruction) inst)
