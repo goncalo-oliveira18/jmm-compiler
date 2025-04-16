@@ -5,6 +5,8 @@ import org.specs.comp.ollir.tree.TreeNode;
 import pt.up.fe.comp.jmm.analysis.JmmSemanticsResult;
 import pt.up.fe.comp.jmm.ollir.JmmOptimization;
 import pt.up.fe.comp.jmm.ollir.OllirResult;
+import pt.up.fe.comp.jmm.report.Report;
+import pt.up.fe.comp.jmm.report.Stage;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -226,7 +228,10 @@ public class JmmOptimizationImpl implements JmmOptimization {
                     methodVars.get(varName).setVirtualReg(registers.get(varName));
                 }
 
-                System.out.println(methodVars);
+                int maxAllowedNumberOfRegisters = Integer.parseInt(ollirResult.getConfig().get("registerAllocation"));
+                if (maxAllowedNumberOfRegisters != 0 && maxAllowedNumberOfRegisters < nextReg) {
+                    ollirResult.getReports().add(Report.newError(Stage.OPTIMIZATION, -1,-1, "Not enough registers to store every variable. The minimum required would be " + nextReg + " registers.",new RuntimeException()));
+                }
             }
         }
 
