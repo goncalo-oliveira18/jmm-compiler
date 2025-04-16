@@ -1,6 +1,7 @@
 package pt.up.fe.comp2025.optimization;
 
 import org.specs.comp.ollir.inst.Instruction;
+import org.specs.comp.ollir.tree.TreeNode;
 import pt.up.fe.comp.jmm.analysis.JmmSemanticsResult;
 import pt.up.fe.comp.jmm.ollir.JmmOptimization;
 import pt.up.fe.comp.jmm.ollir.OllirResult;
@@ -50,15 +51,34 @@ public class JmmOptimizationImpl implements JmmOptimization {
         return null;
     }
 
+    private void getAllVarNames(TreeNode node, HashSet<String> set) {
+        if (node.toString().startsWith("Operand: ")) set.add(getVarName(node.toString()));
+
+        else {
+            for (TreeNode child : node.getChildren()) {
+                getAllVarNames(child, set);
+            }
+        }
+    }
+
     private String getDef(Instruction instruction) {
         if (!instruction.getInstType().toString().equals("ASSIGN")) return null;
         return getVarName(instruction.getChildren().getFirst().toString());
     }
 
-    private HashSet<String> getUse(Instruction instruction) {
-        System.out.println(instruction);
+    private HashSet<String> getUseSet(Instruction instruction) {
+        HashSet<String> useSet = new HashSet<>();
 
-        return null;
+        if (instruction.getInstType().toString().equals("ASSIGN")) {
+            getAllVarNames(instruction.getChildren().get(1), useSet);
+        }
+        else {
+            for (TreeNode child : instruction.getChildren()) {
+                getAllVarNames(child, useSet);
+            }
+        }
+
+        return useSet;
     }
 
     @Override
@@ -88,24 +108,32 @@ public class JmmOptimizationImpl implements JmmOptimization {
                 do {
                     int i = 0;
                     for (var instruction : instructions) {
-                        inSetsLineList.get(i).addAll(inSetsList.get(i));
-                        outSetsLineList.get(i).addAll(outSetsList.get(i));
+                        // Copy the present sets to check differences in the final
+                        inSetsLineList.set(i, new HashSet<>(inSetsList.get(i)));
+                        outSetsLineList.set(i, new HashSet<>(outSetsList.get(i)));
 
-                        // TODO: Acabar aqui o algoritmo depois dos uses e defs estarem feitos
-
+                        // Calculate def and useSet
                         String def = getDef(instruction);
-                        if (def != null) inSetsLineList.get(i).add(def);
-                        HashSet<String> use = getUse(instruction);
-                        System.out.println(use);
+                        HashSet<String> useSet = getUseSet(instruction);
+
+                        // Calculate new live IN
+                        inSetsList.set(i, useSet);
+                        if (def != null) outSetsList.get(i).remove(def);
+                        inSetsList.get(i).addAll(outSetsList.get(i));
+
+                        // Calculate new live OUT
+                        HashSet<String> newOutSet = new HashSet<>();
+                        for (int j = i + 1; j < inSetsList.size(); j++) {
+                            newOutSet.addAll(inSetsList.get(j));
+                        }
+                        outSetsList.set(i, newOutSet);
 
                         i++;
                     }
                 }
                 while (changesBetweenInOutSets(inSetsList, outSetsList, inSetsLineList, outSetsLineList));
 
-                for (var instruction : instructions) {
-                    System.out.println(instruction);
-                }
+                System.out.println("Liveness analysis check");
             }
         }
 
