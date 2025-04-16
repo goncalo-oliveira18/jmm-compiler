@@ -119,7 +119,7 @@ public class JmmOptimizationImpl implements JmmOptimization {
                 }
 
                 do {
-                    for (int i = 0; i < numberOfInstructions; i++) {
+                    for (int i = numberOfInstructions - 1; i >= 0; i--) {
                         // Copy the present sets to check differences in the final
                         inSetsLineList.set(i, new HashSet<>(inSetsList.get(i)));
                         outSetsLineList.set(i, new HashSet<>(outSetsList.get(i)));
@@ -128,18 +128,16 @@ public class JmmOptimizationImpl implements JmmOptimization {
                         String def = defs.get(i);
                         HashSet<String> useSet = useSets.get(i);
 
+                        // Calculate new live OUT
+                        if (i != numberOfInstructions - 1) {
+                            outSetsList.get(i).addAll(inSetsList.get(i+1));
+                        }
+
                         // Calculate new live IN
                         inSetsList.set(i, useSet);
-                        if (def != null) outSetsList.get(i).remove(def);
                         inSetsList.get(i).addAll(outSetsList.get(i));
-
-                        // Calculate new live OUT
-                        HashSet<String> newOutSet = new HashSet<>();
-                        for (int j = numberOfInstructions - 1; j > i; j--) {
-                            newOutSet.addAll(inSetsList.get(j));
-                            newOutSet.remove(defs.get(j));
-                        }
-                        outSetsList.set(i, newOutSet);
+                        boolean useSetContainsDef = (def != null) && useSet.contains(def);
+                        if (!useSetContainsDef) inSetsList.get(i).remove(def);
                     }
                 }
                 while (changesBetweenInOutSets(inSetsList, outSetsList, inSetsLineList, outSetsLineList));
