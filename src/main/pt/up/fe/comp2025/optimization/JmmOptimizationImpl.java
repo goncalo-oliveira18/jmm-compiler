@@ -85,11 +85,33 @@ public class JmmOptimizationImpl implements JmmOptimization {
                 propagated |= simplifyExpression(expression, integerVariables, booleanVariables);
             }
             else if(statement.isInstance(IF_ELSE_STMT)){
-                propagated |= simplifyExpression(statement.getChild(0), integerVariables, booleanVariables);
                 propagated |= processIfStatement(statement, integerVariables, booleanVariables);
+                propagated |= simplifyExpression(statement.getChild(0), integerVariables, booleanVariables);
+            }
+            else if(statement.isInstance(WHILE_STMT)){
+                propagated |= processWhileStatement(statement, integerVariables, booleanVariables);
+                propagated |= simplifyExpression(statement.getChild(0), integerVariables, booleanVariables);
             }
         }
         return propagated;
+    }
+    private boolean processWhileStatement(JmmNode whileStmt,
+                                          HashMap<String, Integer> globalIntVars,
+                                          HashMap<String, Boolean> globalBoolVars) {
+        boolean changed = false;
+        JmmNode body = whileStmt.getChild(1);
+        HashMap<String, Integer> bodyIntVars = new HashMap<>(globalIntVars);
+        HashMap<String, Boolean> bodyBoolVars = new HashMap<>(globalBoolVars);
+
+        for (JmmNode stmt : body.getChildren()) {
+            changed |= propagateInStatement(stmt, bodyIntVars, bodyBoolVars);
+        }
+
+        globalIntVars.keySet().removeIf(var ->
+                !bodyIntVars.containsKey(var) || !bodyIntVars.get(var).equals(globalIntVars.get(var)));
+        globalBoolVars.keySet().removeIf(var ->
+                !bodyBoolVars.containsKey(var) || !bodyBoolVars.get(var).equals(globalBoolVars.get(var)));
+        return changed;
     }
 
     private boolean processIfStatement(JmmNode ifStmt,
@@ -97,7 +119,6 @@ public class JmmOptimizationImpl implements JmmOptimization {
                                        HashMap<String, Boolean> globalBoolVars) {
         boolean changed = false;
 
-        JmmNode condition = ifStmt.getChild(0);
         JmmNode ifBranch = ifStmt.getChild(1);
         JmmNode elseBranch = ifStmt.getChild(2);
 
