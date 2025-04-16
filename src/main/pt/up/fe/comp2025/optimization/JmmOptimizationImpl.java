@@ -188,7 +188,38 @@ public class JmmOptimizationImpl implements JmmOptimization {
                     }
                 }
 
-                System.out.println(graph);
+                // Graph Coloring
+
+                int nextReg = 0;
+                HashMap<String, Integer> registers = new HashMap<>();
+
+                for (String varName : graph.keySet()) {
+                    HashSet<Integer> conflicts = new HashSet<>();
+
+                    for (String edge : graph.get(varName)) {
+                        if (registers.containsKey(edge)) {
+                            conflicts.add(registers.get(edge));
+                        }
+                    }
+
+                    boolean allocated = false;
+                    int possibleRegister = 0;
+
+                    while (possibleRegister <= nextReg) {
+                        if (!conflicts.contains(possibleRegister)) {
+                            registers.put(varName, possibleRegister);
+                            allocated = true;
+                            break;
+                        }
+                        possibleRegister++;
+                    }
+
+                    if (!allocated) {
+                        registers.put(varName, ++nextReg);
+                    }
+                }
+
+                System.out.println(registers);
             }
         }
 
