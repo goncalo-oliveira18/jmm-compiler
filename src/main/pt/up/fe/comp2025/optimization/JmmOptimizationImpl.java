@@ -96,25 +96,40 @@ public class JmmOptimizationImpl implements JmmOptimization {
                 ArrayList<HashSet<String>> inSetsLineList = new ArrayList<>();
                 ArrayList<HashSet<String>> outSetsLineList = new ArrayList<>();
 
+                ArrayList<String> defs = new ArrayList<>();
+                ArrayList<HashSet<String>> useSets = new ArrayList<>();
+
                 ArrayList<Instruction> instructions = method.getInstructions();
 
-                for (int i = 0; i < instructions.size(); i++) {
+                int i = 0;
+                for (var instruction : instructions) {
+                    // Initialize in and out sets
                     inSetsList.add(new HashSet<>());
                     outSetsList.add(new HashSet<>());
                     inSetsLineList.add(new HashSet<>());
                     outSetsLineList.add(new HashSet<>());
+
+                    // Calculate def
+                    String def = getDef(instruction);
+                    defs.add(def);
+
+                    // Calculate use set
+                    HashSet<String> useSet = getUseSet(instruction);
+                    useSets.add(useSet);
+
+                    i++;
                 }
 
                 do {
-                    int i = 0;
+                    i = 0;
                     for (var instruction : instructions) {
                         // Copy the present sets to check differences in the final
                         inSetsLineList.set(i, new HashSet<>(inSetsList.get(i)));
                         outSetsLineList.set(i, new HashSet<>(outSetsList.get(i)));
 
                         // Calculate def and useSet
-                        String def = getDef(instruction);
-                        HashSet<String> useSet = getUseSet(instruction);
+                        String def = defs.get(i);
+                        HashSet<String> useSet = useSets.get(i);
 
                         // Calculate new live IN
                         inSetsList.set(i, useSet);
