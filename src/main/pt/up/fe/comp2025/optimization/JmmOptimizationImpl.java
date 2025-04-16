@@ -84,9 +84,67 @@ public class JmmOptimizationImpl implements JmmOptimization {
                 var expression = statement.getChild(0);
                 propagated |= simplifyExpression(expression, integerVariables, booleanVariables);
             }
+            else if(statement.isInstance(IF_ELSE_STMT)){
+                propagated |= simplifyExpression(statement.getChild(0), integerVariables, booleanVariables);
+                propagated |= processIfStatement(statement, integerVariables, booleanVariables);
+            }
         }
         return propagated;
     }
+
+    private boolean processIfStatement(JmmNode ifStmt,
+                                       HashMap<String, Integer> globalIntVars,
+                                       HashMap<String, Boolean> globalBoolVars) {
+        boolean changed = false;
+
+        JmmNode condition = ifStmt.getChild(0);
+        JmmNode ifBranch = ifStmt.getChild(1);
+        JmmNode elseBranch = ifStmt.getChild(2);
+
+        // Local constant maps for each branch
+        HashMap<String, Integer> ifIntVars = new HashMap<>(globalIntVars);
+        HashMap<String, Boolean> ifBoolVars = new HashMap<>(globalBoolVars);
+        HashMap<String, Integer> elseIntVars = new HashMap<>(globalIntVars);
+        HashMap<String, Boolean> elseBoolVars = new HashMap<>(globalBoolVars);
+
+        // Propagate inside 'if' branch
+        for (JmmNode stmt : ifBranch.getChildren()) {
+            changed |= propagateInStatement(stmt, ifIntVars, ifBoolVars);
+        }
+
+        // Propagate inside 'else' branch
+        for (JmmNode stmt : elseBranch.getChildren()) {
+            changed |= propagateInStatement(stmt, elseIntVars, elseBoolVars);
+        }
+
+        // Merge the remaining constants (keep only those present and equal in both branches)
+        globalIntVars.keySet().removeIf(var ->
+                !ifIntVars.containsKey(var) || !elseIntVars.containsKey(var) ||
+                        !ifIntVars.get(var).equals(elseIntVars.get(var)));
+
+        globalBoolVars.keySet().removeIf(var ->
+                !ifBoolVars.containsKey(var) || !elseBoolVars.containsKey(var) ||
+                        !ifBoolVars.get(var).equals(elseBoolVars.get(var)));
+
+        return changed;
+    }
+
+    private boolean propagateInStatement(JmmNode stmt,
+                                         HashMap<String, Integer> intVars,
+                                         HashMap<String, Boolean> boolVars) {
+        boolean changed = false;
+
+        if (stmt.isInstance(ASSIGN_STMT)) {
+            String varName = stmt.getChild(0).get("name");
+            JmmNode valueExpr = stmt.getChild(1);
+            changed |= analyzeAndPropagateConstants(varName, valueExpr, intVars, boolVars, true);
+        } else {
+            changed |= simplifyExpression(stmt, intVars, boolVars);
+        }
+
+        return changed;
+    }
+
 
     /**
      * Analyzes an expression and propagates constants.
@@ -199,6 +257,7 @@ public class JmmOptimizationImpl implements JmmOptimization {
         expression.replace(constantNode);
         return true;
     }
+
 
 
     @Override
