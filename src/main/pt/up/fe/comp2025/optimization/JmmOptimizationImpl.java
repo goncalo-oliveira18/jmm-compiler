@@ -100,9 +100,9 @@ public class JmmOptimizationImpl implements JmmOptimization {
                 ArrayList<HashSet<String>> useSets = new ArrayList<>();
 
                 ArrayList<Instruction> instructions = method.getInstructions();
+                int numberOfInstructions = instructions.size();
 
-                int i = 0;
-                for (var instruction : instructions) {
+                for (int i = 0; i < numberOfInstructions; i++) {
                     // Initialize in and out sets
                     inSetsList.add(new HashSet<>());
                     outSetsList.add(new HashSet<>());
@@ -110,19 +110,16 @@ public class JmmOptimizationImpl implements JmmOptimization {
                     outSetsLineList.add(new HashSet<>());
 
                     // Calculate def
-                    String def = getDef(instruction);
+                    String def = getDef(instructions.get(i));
                     defs.add(def);
 
                     // Calculate use set
-                    HashSet<String> useSet = getUseSet(instruction);
+                    HashSet<String> useSet = getUseSet(instructions.get(i));
                     useSets.add(useSet);
-
-                    i++;
                 }
 
                 do {
-                    i = 0;
-                    for (var instruction : instructions) {
+                    for (int i = 0; i < numberOfInstructions; i++) {
                         // Copy the present sets to check differences in the final
                         inSetsLineList.set(i, new HashSet<>(inSetsList.get(i)));
                         outSetsLineList.set(i, new HashSet<>(outSetsList.get(i)));
@@ -142,8 +139,6 @@ public class JmmOptimizationImpl implements JmmOptimization {
                             newOutSet.addAll(inSetsList.get(j));
                         }
                         outSetsList.set(i, newOutSet);
-
-                        i++;
                     }
                 }
                 while (changesBetweenInOutSets(inSetsList, outSetsList, inSetsLineList, outSetsLineList));
