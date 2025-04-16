@@ -124,7 +124,7 @@ public class JmmOptimizationImpl implements JmmOptimization {
                         inSetsLineList.set(i, new HashSet<>(inSetsList.get(i)));
                         outSetsLineList.set(i, new HashSet<>(outSetsList.get(i)));
 
-                        // Calculate def and useSet
+                        // Get def and useSet
                         String def = defs.get(i);
                         HashSet<String> useSet = useSets.get(i);
 
@@ -133,12 +133,8 @@ public class JmmOptimizationImpl implements JmmOptimization {
                         if (def != null) outSetsList.get(i).remove(def);
                         inSetsList.get(i).addAll(outSetsList.get(i));
 
-                        // Calculate new live OUT
-                        HashSet<String> newOutSet = new HashSet<>();
-                        for (int j = i + 1; j < inSetsList.size(); j++) {
-                            newOutSet.addAll(inSetsList.get(j));
-                        }
-                        outSetsList.set(i, newOutSet);
+                        // Update live OUT
+                        if (i < (numberOfInstructions - 1)) outSetsList.get(i).addAll(inSetsList.get(i+1));
                     }
                 }
                 while (changesBetweenInOutSets(inSetsList, outSetsList, inSetsLineList, outSetsLineList));
