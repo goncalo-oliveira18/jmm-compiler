@@ -52,7 +52,7 @@ public class OptimizationsTest {
         String filename = "reg_alloc/regalloc_no_change.jmm";
         int expectedNumReg = 4;
 
-        OllirResult original = getOllirResult(filename);
+        //OllirResult original = getOllirResult(filename);
         OllirResult optimized = getOllirResultRegalloc(filename, expectedNumReg);
 
         int actualNumReg = CpUtils.countRegisters(CpUtils.getMethod(optimized, "soManyRegisters"));
