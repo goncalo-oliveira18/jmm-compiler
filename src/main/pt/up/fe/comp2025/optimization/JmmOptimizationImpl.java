@@ -304,7 +304,7 @@ public class JmmOptimizationImpl implements JmmOptimization {
         return folded;
     }
 
-    boolean allowsEvaluation(JmmNode expression){
+    private boolean allowsEvaluation(JmmNode expression){
         switch (expression.getKind()){
             case "IntegerLiteral", "BooleanLiteral":
                 return true;
@@ -316,6 +316,34 @@ public class JmmOptimizationImpl implements JmmOptimization {
                 return validLeftEvaluation && validRightEvaluation;
             default:
                 return false;
+        }
+    }
+
+    private int evaluateExpression(JmmNode expression){
+        switch(expression.getKind()){
+            case "IntegerLiteral":
+                return Integer.parseInt(expression.get("value"));
+            case "BooleanLiteral":
+                return expression.get("value").equals("true") ? 1 : 0;
+            case "ParenExpr", "NotExpr":
+                return evaluateExpression(expression.getChild(0));
+            case "BinaryExpr":
+                String operator = expression.get("op");
+                int leftValue = evaluateExpression(expression.getChild(0));
+                int rightValue = evaluateExpression(expression.getChild(1));
+                //Integer operators
+                switch (operator) {
+                    case "*":
+                        return leftValue * rightValue;
+                    case "/":
+                        return leftValue / rightValue;
+                    case "+":
+                        return leftValue + rightValue;
+                    case "-":
+                        return leftValue - rightValue;
+
+
+                }
         }
     }
 
