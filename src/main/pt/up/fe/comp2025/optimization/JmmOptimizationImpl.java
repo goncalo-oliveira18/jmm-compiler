@@ -3,6 +3,7 @@ package pt.up.fe.comp2025.optimization;
 import org.w3c.dom.Node;
 import pt.up.fe.comp.jmm.analysis.JmmSemanticsResult;
 import pt.up.fe.comp.jmm.analysis.table.SymbolTable;
+import pt.up.fe.comp.jmm.analysis.table.Type;
 import pt.up.fe.comp.jmm.ast.AJmmNode;
 import pt.up.fe.comp.jmm.ast.JmmNode;
 import pt.up.fe.comp.jmm.ast.JmmNodeImpl;
@@ -42,7 +43,7 @@ public class JmmOptimizationImpl implements JmmOptimization {
         var semanticsResultConfig = semanticsResult.getConfig();
 
        // if(CompilerConfig.getOptimize(semanticsResultConfig)) {
-            while(propagate(semanticsResult.getRootNode(), semanticsResult.getSymbolTable()));
+            while(propagate(semanticsResult.getRootNode(), semanticsResult.getSymbolTable()) || fold(semanticsResult.getRootNode(), semanticsResult.getSymbolTable()));
                 //System.out.println("Propagated");
         //}
 
@@ -288,19 +289,37 @@ public class JmmOptimizationImpl implements JmmOptimization {
         boolean folded = false;
         var kind = node.getKind();
         if(kind.equals("AssignStmt") || kind.equals("ArrayElementStmt")){
-            folded |= foldExpression(node, symbolTable);
+            folded |= foldExpression(node.getChild(node.getNumChildren() - 1), symbolTable);
         }
-        var children = node.getChildren(CLASS_DECL).getFirst().getChildren(METHOD_DECL);
+        var children = node.getChildren();
         for(var child : children) {
             folded |= fold(child, symbolTable);
         }
         return folded;
     }
 
-    private boolean foldExpression(JmmNode expressionNode, SymbolTable symbol){
+    private boolean foldExpression(JmmNode expressionNode, SymbolTable symbolTable){
         boolean folded = false;
-        JmmNode expression = expressionNode.getChild(expressionNode.getNumChildren() - 1);
-        if(!allowsEvaluation(expression)) return false;
+        if(!allowsEvaluation(expressionNode)) return false;
+        if(expressionNode.getKind().equals("IntegerLiteral") || expressionNode.getKind().equals("BooleanLiteral")) return false;
+
+        TypeUtils typeUtils = new TypeUtils(symbolTable);
+        Type expressionType = typeUtils.getSyntaxExprType(expressionNode);
+
+        AJmmNode constantNode;
+        int result = evaluateExpression(expressionNode);
+
+        if(expressionType.equals(TypeUtils.newBooleanType())){
+            constantNode = new JmmNodeImpl(Collections.singletonList(BOOLEAN_LITERAL.toString()));
+            constantNode.put("value", result == 1 ? "true" : "false");
+            constantNode.putObject("type", TypeUtils.newBooleanType());
+        }
+        else{
+            constantNode = new JmmNodeImpl(Collections.singletonList(INTEGER_LITERAL.toString()));
+            constantNode.put("value", String.valueOf(result));
+            constantNode.putObject("type", TypeUtils.newIntType());
+        }
+        expressionNode.replace(constantNode);
         return folded;
     }
 
