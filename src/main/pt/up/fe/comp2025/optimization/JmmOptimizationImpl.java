@@ -9,6 +9,7 @@ import pt.up.fe.comp.jmm.ast.JmmNodeImpl;
 import pt.up.fe.comp.jmm.ollir.JmmOptimization;
 import pt.up.fe.comp.jmm.ollir.OllirResult;
 import pt.up.fe.comp2025.CompilerConfig;
+import pt.up.fe.comp2025.ast.TypeUtils;
 
 import java.util.Collections;
 
@@ -100,13 +101,14 @@ public class JmmOptimizationImpl implements JmmOptimization {
                                           HashMap<String, Boolean> globalBoolVars) {
         boolean changed = false;
         JmmNode body = whileStmt.getChild(1);
+        // Create copies of the global variable maps for the body
         HashMap<String, Integer> bodyIntVars = new HashMap<>(globalIntVars);
         HashMap<String, Boolean> bodyBoolVars = new HashMap<>(globalBoolVars);
-
+        // Propagate inside the body of the while statement
         for (JmmNode stmt : body.getChildren()) {
             changed |= propagateInStatement(stmt, bodyIntVars, bodyBoolVars);
         }
-
+        // Any variable that might be updated in the loop body should be removed from the global set
         globalIntVars.keySet().removeIf(var ->
                 !bodyIntVars.containsKey(var) || !bodyIntVars.get(var).equals(globalIntVars.get(var)));
         globalBoolVars.keySet().removeIf(var ->
@@ -212,7 +214,6 @@ public class JmmOptimizationImpl implements JmmOptimization {
                 if (targetVar.equals(referencedVar)) {
                     return false;
                 }
-
                 // Attempt to replace variable references with constant values
                 return replaceVariableWithConstant(expression, integerVariables, booleanVariables);
             default:
@@ -264,11 +265,13 @@ public class JmmOptimizationImpl implements JmmOptimization {
         if (integerVariables.containsKey(variableName)) {
             constantNode = new JmmNodeImpl(Collections.singletonList(INTEGER_LITERAL.toString()));
             constantNode.put("value", integerVariables.get(variableName).toString());
+            constantNode.putObject("type", TypeUtils.newIntType());
         }
         // Or a known constant boolean value
         else if (booleanVariables.containsKey(variableName)) {
             constantNode = new JmmNodeImpl(Collections.singletonList(BOOLEAN_LITERAL.toString()));
             constantNode.put("value", booleanVariables.get(variableName).toString());
+            constantNode.putObject("type", TypeUtils.newBooleanType());
         }
         // If no constant known, do nothing
         else {
