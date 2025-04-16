@@ -80,10 +80,23 @@ public class JmmOptimizationImpl implements JmmOptimization {
                 var expression = statement.getChild(1);
                 propagated |= analyzeAndPropagateConstants(variable, expression, integerVariables, booleanVariables, true);
             }
+            else if(statement.isInstance(RETURN_STMT)){
+                var expression = statement.getChild(0);
+                propagated |= simplifyExpression(expression, integerVariables, booleanVariables);
+            }
         }
         return propagated;
     }
 
+    /**
+     * Analyzes an expression and propagates constants.
+     * @param targetVar The variable being assigned to.
+     * @param expression The expression being analyzed.
+     * @param integerVariables The map of integer variables.
+     * @param booleanVariables The map of boolean variables.
+     * @param isTopLevel
+     * @return
+     */
     private boolean analyzeAndPropagateConstants(String targetVar, JmmNode expression,
                                                  HashMap<String, Integer> integerVariables,
                                                  HashMap<String, Boolean> booleanVariables,
@@ -130,6 +143,37 @@ public class JmmOptimizationImpl implements JmmOptimization {
 
         return false;
     }
+
+    private boolean simplifyExpression(JmmNode expression,
+                                       HashMap<String, Integer> integerVariables,
+                                       HashMap<String, Boolean> booleanVariables) {
+
+        switch(expression.getKind()) {
+            case "IntegerLiteral":
+            case "BooleanLiteral":
+                return false;
+
+            case "ParenExpr":
+            case "NotExpr":
+                return simplifyExpression(expression.getChild(0), integerVariables, booleanVariables);
+
+            case "BinaryExpr":
+                boolean leftChanged = simplifyExpression(expression.getChild(0), integerVariables, booleanVariables);
+                boolean rightChanged = simplifyExpression(expression.getChild(1), integerVariables, booleanVariables);
+                return leftChanged || rightChanged;
+
+            case "VarRefExpr":
+                return replaceVariableWithConstant(expression, integerVariables, booleanVariables);
+
+            default:
+                boolean changed = false;
+                for (var child : expression.getChildren()) {
+                    changed |= simplifyExpression(child, integerVariables, booleanVariables);
+                }
+                return changed;
+        }
+    }
+
 
     private boolean replaceVariableWithConstant(JmmNode expression,
                                                 HashMap<String, Integer> integerVariables,
