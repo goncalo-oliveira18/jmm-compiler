@@ -331,19 +331,35 @@ public class JmmOptimizationImpl implements JmmOptimization {
                 String operator = expression.get("op");
                 int leftValue = evaluateExpression(expression.getChild(0));
                 int rightValue = evaluateExpression(expression.getChild(1));
-                //Integer operators
-                switch (operator) {
-                    case "*":
-                        return leftValue * rightValue;
-                    case "/":
-                        return leftValue / rightValue;
-                    case "+":
-                        return leftValue + rightValue;
-                    case "-":
-                        return leftValue - rightValue;
-
-
-                }
+                return switch (operator) {
+                    case "*" -> leftValue * rightValue;
+                    case "/" -> leftValue / rightValue;
+                    case "+" -> leftValue + rightValue;
+                    case "-" -> leftValue - rightValue;
+                    case "<=" -> {
+                        if (leftValue <= rightValue) yield 1;
+                        yield 0;
+                    }
+                    case "<" -> {
+                        if (leftValue < rightValue) yield 1;
+                        yield 0;
+                    }
+                    case ">" -> {
+                        if (leftValue > rightValue) yield 1;
+                        yield 0;
+                    }
+                    case ">=" -> {
+                        if (leftValue >= rightValue) yield 1;
+                        yield 0;
+                    }
+                    case "&&" -> {
+                        if (leftValue == 1 && rightValue == 1) yield 1;
+                        yield 0;
+                    }
+                    default -> 0;
+                };
+            default:
+                return 0;
         }
     }
 
