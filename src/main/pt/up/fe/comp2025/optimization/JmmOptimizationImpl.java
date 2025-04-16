@@ -320,7 +320,7 @@ public class JmmOptimizationImpl implements JmmOptimization {
             constantNode.putObject("type", TypeUtils.newIntType());
         }
         expressionNode.replace(constantNode);
-        return folded;
+        return true;
     }
 
     private boolean allowsEvaluation(JmmNode expression){
