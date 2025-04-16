@@ -9,6 +9,7 @@ import pt.up.fe.comp.jmm.ast.JmmNodeImpl;
 import pt.up.fe.comp.jmm.ollir.JmmOptimization;
 import pt.up.fe.comp.jmm.ollir.OllirResult;
 import pt.up.fe.comp2025.CompilerConfig;
+import pt.up.fe.comp2025.ast.Kind;
 import pt.up.fe.comp2025.ast.TypeUtils;
 
 import java.util.Collections;
@@ -282,6 +283,41 @@ public class JmmOptimizationImpl implements JmmOptimization {
         return true;
     }
 
+
+    private boolean fold(JmmNode node, SymbolTable symbolTable) {
+        boolean folded = false;
+        var kind = node.getKind();
+        if(kind.equals("AssignStmt") || kind.equals("ArrayElementStmt")){
+            folded |= foldExpression(node, symbolTable);
+        }
+        var children = node.getChildren(CLASS_DECL).getFirst().getChildren(METHOD_DECL);
+        for(var child : children) {
+            folded |= fold(child, symbolTable);
+        }
+        return folded;
+    }
+
+    private boolean foldExpression(JmmNode expressionNode, SymbolTable symbol){
+        boolean folded = false;
+        JmmNode expression = expressionNode.getChild(expressionNode.getNumChildren() - 1);
+        if(!allowsEvaluation(expression)) return false;
+        return folded;
+    }
+
+    boolean allowsEvaluation(JmmNode expression){
+        switch (expression.getKind()){
+            case "IntegerLiteral", "BooleanLiteral":
+                return true;
+            case "ParenExpr", "NotExpr":
+                return allowsEvaluation(expression.getChild(0));
+            case "BinaryExpr":
+                boolean validLeftEvaluation = allowsEvaluation(expression.getChild(0));
+                boolean validRightEvaluation = allowsEvaluation(expression.getChild(1));
+                return validLeftEvaluation && validRightEvaluation;
+            default:
+                return false;
+        }
+    }
 
 
     @Override
