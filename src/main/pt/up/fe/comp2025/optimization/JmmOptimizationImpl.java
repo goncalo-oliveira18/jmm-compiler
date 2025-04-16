@@ -190,7 +190,8 @@ public class JmmOptimizationImpl implements JmmOptimization {
 
                 // Graph Coloring
 
-                int nextReg = 0;
+                int firstFreeRegister = methodVars.size() - graph.size();
+                int nextReg = firstFreeRegister;
                 HashMap<String, Integer> registers = new HashMap<>();
 
                 for (String varName : graph.keySet()) {
@@ -203,7 +204,7 @@ public class JmmOptimizationImpl implements JmmOptimization {
                     }
 
                     boolean allocated = false;
-                    int possibleRegister = 0;
+                    int possibleRegister = firstFreeRegister;
 
                     while (possibleRegister <= nextReg) {
                         if (!conflicts.contains(possibleRegister)) {
@@ -219,7 +220,13 @@ public class JmmOptimizationImpl implements JmmOptimization {
                     }
                 }
 
-                System.out.println(registers);
+                // Update Registers
+
+                for (var varName : registers.keySet()) {
+                    methodVars.get(varName).setVirtualReg(registers.get(varName));
+                }
+
+                System.out.println(methodVars);
             }
         }
 
