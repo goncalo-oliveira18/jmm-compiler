@@ -8,6 +8,7 @@ import pt.up.fe.comp.jmm.ollir.OllirResult;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -91,6 +92,9 @@ public class JmmOptimizationImpl implements JmmOptimization {
             System.out.println("Optimizing " + ollirResult.getConfig().get("registerAllocation"));
 
             for (var method : ollirResult.getOllirClass().getMethods()) {
+
+                // Liveness Analysis
+
                 ArrayList<HashSet<String>> inSetsList = new ArrayList<>();
                 ArrayList<HashSet<String>> outSetsList = new ArrayList<>();
                 ArrayList<HashSet<String>> inSetsLineList = new ArrayList<>();
@@ -134,15 +138,57 @@ public class JmmOptimizationImpl implements JmmOptimization {
                         }
 
                         // Calculate new live IN
-                        inSetsList.set(i, useSet);
-                        inSetsList.get(i).addAll(outSetsList.get(i));
                         boolean useSetContainsDef = (def != null) && useSet.contains(def);
+                        inSetsList.get(i).clear();
+                        inSetsList.get(i).addAll(useSet);
+                        inSetsList.get(i).addAll(outSetsList.get(i));
                         if (!useSetContainsDef) inSetsList.get(i).remove(def);
                     }
                 }
                 while (changesBetweenInOutSets(inSetsList, outSetsList, inSetsLineList, outSetsLineList));
 
-                System.out.println("Liveness analysis check");
+                // Interference Graph
+
+                // Preventing dead variables
+                for (int i = 0; i < numberOfInstructions; i++) {
+                    outSetsLineList.get(i).add(defs.get(i));
+                }
+
+                // Creating the graph
+                HashMap<String, HashSet<String>> graph = new HashMap<>();
+                var methodVars = method.getVarTable();
+
+                for (String varName : methodVars.keySet()) {
+                    if (methodVars.get(varName).toString().startsWith("LOCAL") && !methodVars.get(varName).toString().startsWith("LOCAL THIS(this)")) {
+                        graph.put(varName, new HashSet<>());
+                    }
+                }
+
+                // Finding all interferences and put them as edges in graph
+                for (int i = 0; i < numberOfInstructions; i++) {
+                    HashSet<String> inSet  = inSetsList.get(i);
+                    HashSet<String> outSet = outSetsList.get(i);
+
+                    for (String varName : graph.keySet()) {
+                        if (inSet.contains(varName)) {
+                            for (String otherVar : inSet) {
+                                if (!otherVar.equals(varName) && graph.containsKey(otherVar)) {
+                                    graph.get(varName).add(otherVar);
+                                }
+                            }
+                        }
+
+                        if (outSet.contains(varName)) {
+                            for (String otherVar : outSet) {
+                                if (!otherVar.equals(varName) && graph.containsKey(otherVar)) {
+                                    graph.get(varName).add(otherVar);
+                                }
+                            }
+                        }
+                    }
+                }
+
+                System.out.println(graph);
             }
         }
 
