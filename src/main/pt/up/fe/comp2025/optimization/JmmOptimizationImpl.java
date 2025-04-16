@@ -1,10 +1,21 @@
 package pt.up.fe.comp2025.optimization;
 
+import org.w3c.dom.Node;
 import pt.up.fe.comp.jmm.analysis.JmmSemanticsResult;
+import pt.up.fe.comp.jmm.analysis.table.SymbolTable;
+import pt.up.fe.comp.jmm.ast.AJmmNode;
+import pt.up.fe.comp.jmm.ast.JmmNode;
+import pt.up.fe.comp.jmm.ast.JmmNodeImpl;
 import pt.up.fe.comp.jmm.ollir.JmmOptimization;
 import pt.up.fe.comp.jmm.ollir.OllirResult;
+import pt.up.fe.comp2025.CompilerConfig;
 
 import java.util.Collections;
+
+import  java.lang.Enum.EnumDesc;
+import java.util.HashMap;
+
+import static pt.up.fe.comp2025.ast.Kind.*;
 
 public class JmmOptimizationImpl implements JmmOptimization {
 
@@ -26,9 +37,125 @@ public class JmmOptimizationImpl implements JmmOptimization {
     public JmmSemanticsResult optimize(JmmSemanticsResult semanticsResult) {
 
         //TODO: Do your AST-based optimizations here
+        var semanticsResultConfig = semanticsResult.getConfig();
+
+       // if(CompilerConfig.getOptimize(semanticsResultConfig)) {
+            while(propagate(semanticsResult.getRootNode(), semanticsResult.getSymbolTable()));
+                //System.out.println("Propagated");
+        //}
 
         return semanticsResult;
     }
+
+    /**
+     * Propagates constants in the AST.
+     * @param rootNode The root node of the AST.
+     * @param symbolTable The symbol table of the program.
+     * @return True if any constant was propagated, false otherwise.
+     */
+    private boolean propagate(JmmNode rootNode, SymbolTable symbolTable) {
+        boolean propagated = false;
+        var methods = rootNode.getChildren(CLASS_DECL).getFirst().getChildren(METHOD_DECL);
+        for(var method : methods) {
+            propagated |= propagateMethod(method, symbolTable);
+        }
+        return propagated;
+    }
+
+    /**
+     * Propagates constants in a method.
+     * @param methodNode The method node.
+     * @param symbolTable The symbol table of the program.
+     * @return True if any constant was propagated, false otherwise.
+     */
+    private boolean propagateMethod(JmmNode methodNode, SymbolTable symbolTable) {
+        HashMap<String, Integer> integerVariables = new HashMap<>();
+        HashMap<String, Boolean> booleanVariables = new HashMap<>();
+        boolean propagated = false;
+        var statements = methodNode.getChildren(STMT);
+        for(var statement : methodNode.getChildren(STMT) ) {
+            //System.out.println(statement);
+            if(statement.isInstance(ASSIGN_STMT)){
+                var variable = statement.getChild(0).get("name");
+                var expression = statement.getChild(1);
+                propagated |= analyzeAndPropagateConstants(variable, expression, integerVariables, booleanVariables, true);
+            }
+        }
+        return propagated;
+    }
+
+    private boolean analyzeAndPropagateConstants(String targetVar, JmmNode expression,
+                                                 HashMap<String, Integer> integerVariables,
+                                                 HashMap<String, Boolean> booleanVariables,
+                                                 boolean isTopLevel) {
+
+        // If the expression is a literal, store it as a constant
+        switch(expression.getKind()){
+            case "IntegerLiteral":
+                if (isTopLevel) {
+                    integerVariables.put(targetVar, Integer.parseInt(expression.get("value")));
+                    return false;
+                }
+                break;
+            case "BooleanLiteral":
+                if (isTopLevel) {
+                    booleanVariables.put(targetVar, Boolean.parseBoolean(expression.get("value")));
+                    return false;
+                }
+                break;
+            case "ParenExpr":
+            case "NotExpr":
+                // Recurse into the child of a parenthesis or a negate expression
+                return analyzeAndPropagateConstants(targetVar, expression.getChild(0), integerVariables, booleanVariables, false);
+            case "BinaryExpr":
+                // Recurse into both sides of a binary expression
+                boolean leftChanged = analyzeAndPropagateConstants(targetVar, expression.getChild(0), integerVariables, booleanVariables, false);
+                boolean rightChanged = analyzeAndPropagateConstants(targetVar, expression.getChild(1), integerVariables, booleanVariables, false);
+                return leftChanged || rightChanged;
+            case "VarRefExpr":
+                // Attempt to replace variable references with constant values
+                String referencedVar = expression.get("name");
+
+                // Skip if the expression refers to itself (e.g., x = x + 1)
+                if (targetVar.equals(referencedVar)) {
+                    return false;
+                }
+
+                // Attempt to replace variable references with constant values
+                return replaceVariableWithConstant(expression, integerVariables, booleanVariables);
+            default:
+                // No constants found or replaced
+                return false;
+        }
+
+        return false;
+    }
+
+    private boolean replaceVariableWithConstant(JmmNode expression,
+                                                HashMap<String, Integer> integerVariables,
+                                                HashMap<String, Boolean> booleanVariables) {
+        String variableName = expression.get("name");
+        AJmmNode constantNode;
+
+        // Check if the variable has a known constant integer value
+        if (integerVariables.containsKey(variableName)) {
+            constantNode = new JmmNodeImpl(Collections.singletonList(INTEGER_LITERAL.toString()));
+            constantNode.put("value", integerVariables.get(variableName).toString());
+        }
+        // Or a known constant boolean value
+        else if (booleanVariables.containsKey(variableName)) {
+            constantNode = new JmmNodeImpl(Collections.singletonList(BOOLEAN_LITERAL.toString()));
+            constantNode.put("value", booleanVariables.get(variableName).toString());
+        }
+        // If no constant known, do nothing
+        else {
+            return false;
+        }
+
+        expression.replace(constantNode);
+        return true;
+    }
+
 
     @Override
     public OllirResult optimize(OllirResult ollirResult) {
