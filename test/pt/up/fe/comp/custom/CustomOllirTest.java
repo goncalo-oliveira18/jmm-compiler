@@ -315,4 +315,10 @@ public class CustomOllirTest {
 
         assertEquals("Expected 1 static call direct child", 1, staticCalls.size());
     }
+    /*
+    @Test
+    public void constantPropagationTest() {
+        var ollirResult = getOllirResult("optimization/ConstantPropagation.jmm");
+        //System.out.println(ollirResult.getOllirCode());
+    }*/
 }
