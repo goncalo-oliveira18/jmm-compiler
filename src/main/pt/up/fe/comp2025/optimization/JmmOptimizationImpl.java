@@ -42,7 +42,6 @@ public class JmmOptimizationImpl implements JmmOptimization {
         var ollirCode = visitor.visit(semanticsResult.getRootNode());
 
         //System.out.println("\nOLLIR:\n\n" + ollirCode);
-
         return new OllirResult(semanticsResult, ollirCode, Collections.emptyList());
     }
 
@@ -252,12 +251,11 @@ public class JmmOptimizationImpl implements JmmOptimization {
 
         //TODO: Do your AST-based optimizations here
         var semanticsResultConfig = semanticsResult.getConfig();
-
-        // if(CompilerConfig.getOptimize(semanticsResultConfig)) {
-        while (propagate(semanticsResult.getRootNode(), semanticsResult.getSymbolTable()) || fold(semanticsResult.getRootNode(), semanticsResult.getSymbolTable()))
-            ;
-        //System.out.println("Propagated");
-        //}
+        System.out.println(semanticsResultConfig);
+         if(CompilerConfig.getOptimize(semanticsResultConfig)) {
+             while (propagate(semanticsResult.getRootNode(), semanticsResult.getSymbolTable()) || fold(semanticsResult.getRootNode(), semanticsResult.getSymbolTable()))
+                 ;
+         }
 
         return semanticsResult;
     }
