@@ -431,6 +431,9 @@ public class JmmOptimizationImpl implements JmmOptimization {
 
                 // Skip if the expression refers to itself (e.g., x = x + 1)
                 if (targetVar.equals(referencedVar)) {
+                    //The target variable may have been reassigned with a non-constant value. It should be removed from the constant variables list
+                    integerVariables.remove(targetVar);
+                    booleanVariables.remove(targetVar);
                     return false;
                 }
                 // Attempt to replace variable references with constant values

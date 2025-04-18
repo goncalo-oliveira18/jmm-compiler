@@ -7,7 +7,7 @@ class HelloWorld {
 
        a = 10;
        b = a + 1;
-       a = 20;
+       a = a + 2;
        c = a + 5;
         return c;
     }
