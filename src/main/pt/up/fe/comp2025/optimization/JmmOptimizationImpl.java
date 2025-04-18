@@ -400,13 +400,19 @@ public class JmmOptimizationImpl implements JmmOptimization {
         switch (expression.getKind()) {
             case "IntegerLiteral":
                 if (isTopLevel) {
-                    integerVariables.put(targetVar, Integer.parseInt(expression.get("value")));
+                    if(integerVariables.containsKey(targetVar)) {
+                        integerVariables.replace(targetVar, Integer.parseInt(expression.get("value")));
+                    }
+                    else integerVariables.put(targetVar, Integer.parseInt(expression.get("value")));
                     return false;
                 }
                 break;
             case "BooleanLiteral":
                 if (isTopLevel) {
-                    booleanVariables.put(targetVar, Boolean.parseBoolean(expression.get("value")));
+                    if(booleanVariables.containsKey(targetVar)) {
+                        booleanVariables.replace(targetVar, Boolean.parseBoolean(expression.get("value")));
+                    }
+                    else booleanVariables.put(targetVar, Boolean.parseBoolean(expression.get("value")));
                     return false;
                 }
                 break;

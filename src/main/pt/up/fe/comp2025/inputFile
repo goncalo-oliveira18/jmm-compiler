@@ -4,18 +4,11 @@ class HelloWorld {
 
     int foo(){
         int c;
-        int d;
 
-        if(true){
-            a = 10;
-            b = a + 5;
-            c = b + a;
-        }
-        else{
-            a = 1;
-            b = a + 2;
-            c = b + a;
-        }
+       a = 10;
+       b = a + 1;
+       a = 20;
+       c = a + 5;
         return c;
     }
 }
