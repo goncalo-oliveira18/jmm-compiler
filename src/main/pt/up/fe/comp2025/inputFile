@@ -6,17 +6,10 @@ class HelloWorld {
         int c;
         int d;
         a = 10;
-        if(a > 5){
-            a = 10;
-            b = a + 5;
-            c = b + a;
+        while (a > 2){
+            b = a - 1;
+            a = a - 1;
         }
-        else{
-            a = 1;
-            b = a + 2;
-            c = b + a;
-        }
-        c = c + a;
-        return c;
+        return b;
     }
 }

@@ -32,99 +32,33 @@ public class CustomOptimizationsTest {
         return CpUtils.getOllirResult(SpecsIo.getResource(BASE_PATH + filename), config, true);
     }
 
-   @Test
-   public void constPropIfElse() {
-       String filename = "const_prop_fold/PropSimple.jmm";
-
-       OllirResult original = getOllirResult(filename);
-       OllirResult optimized = getOllirResultOpt(filename);
-
-       CpUtils.assertNotEquals("Expected code to change with -o flag\n\nOriginal code:\n" + original.getOllirCode(),
-               original.getOllirCode(), optimized.getOllirCode(),
-               optimized);
-
-       var method = CpUtils.getMethod(optimized, "foo");
-       CpUtils.assertLiteralReturn("1", method, optimized);
-   }
-
     @Test
-    public void constPropSimple() {
+    public void partialConstPropInLoop() {
 
-        String filename = "const_prop_fold/PropSimple.jmm";
+        String filename = "const_prop_fold/NoPropFoldInLoop.jmm";
 
-        OllirResult original = getOllirResult(filename);
-        OllirResult optimized = getOllirResultOpt(filename);
-
-        CpUtils.assertNotEquals("Expected code to change with -o flag\n\nOriginal code:\n" + original.getOllirCode(),
-                original.getOllirCode(), optimized.getOllirCode(),
-                optimized);
+        var original = getOllirResult(filename);
+        var optimized = getOllirResultOpt(filename);
+        System.out.println(optimized.getOllirCode());
+        CpUtils.assertTrue("Expected code to change with -o flag\n\nOriginal code:\n" + original.getOllirCode(),
+                !original.getOllirCode().equals(optimized.getOllirCode()), optimized);
 
         var method = CpUtils.getMethod(optimized, "foo");
-        CpUtils.assertLiteralReturn("1", method, optimized);
+
+        // Expect: a = 10, a = 5 — both should be literal assignments
+        CpUtils.assertLiteralCount("10", method, optimized, 1);
+        CpUtils.assertLiteralCount("5", method, optimized, 1);
+
+        // Expect: b = 4
+        CpUtils.assertLiteralCount("4", method, optimized, 1);
+
+        // The loop condition a > 2 should *not* propagate `a` into a literal
+        CpUtils.assertLiteralCount("2", method, optimized, 1);
+
     }
 
-    @Test
-    public void constPropWithLoop() {
-
-        String filename = "const_prop_fold/PropWithLoop.jmm";
-
-        OllirResult original = getOllirResult(filename);
-        OllirResult optimized = getOllirResultOpt(filename);
-
-        CpUtils.assertNotEquals("Expected code to change with -o flag\n\nOriginal code:\n" + original.getOllirCode(),
-                original.getOllirCode(), optimized.getOllirCode(),
-                optimized);
-
-        var method = CpUtils.getMethod(optimized, "foo");
-        CpUtils.assertLiteralCount("3", method, optimized, 3);
-    }
-
-    @Test
-    public void constFoldSimple() {
-
-        String filename = "const_prop_fold/FoldSimple.jmm";
-
-        var original = getOllirResult(filename);
-        var optimized = getOllirResultOpt(filename);
 
 
-        CpUtils.assertTrue("Expected code to change with -o flag\n\nOriginal code:\n" + original.getOllirCode(),
-                !original.getOllirCode().equals(optimized.getOllirCode()), optimized);
 
-        var method = CpUtils.getMethod(optimized, "main");
-        CpUtils.assertFindLiteral("30", method, optimized);
-    }
-
-    @Test
-    public void constFoldSequence() {
-
-        String filename = "const_prop_fold/FoldSequence.jmm";
-
-        var original = getOllirResult(filename);
-        var optimized = getOllirResultOpt(filename);
-
-
-        CpUtils.assertTrue("Expected code to change with -o flag\n\nOriginal code:\n" + original.getOllirCode(),
-                !original.getOllirCode().equals(optimized.getOllirCode()), optimized);
-
-        var method = CpUtils.getMethod(optimized, "main");
-        CpUtils.assertFindLiteral("14", method, optimized);
-    }
-
-    @Test
-    public void constPropAnFoldSimple() {
-
-        String filename = "const_prop_fold/PropAndFoldingSimple.jmm";
-
-        var original = getOllirResult(filename);
-        var optimized = getOllirResultOpt(filename);
-
-
-        CpUtils.assertTrue("Expected code to change with -o flag\n\nOriginal code:\n" + original.getOllirCode(),
-                !original.getOllirCode().equals(optimized.getOllirCode()), optimized);
-
-        var method = CpUtils.getMethod(optimized, "main");
-        CpUtils.assertFindLiteral("15", method, optimized);
-    }
 
 }

@@ -1,0 +1,21 @@
+class HelloWorld {
+    int a;
+    int b;
+
+    int foo(){
+        int c;
+        int d;
+        a = 10:
+        if(a > 5){
+            a = 10;
+            b = a + 5;
+            c = b + a;
+        }
+        else{
+            a = 1;
+            b = a + 2;
+            c = b + a;
+        }
+        return c;
+    }
+}
