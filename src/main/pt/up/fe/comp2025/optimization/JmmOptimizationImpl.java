@@ -297,8 +297,8 @@ public class JmmOptimizationImpl implements JmmOptimization {
                 var expression = statement.getChild(0);
                 propagated |= simplifyExpression(expression, integerVariables, booleanVariables);
             } else if (statement.isInstance(IF_ELSE_STMT)) {
-                propagated |= processIfStatement(statement, integerVariables, booleanVariables);
                 propagated |= simplifyExpression(statement.getChild(0), integerVariables, booleanVariables);
+                propagated |= processIfStatement(statement, integerVariables, booleanVariables);
             } else if (statement.isInstance(WHILE_STMT)) {
                 propagated |= processWhileStatement(statement, integerVariables, booleanVariables);
                 propagated |= simplifyExpression(statement.getChild(0), integerVariables, booleanVariables);
