@@ -533,10 +533,7 @@ public class JmmOptimizationImpl implements JmmOptimization {
 
     private boolean fold(JmmNode node, SymbolTable symbolTable) {
         boolean folded = false;
-        var kind = node.getKind();
-        if (kind.equals("AssignStmt") || kind.equals("ArrayElementStmt")) {
-            folded |= foldExpression(node.getChild(node.getNumChildren() - 1), symbolTable);
-        }
+        folded |= foldExpression(node, symbolTable);
         var children = node.getChildren();
         for (var child : children) {
             folded |= fold(child, symbolTable);
