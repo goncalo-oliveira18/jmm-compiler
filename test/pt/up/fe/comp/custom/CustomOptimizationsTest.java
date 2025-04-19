@@ -10,6 +10,8 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
+import static org.junit.Assert.assertFalse;
+
 public class CustomOptimizationsTest {
     private static final String BASE_PATH = "pt/up/fe/comp/custom/optimizations/";
 
@@ -83,6 +85,35 @@ public class CustomOptimizationsTest {
         CpUtils.assertLiteralCount("4", method, optimized, 1);
 
     }
+    @Test
+    public void foldIfConditionTrue() {
+
+        String filename = "const_prop_fold/FoldIfCondition.jmm";
+
+        var original = getOllirResult(filename);
+        var optimized = getOllirResultOpt(filename);
+        System.out.println(optimized.getOllirCode());
+
+        CpUtils.assertTrue("Expected code to change with -o flag\n\nOriginal code:\n" + original.getOllirCode(),
+                !original.getOllirCode().equals(optimized.getOllirCode()), optimized);
+
+        var method = CpUtils.getMethod(optimized, "foo");
+
+        // a = 10 → 1 literal
+        CpUtils.assertLiteralCount("10", method, optimized, 2); // initial assignment + inside if
+        // b = a + 5
+        CpUtils.assertLiteralCount("15", method, optimized, 1);
+        // c = b + a
+        CpUtils.assertLiteralCount("25", method, optimized, 1);
+
+        // folded condition → if(1.bool), so "1" must appear as a boolean
+        CpUtils.assertLiteralCount("1", method, optimized, 1);
+
+        String ollirCode = optimized.getOllirCode();
+        assertFalse("Should not contain 'a > 5' after folding", ollirCode.contains("a.i32 >.bool 5.i32"));
+        assertFalse("Should not contain '10 > 5' after folding", ollirCode.contains("10.i32 >.bool 5.i32"));
+    }
+
 
 
 
