@@ -56,6 +56,34 @@ public class CustomOptimizationsTest {
         CpUtils.assertLiteralCount("2", method, optimized, 1);
 
     }
+    @Test
+    public void selectiveConstPropInLoop() {
+
+        String filename = "const_prop_fold/SelectiveConstPropInLoop.jmm";
+
+        var original = getOllirResult(filename);
+        var optimized = getOllirResultOpt(filename);
+        System.out.println(optimized.getOllirCode());
+
+        CpUtils.assertTrue("Expected code to change with -o flag\n\nOriginal code:\n" + original.getOllirCode(),
+                !original.getOllirCode().equals(optimized.getOllirCode()), optimized);
+
+        var method = CpUtils.getMethod(optimized, "foo");
+
+        // Literal assignments
+        CpUtils.assertLiteralCount("10", method, optimized, 1);
+        CpUtils.assertLiteralCount("5", method, optimized, 1);
+
+        // Loop condition must still use `a`, so literal 20 appears once
+        CpUtils.assertLiteralCount("20", method, optimized, 1);
+
+        // `b = a - 1` should *not* fold
+        CpUtils.assertLiteralCount("1", method, optimized, 1);
+        // `c = 4` should be folded from `a = 5`, `c = a - 1`
+        CpUtils.assertLiteralCount("4", method, optimized, 1);
+
+    }
+
 
 
 
