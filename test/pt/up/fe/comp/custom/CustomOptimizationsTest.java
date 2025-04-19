@@ -11,6 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import static org.junit.Assert.assertFalse;
+import static pt.up.fe.comp.CpUtils.assertTrue;
 
 public class CustomOptimizationsTest {
     private static final String BASE_PATH = "pt/up/fe/comp/custom/optimizations/";
@@ -42,7 +43,7 @@ public class CustomOptimizationsTest {
         var original = getOllirResult(filename);
         var optimized = getOllirResultOpt(filename);
         System.out.println(optimized.getOllirCode());
-        CpUtils.assertTrue("Expected code to change with -o flag\n\nOriginal code:\n" + original.getOllirCode(),
+        assertTrue("Expected code to change with -o flag\n\nOriginal code:\n" + original.getOllirCode(),
                 !original.getOllirCode().equals(optimized.getOllirCode()), optimized);
 
         var method = CpUtils.getMethod(optimized, "foo");
@@ -67,7 +68,7 @@ public class CustomOptimizationsTest {
         var optimized = getOllirResultOpt(filename);
         System.out.println(optimized.getOllirCode());
 
-        CpUtils.assertTrue("Expected code to change with -o flag\n\nOriginal code:\n" + original.getOllirCode(),
+        assertTrue("Expected code to change with -o flag\n\nOriginal code:\n" + original.getOllirCode(),
                 !original.getOllirCode().equals(optimized.getOllirCode()), optimized);
 
         var method = CpUtils.getMethod(optimized, "foo");
@@ -94,7 +95,7 @@ public class CustomOptimizationsTest {
         var optimized = getOllirResultOpt(filename);
         System.out.println(optimized.getOllirCode());
 
-        CpUtils.assertTrue("Expected code to change with -o flag\n\nOriginal code:\n" + original.getOllirCode(),
+        assertTrue("Expected code to change with -o flag\n\nOriginal code:\n" + original.getOllirCode(),
                 !original.getOllirCode().equals(optimized.getOllirCode()), optimized);
 
         var method = CpUtils.getMethod(optimized, "foo");
@@ -114,6 +115,27 @@ public class CustomOptimizationsTest {
         assertFalse("Should not contain '10 > 5' after folding", ollirCode.contains("10.i32 >.bool 5.i32"));
     }
 
+    @Test
+    public void foldArithmeticInArrayAndAssign() {
+
+        String filename = "const_prop_fold/FoldArrayAndAssign.jmm";
+
+        var original = getOllirResult(filename);
+        var optimized = getOllirResultOpt(filename);
+        System.out.println(optimized.getOllirCode());
+
+        assertTrue("Expected code to change with -o flag\n\nOriginal code:\n" + original.getOllirCode(),
+                !original.getOllirCode().equals(optimized.getOllirCode()), optimized);
+
+        var method = CpUtils.getMethod(optimized, "foo");
+
+        // Check folded values:
+        CpUtils.assertLiteralCount("2", method, optimized, 1);  // assigned to a[7]
+        CpUtils.assertLiteralCount("3", method, optimized, 1);  // b = 3
+        CpUtils.assertLiteralCount("1", method, optimized, 1);  // return 1
+        String ollirCode = optimized.getOllirCode();
+        assertTrue("a[5+2] should be folded into a[7]", ollirCode.contains("a[7.i32].i32"), optimized);
+    }
 
 
 
