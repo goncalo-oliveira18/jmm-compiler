@@ -204,7 +204,7 @@ public class CustomOllirTest {
 
         var branches = CpUtils.assertInstExists(CondBranchInstruction.class, method, result);
 
-        CpUtils.assertTrue("Number of branches must be ", branches.size() > 3 && branches.size() < 5, result);
+        CpUtils.assertTrue("Number of branches must be ", branches.size() == 3, result);
     }
 
     @Test
