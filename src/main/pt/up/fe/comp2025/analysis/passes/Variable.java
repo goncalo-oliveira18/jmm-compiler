@@ -91,6 +91,18 @@ public class Variable extends AnalysisVisitor {
     private Void visitVarDeclExpr(JmmNode varDeclExpr, SymbolTable table) {
         var varType = varDeclExpr.getChild(0).getKind();
         var varTypeName = typeUtils.getSyntaxExprType(varDeclExpr).getName();
+
+        if(varTypeName.equals("void")) {
+            // If the user is trying to create a variable void, refuse.
+            addReport(Report.newError(
+                    Stage.SEMANTIC,
+                    varDeclExpr.getLine(),
+                    varDeclExpr.getColumn(),
+                    "Not possible to create a void variable",
+                    null)
+            );
+        }
+
         if(varType.equals("Id")){
             if(table.getImports().contains(varTypeName)) {
                 return null;

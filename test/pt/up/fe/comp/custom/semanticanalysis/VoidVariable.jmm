@@ -7,8 +7,6 @@ class VoidVariable {
     public int foo() {
         void a;
 
-
-
         return 0;
     }
 }
