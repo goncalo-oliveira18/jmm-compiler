@@ -2,7 +2,6 @@ package pt.up.fe.comp2025.optimization;
 
 import org.specs.comp.ollir.inst.Instruction;
 import org.specs.comp.ollir.tree.TreeNode;
-import org.w3c.dom.Node;
 import pt.up.fe.comp.jmm.analysis.JmmSemanticsResult;
 import pt.up.fe.comp.jmm.analysis.table.SymbolTable;
 import pt.up.fe.comp.jmm.analysis.table.Type;
@@ -23,9 +22,6 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-
-import  java.lang.Enum.EnumDesc;
-import java.util.HashMap;
 
 import static pt.up.fe.comp2025.ast.Kind.*;
 
@@ -253,8 +249,11 @@ public class JmmOptimizationImpl implements JmmOptimization {
         var semanticsResultConfig = semanticsResult.getConfig();
         System.out.println(semanticsResultConfig);
          if(CompilerConfig.getOptimize(semanticsResultConfig)) {
-             while (propagate(semanticsResult.getRootNode(), semanticsResult.getSymbolTable()) || fold(semanticsResult.getRootNode(), semanticsResult.getSymbolTable()))
-                 ;
+             boolean optimized = true;
+             while (optimized) {
+                 optimized = propagate(semanticsResult.getRootNode(), semanticsResult.getSymbolTable());
+                 optimized |= fold(semanticsResult.getRootNode(), semanticsResult.getSymbolTable());
+             }
          }
 
         return semanticsResult;
@@ -298,8 +297,8 @@ public class JmmOptimizationImpl implements JmmOptimization {
                 var expression = statement.getChild(0);
                 propagated |= simplifyExpression(expression, integerVariables, booleanVariables);
             } else if (statement.isInstance(IF_ELSE_STMT)) {
-                propagated |= processIfStatement(statement, integerVariables, booleanVariables);
                 propagated |= simplifyExpression(statement.getChild(0), integerVariables, booleanVariables);
+                propagated |= processIfStatement(statement, integerVariables, booleanVariables);
             } else if (statement.isInstance(WHILE_STMT)) {
                 propagated |= processWhileStatement(statement, integerVariables, booleanVariables);
                 propagated |= simplifyExpression(statement.getChild(0), integerVariables, booleanVariables);
@@ -313,10 +312,12 @@ public class JmmOptimizationImpl implements JmmOptimization {
                                           HashMap<String, Boolean> globalBoolVars) {
         boolean changed = false;
         JmmNode body = whileStmt.getChild(1);
-        // Create copies of the global variable maps for the body
-        HashMap<String, Integer> bodyIntVars = new HashMap<>(globalIntVars);
-        HashMap<String, Boolean> bodyBoolVars = new HashMap<>(globalBoolVars);
+        // Create copies of the global variable maps for the body, without the vars that are reassigned inside the While Body
+        HashMap<String, Integer> bodyIntVars = filterChangedVars(globalIntVars, body);
+        HashMap<String, Boolean> bodyBoolVars = filterChangedVars(globalBoolVars, body);
+
         // Propagate inside the body of the while statement
+
         for (JmmNode stmt : body.getChildren()) {
             changed |= propagateInStatement(stmt, bodyIntVars, bodyBoolVars);
         }
@@ -326,6 +327,17 @@ public class JmmOptimizationImpl implements JmmOptimization {
         globalBoolVars.keySet().removeIf(var ->
                 !bodyBoolVars.containsKey(var) || !bodyBoolVars.get(var).equals(globalBoolVars.get(var)));
         return changed;
+    }
+
+
+    private <T> HashMap<String, T> filterChangedVars(HashMap<String, T> globalVars, JmmNode body) {
+        HashMap<String, T> filtered = new HashMap<>();
+        for (var entry : globalVars.entrySet()) {
+            if (!varReassigned(body, entry.getKey())) {
+                filtered.put(entry.getKey(), entry.getValue());
+            }
+        }
+        return filtered;
     }
 
     private boolean processIfStatement(JmmNode ifStmt,
@@ -380,6 +392,22 @@ public class JmmOptimizationImpl implements JmmOptimization {
         return changed;
     }
 
+    //Check if a variable has been reassigned inside a Block Statement
+    private boolean varReassigned(JmmNode node, String varName) {
+        if (node.isInstance(BLOCK_STMT)) {
+            boolean reassigned = false;
+            for (var child : node.getChildren()) {
+                reassigned |= varReassigned(child, varName);
+            }
+            return reassigned;
+        }
+        String kind = Kind.fromString(node.getKind()).toString();
+        if(kind.equals("AssignStmt") || kind.equals("ArrayElementStmt")) {
+            return node.getChild(0).get("name").equals(varName);
+        }
+        return false;
+    }
+
 
     /**
      * Analyzes an expression and propagates constants.
@@ -400,13 +428,19 @@ public class JmmOptimizationImpl implements JmmOptimization {
         switch (expression.getKind()) {
             case "IntegerLiteral":
                 if (isTopLevel) {
-                    integerVariables.put(targetVar, Integer.parseInt(expression.get("value")));
+                    if(integerVariables.containsKey(targetVar)) {
+                        integerVariables.replace(targetVar, Integer.parseInt(expression.get("value")));
+                    }
+                    else integerVariables.put(targetVar, Integer.parseInt(expression.get("value")));
                     return false;
                 }
                 break;
             case "BooleanLiteral":
                 if (isTopLevel) {
-                    booleanVariables.put(targetVar, Boolean.parseBoolean(expression.get("value")));
+                    if(booleanVariables.containsKey(targetVar)) {
+                        booleanVariables.replace(targetVar, Boolean.parseBoolean(expression.get("value")));
+                    }
+                    else booleanVariables.put(targetVar, Boolean.parseBoolean(expression.get("value")));
                     return false;
                 }
                 break;
@@ -422,13 +456,14 @@ public class JmmOptimizationImpl implements JmmOptimization {
             case "VarRefExpr":
                 // Attempt to replace variable references with constant values
                 String referencedVar = expression.get("name");
-
-                // Skip if the expression refers to itself (e.g., x = x + 1)
+                boolean changed = replaceVariableWithConstant(expression, integerVariables, booleanVariables);
+                // if the expression refers to itself (e.g., x = x + 1), remove it from constant variables list
                 if (targetVar.equals(referencedVar)) {
-                    return false;
+                    integerVariables.remove(targetVar);
+                    booleanVariables.remove(targetVar);
                 }
                 // Attempt to replace variable references with constant values
-                return replaceVariableWithConstant(expression, integerVariables, booleanVariables);
+                return changed;
             default:
                 // No constants found or replaced
                 return false;
@@ -498,10 +533,7 @@ public class JmmOptimizationImpl implements JmmOptimization {
 
     private boolean fold(JmmNode node, SymbolTable symbolTable) {
         boolean folded = false;
-        var kind = node.getKind();
-        if (kind.equals("AssignStmt") || kind.equals("ArrayElementStmt")) {
-            folded |= foldExpression(node.getChild(node.getNumChildren() - 1), symbolTable);
-        }
+        folded |= foldExpression(node, symbolTable);
         var children = node.getChildren();
         for (var child : children) {
             folded |= fold(child, symbolTable);

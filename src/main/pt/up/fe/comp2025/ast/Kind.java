@@ -144,4 +144,6 @@ public enum Kind {
             throw new RuntimeException("Node '" + node + "' is not any of " + Arrays.asList(kindsToTest));
         }
     }
+
+
 }
