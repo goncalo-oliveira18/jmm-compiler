@@ -1,14 +1,16 @@
-import ioPlus;
 class SimpleIfElseStat {
-
 
     public int func(int a, int b){
 		int result;
+		int c;
+		int d;
 
         if(a < b){
-          result = a;
+          c = 3;
+          result = c;
         } else {
-			result = b;
+		  d = 5;
+		  result = d;
         }
 
         return result;
