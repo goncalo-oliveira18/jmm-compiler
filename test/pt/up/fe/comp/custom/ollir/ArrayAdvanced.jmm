@@ -1,0 +1,10 @@
+import ioPlus;
+class Array {
+
+	public static void main(String[] args) {
+	    int[] a;
+        a = new int[5];
+        a = [1,2,3];
+        ioPlus.printResult(a.length);
+	}
+}
