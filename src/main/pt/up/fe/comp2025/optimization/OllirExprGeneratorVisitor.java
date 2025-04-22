@@ -212,7 +212,7 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
     }
 
     private OllirExprResult visitMethodCall(JmmNode node, Void unused) {
-        boolean simpleAssignStatement = node.getParent().getKind().equals(ASSIGN_STMT.toString());
+        boolean simpleAssignStatement = node.getParent().getKind().equals(ASSIGN_STMT.toString()) || node.getParent().getKind().equals(ARRAY_ELEMENT_STMT.toString());
         boolean valueUsed = simpleAssignStatement || !(node.getParent().getParent().getKind().equals(METHOD_DECL.toString()));
 
         String realMethodName = node.getAttributes().contains("realMethodName") ? node.get("realMethodName") : "";

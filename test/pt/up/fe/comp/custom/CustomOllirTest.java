@@ -352,4 +352,11 @@ public class CustomOllirTest {
         Operand singleOperand = (Operand) rhs.getSingleOperand();
         assertEquals("this", singleOperand.getName());
     }
+
+    @Test
+    public void methodReturnToArrayElementTest() {
+        var result = getOllirResult("basic/methodReturnToArrayElement.jmm");
+
+        var method = CpUtils.getMethod(result, "foo");
+    }
 }
