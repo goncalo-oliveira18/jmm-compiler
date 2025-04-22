@@ -315,4 +315,29 @@ public class CustomOllirTest {
 
         assertEquals("Expected 1 static call direct child", 1, staticCalls.size());
     }
+
+    @Test
+    public void thisAssignmentTest(){
+        var ollirResult = getOllirResult("basic/ThisAssignment.jmm");
+        System.out.println(ollirResult.getOllirCode());
+        var classUnit = ollirResult.getOllirClass();
+
+        assertEquals("Class name should be A", "A", classUnit.getClassName());
+        Method fooMethod = CpUtils.getMethod(ollirResult, "foo");
+        assertNotNull("main method not found", fooMethod);
+        List<InvokeSpecialInstruction> specialCalls = fooMethod.getInstructions().stream()
+                .filter(inst -> inst instanceof InvokeSpecialInstruction)
+                .map(inst -> (InvokeSpecialInstruction) inst)
+                .toList();
+        assertEquals("Expected 1 special call direct child", 1, specialCalls.size());
+        List<AssignInstruction> assignInstructions = fooMethod.getInstructions().stream()
+                .filter(inst -> inst instanceof AssignInstruction)
+                .map(inst -> (AssignInstruction) inst)
+                .toList();
+        assertEquals("Expected 3 Assign Instructions inside foo", 3, assignInstructions.size());
+        AssignInstruction lastAssign = assignInstructions.getLast();
+        SingleOpInstruction rhs = (SingleOpInstruction) lastAssign.getRhs();
+        Operand singleOperand = (Operand) rhs.getSingleOperand();
+        assertEquals("this", singleOperand.getName());
+    }
 }
