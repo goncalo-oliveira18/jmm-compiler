@@ -48,10 +48,9 @@ public class CustomOptimizationsTest {
 
         var method = CpUtils.getMethod(optimized, "foo");
 
-        // Expect: a = 10, a = 5 — both should be literal assignments
-        CpUtils.assertLiteralCount("10", method, optimized, 1);
-        CpUtils.assertLiteralCount("5", method, optimized, 1);
-
+        String ollirCode = optimized.getOllirCode();
+        assertTrue("Assigning a to value 10 shoulld be done through putfield", ollirCode.contains("putfield(this, a.i32, 10.i32).V;"), optimized);
+        assertTrue("Assigning a to value 5 shoulld be done through putfield", ollirCode.contains("putfield(this, a.i32, 5.i32).V;"), optimized);
         // Expect: b = 4
         CpUtils.assertLiteralCount("4", method, optimized, 1);
 

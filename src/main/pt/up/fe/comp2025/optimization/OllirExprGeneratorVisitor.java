@@ -49,9 +49,38 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
         addVisit(LENGTH_EXPR, this::visitLengthExpr);
         addVisit(ARRAY_ACCESS_EXPR, this::visitArrayAccessExpr);
         addVisit(NEW_OBJECT_EXPR, this::visitNewObjectExpr);
+        addVisit(THIS_EXPR, this::visitThisExpr);
+        addVisit(ARRAY_EXPR, this::visitArrayExpr);
 //        setDefaultVisit(this::defaultVisit);
     }
 
+
+
+    private OllirExprResult visitArrayExpr(JmmNode node, Void unused) {
+        StringBuilder computation = new StringBuilder();
+        String tmp = ollirTypes.nextTemp("tmp");
+        int size = node.getChildren().size();
+        computation.append(tmp).append(".array.i32").append(SPACE).append(ASSIGN).append(".array.i32");
+        computation.append(" new(array, ").append(size).append(".i32).array.i32");
+        computation.append(END_STMT);
+        for(int i = 0; i < size; i++) {
+            OllirExprResult exprResult = visit(node.getChild(i));
+            computation.append(tmp).append("[").append(i).append(".i32]").append(".i32").append(SPACE);
+            computation.append(ASSIGN).append(".i32").append(SPACE).append(exprResult.getCode()).append(END_STMT);
+        }
+        return new OllirExprResult(tmp + ".array.i32", computation.toString());
+    }
+
+    private OllirExprResult visitClassField(JmmNode node, String varRef) {
+        StringBuilder computation = new StringBuilder();
+        String type = ollirTypes.toOllirType(types.getSyntaxExprType(node));
+        var temp = ollirTypes.nextTemp("tmp") + type;
+        computation.append(temp).append(SPACE).append(ASSIGN).append(type);
+        computation.append(SPACE).append("getfield(");
+        computation.append("this").append(",").append(SPACE).append(varRef).append(")").append(type);
+        computation.append(END_STMT);
+        return new OllirExprResult(temp, computation);
+    }
     private OllirExprResult visitNewObjectExpr(JmmNode node, Void unused) {
         StringBuilder computation = new StringBuilder();
         var objectType = node.get("name");
@@ -157,12 +186,27 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
 
 
     private OllirExprResult visitVarRef(JmmNode node, Void unused) {
-
         var id = node.get("name");
         Type type = types.getSyntaxExprType(node);
         String ollirType = ollirTypes.toOllirType(type);
 
+        // Check if the variable is a class field
+        boolean isField = table.getFields().stream().anyMatch(field -> field.getName().equals(id));
         String code = id + ollirType;
+        if (isField) {
+            // Generate the getfield instruction
+            return visitClassField(node, code);
+        }
+
+        // If not a class field, return the variable reference
+        return new OllirExprResult(code);
+    }
+
+    private OllirExprResult visitThisExpr(JmmNode node, Void unused) {
+        Type type = types.getSyntaxExprType(node);
+        String ollirType = ollirTypes.toOllirType(type);
+
+        String code = "this" + ollirType;
 
         return new OllirExprResult(code);
     }
@@ -239,11 +283,7 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
         }
         callExpr.append(")").append(returnType);
         // decide where the call expression goes
-        if (simpleAssignStatement) {
-            code = callExpr.toString();
-            return new OllirExprResult(code, computation.toString());
-        }
-        else if (valueUsed) {
+        if (valueUsed) {
             String temp = ollirTypes.nextTemp() + returnType;
             computation.append(temp).append(SPACE).append(ASSIGN).append(returnType).append(SPACE).append(callExpr).append(END_STMT);
             return new OllirExprResult(temp, computation.toString());
