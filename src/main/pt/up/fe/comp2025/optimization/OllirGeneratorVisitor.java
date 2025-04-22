@@ -206,28 +206,27 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
 
 
     private String visitAssignStmt(JmmNode node, Void unused) {
-        var lhs = exprVisitor.visit(node.getChild(0));
-        var rhs = exprVisitor.visit(node.getChild(1));
+        var lhs = exprVisitor.visit(node.getChild(0)); // Left-hand side
+        var rhs = exprVisitor.visit(node.getChild(1)); // Right-hand side
         String typeString = ollirTypes.toOllirType(types.getSyntaxExprType(node.getChild(0)));
         StringBuilder code = new StringBuilder();
 
-        // code to compute the children
         code.append(rhs.getComputation());
 
-        // code to compute self
-        var varCode = lhs.getCode();
+        // Check if the lhs is a class field
+        String varName = node.getChild(0).get("name");
+        boolean isField = table.getFields().stream().anyMatch(field -> field.getName().equals(varName));
 
-
-        code.append(varCode);
-        code.append(SPACE);
-
-        code.append(ASSIGN);
-        code.append(typeString);
-        code.append(SPACE);
-
-        code.append(rhs.getCode());
-
-        code.append(END_STMT);
+        if (isField) {
+            // Generate putfield instruction
+            code.append("putfield(this.").append(table.getClassName()).append(", ")
+                    .append(varName).append(typeString).append(", ")
+                    .append(rhs.getCode()).append(").V").append(END_STMT);
+        } else {
+            code.append(lhs.getCode()).append(SPACE)
+                    .append(ASSIGN).append(typeString).append(SPACE)
+                    .append(rhs.getCode()).append(END_STMT);
+        }
 
         return code.toString();
     }

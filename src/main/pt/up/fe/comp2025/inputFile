@@ -1,14 +1,22 @@
+
 class HelloWorld {
-    int[] a;
+    int a;
 
     int foo(){
-        return 5;
-    }
-
-    int fee(){
         int b;
-        a[1] = this.foo();
-        b = a[1] + 2;
+        a = 3;
+        while(true){
+            a = a - 1;
+            b = a - 1;
+        }
+        if(a < 5){
+            a = 20;
+        }
+        else{
+            a = 5;
+        }
+
         return b;
     }
+   
 }

@@ -51,7 +51,17 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
         addVisit(NEW_OBJECT_EXPR, this::visitNewObjectExpr);
 //        setDefaultVisit(this::defaultVisit);
     }
-
+    private OllirExprResult visitClassField(JmmNode node, String varRef) {
+        StringBuilder computation = new StringBuilder();
+        String type = ollirTypes.toOllirType(types.getSyntaxExprType(node));
+        var temp = ollirTypes.nextTemp("tmp") + type;
+        computation.append(temp).append(SPACE).append(ASSIGN).append(type);
+        computation.append(SPACE).append("getfield(");
+        computation.append("this.").append(this.table.getClassName());
+        computation.append(",").append(SPACE).append(varRef).append(")").append(type);
+        computation.append(END_STMT);
+        return new OllirExprResult(temp, computation);
+    }
     private OllirExprResult visitNewObjectExpr(JmmNode node, Void unused) {
         StringBuilder computation = new StringBuilder();
         var objectType = node.get("name");
@@ -157,13 +167,19 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
 
 
     private OllirExprResult visitVarRef(JmmNode node, Void unused) {
-
         var id = node.get("name");
         Type type = types.getSyntaxExprType(node);
         String ollirType = ollirTypes.toOllirType(type);
 
+        // Check if the variable is a class field
+        boolean isField = table.getFields().stream().anyMatch(field -> field.getName().equals(id));
         String code = id + ollirType;
+        if (isField) {
+            // Generate the getfield instruction
+            return visitClassField(node, code);
+        }
 
+        // If not a class field, return the variable reference
         return new OllirExprResult(code);
     }
 
