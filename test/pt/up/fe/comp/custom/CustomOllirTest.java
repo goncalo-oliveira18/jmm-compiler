@@ -12,6 +12,7 @@ import pt.up.fe.specs.util.SpecsIo;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static org.hamcrest.CoreMatchers.hasItem;
 import static org.junit.Assert.*;
@@ -291,6 +292,17 @@ public class CustomOllirTest {
                 .toList();
 
         assertEquals("Expected 0 static calls direct child", 0, staticCalls.size());
+    }
+
+
+    @Test
+    public void Test_arrays() {
+        var result = getOllirResult("ArrayAdvanced.jmm");
+
+        var method = CpUtils.getMethod(result, "main");
+
+        // just check if it doesn't give errors for now.
+        // TODO: improve this test!!!
     }
 
     @Test

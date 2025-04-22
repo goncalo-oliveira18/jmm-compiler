@@ -268,4 +268,11 @@ public class CustomSemanticAnalysisTest {
         var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/FieldsInStaticMethods.jmm"));
         TestUtils.mustFail(result);
     }
+
+   @Test
+   public void WrongReturnTypeTest() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/WrongReturn.jmm"));
+        TestUtils.mustFail(result);
+   }
+
 }
