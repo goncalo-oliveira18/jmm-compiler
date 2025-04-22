@@ -334,6 +334,10 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
 
         code.append(L_BRACKET);
         code.append(NL);
+
+        for(var field : table.getFields()){
+            code.append(".field public ").append(field.getName()).append(ollirTypes.toOllirType(field.getType())).append(END_STMT);
+        }
         code.append(NL);
 
         code.append(buildConstructor());
