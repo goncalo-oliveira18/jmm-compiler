@@ -49,16 +49,17 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
         addVisit(LENGTH_EXPR, this::visitLengthExpr);
         addVisit(ARRAY_ACCESS_EXPR, this::visitArrayAccessExpr);
         addVisit(NEW_OBJECT_EXPR, this::visitNewObjectExpr);
+        addVisit(THIS_EXPR, this::visitThisExpr);
 //        setDefaultVisit(this::defaultVisit);
     }
+
     private OllirExprResult visitClassField(JmmNode node, String varRef) {
         StringBuilder computation = new StringBuilder();
         String type = ollirTypes.toOllirType(types.getSyntaxExprType(node));
         var temp = ollirTypes.nextTemp("tmp") + type;
         computation.append(temp).append(SPACE).append(ASSIGN).append(type);
         computation.append(SPACE).append("getfield(");
-        computation.append("this.").append(this.table.getClassName());
-        computation.append(",").append(SPACE).append(varRef).append(")").append(type);
+        computation.append("this").append(",").append(SPACE).append(varRef).append(")").append(type);
         computation.append(END_STMT);
         return new OllirExprResult(temp, computation);
     }
@@ -183,6 +184,15 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
         return new OllirExprResult(code);
     }
 
+    private OllirExprResult visitThisExpr(JmmNode node, Void unused) {
+        Type type = types.getSyntaxExprType(node);
+        String ollirType = ollirTypes.toOllirType(type);
+
+        String code = "this" + ollirType;
+        
+        return new OllirExprResult(code);
+    }
+
     private OllirExprResult visitMethodCall(JmmNode node, Void unused) {
         boolean simpleAssignStatement = node.getParent().getKind().equals(ASSIGN_STMT.toString());
         boolean valueUsed = simpleAssignStatement || !(node.getParent().getParent().getKind().equals(METHOD_DECL.toString()));
@@ -255,11 +265,7 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
         }
         callExpr.append(")").append(returnType);
         // decide where the call expression goes
-        if (simpleAssignStatement) {
-            code = callExpr.toString();
-            return new OllirExprResult(code, computation.toString());
-        }
-        else if (valueUsed) {
+        if (valueUsed) {
             String temp = ollirTypes.nextTemp() + returnType;
             computation.append(temp).append(SPACE).append(ASSIGN).append(returnType).append(SPACE).append(callExpr).append(END_STMT);
             return new OllirExprResult(temp, computation.toString());

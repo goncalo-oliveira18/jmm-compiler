@@ -219,7 +219,7 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
 
         if (isField) {
             // Generate putfield instruction
-            code.append("putfield(this.").append(table.getClassName()).append(", ")
+            code.append("putfield(this").append(", ")
                     .append(varName).append(typeString).append(", ")
                     .append(rhs.getCode()).append(").V").append(END_STMT);
         } else {
