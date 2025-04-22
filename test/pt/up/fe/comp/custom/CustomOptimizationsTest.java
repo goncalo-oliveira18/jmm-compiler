@@ -139,7 +139,28 @@ public class CustomOptimizationsTest {
 
 
 
+    @Test
+    public void regAllocWithIfs() {
 
+        String filename = "reg_alloc/reg_alloc_with_ifs.jmm";
+        int expectedNumReg = 4;
+
+        //OllirResult original = getOllirResult(filename);
+        OllirResult optimized = getOllirResultRegalloc(filename, expectedNumReg);
+
+        int actualNumReg = CpUtils.countRegisters(CpUtils.getMethod(optimized, "func"));
+
+        // Number of registers might change depending on what temporaries are generated, no use comparing with original
+
+        CpUtils.assertTrue("Expected number of locals in 'soManyRegisters' to be equal to " + expectedNumReg + ", is " + actualNumReg,
+                actualNumReg == expectedNumReg,
+                optimized);
+
+
+        var varTable = CpUtils.getMethod(optimized, "func").getVarTable();
+        var aReg = varTable.get("a").getVirtualReg();
+        CpUtils.assertNotEquals("Expected registers of variables 'a' and 'b' to be different", aReg, varTable.get("b").getVirtualReg(), optimized);
+    }
 
 
 }
