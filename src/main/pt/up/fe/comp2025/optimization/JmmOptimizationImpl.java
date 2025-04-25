@@ -206,6 +206,8 @@ public class JmmOptimizationImpl implements JmmOptimization {
                 // check if the getExtra()
 
                 /*
+                if(ollirResult.getConfig().containsKey("extra")){  // TODO: update this for the getExtra the prof talked about
+
                 for(int i = 0; i < numberOfInstructions; i++) {
                     if(outSetsLineList.get(i).isEmpty()) continue;
                     var out = outSetsLineList.get(i).toArray()[0];
@@ -219,10 +221,10 @@ public class JmmOptimizationImpl implements JmmOptimization {
                         }
                     }
                     if(!found_usage){
-                        // Remove the line
+                        // TODO : Actually Remove the line
                     }
                 }
-
+                }
                 */
 
                 // Preventing dead variables
