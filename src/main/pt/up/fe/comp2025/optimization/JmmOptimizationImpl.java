@@ -87,7 +87,7 @@ public class JmmOptimizationImpl implements JmmOptimization {
     }
 
 
-    private JmmSemanticsResult shortCircuitOpt(JmmSemanticsResult semanticsResult) {
+    private OllirResult shortCircuitOpt(OllirResult semanticsResult) {
         // Find all "&&"
         // use the following style:
         /*
@@ -99,8 +99,28 @@ public class JmmOptimizationImpl implements JmmOptimization {
         * FalseLabel: it's false
         * End:
         * */
-        //semanticsResult.getRootNode().getDescendants(IF_ELSE_STMT).get(0).getDescendants(BINARY_EXPR).get(0);
+        //var list_binary_op = semanticsResult.getRootNode().getDescendants(BINARY_EXPR);
         // check if op=&&!!
+
+        var methods = semanticsResult.getOllirClass().getMethods();
+
+        // iterate over each method to update
+        for(var method : methods){
+            var instrs = method.getInstructions(); // instructions
+
+            for(var instruction : instrs){
+                if(instruction.getInstType().toString().equals("ASSIGN")){
+                    // We found a ASSIGNMENT "=" Therefore, we have at least two children!
+                    // Check if the second child is an AND
+                    var operation = instruction.getChildren().get(1);
+                    // here, we need to get info from the operation
+
+                    // here, we have to add lines beforehand with the logic explained above.
+
+                }
+            }
+        }
+
 
 
         return semanticsResult;
@@ -113,7 +133,8 @@ public class JmmOptimizationImpl implements JmmOptimization {
 
 
         // Short Circuit Optimization
-
+        //ollirResult.getOllirClass().buildCFGs();
+        //ollirResult = shortCircuitOpt(ollirResult);
 
         //TODO: Do your OLLIR-based optimizations here
 
@@ -275,7 +296,6 @@ public class JmmOptimizationImpl implements JmmOptimization {
     @Override
     public JmmSemanticsResult optimize(JmmSemanticsResult semanticsResult) {
 
-        //semanticsResult = shortCircuitOpt(semanticsResult);
 
         //TODO: Do your AST-based optimizations here
         var semanticsResultConfig = semanticsResult.getConfig();
