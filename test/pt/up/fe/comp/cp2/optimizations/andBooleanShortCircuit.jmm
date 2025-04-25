@@ -1,0 +1,14 @@
+class ShortCircuit {
+    public int main(int arg){
+      int a;
+      boolean c;
+      boolean d;
+      if(c && d){
+        a = 2;
+      }else{
+        a = 4;
+      }
+      return 0;
+    }
+
+}

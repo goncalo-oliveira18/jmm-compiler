@@ -87,8 +87,33 @@ public class JmmOptimizationImpl implements JmmOptimization {
     }
 
 
+    private JmmSemanticsResult shortCircuitOpt(JmmSemanticsResult semanticsResult) {
+        // Find all "&&"
+        // use the following style:
+        /*
+        * having a && b
+        * if !a: goto FalseLabel
+        * if !b: goto FalseLabel
+        * it's true!!
+        * goto End
+        * FalseLabel: it's false
+        * End:
+        * */
+        //semanticsResult.getRootNode().getDescendants(IF_ELSE_STMT).get(0).getDescendants(BINARY_EXPR).get(0);
+        // check if op=&&!!
+
+
+        return semanticsResult;
+
+    }
+
+
     @Override
     public OllirResult optimize(OllirResult ollirResult) {
+
+
+        // Short Circuit Optimization
+
 
         //TODO: Do your OLLIR-based optimizations here
 
@@ -153,6 +178,9 @@ public class JmmOptimizationImpl implements JmmOptimization {
                 while (changesBetweenInOutSets(inSetsList, outSetsList, inSetsLineList, outSetsLineList));
 
                 // Interference Graph
+
+                // Dead code elimination must go here somewhere.
+                // check if the getExtra()
 
                 // Preventing dead variables
                 for (int i = 0; i < numberOfInstructions; i++) {
@@ -244,6 +272,8 @@ public class JmmOptimizationImpl implements JmmOptimization {
 
     @Override
     public JmmSemanticsResult optimize(JmmSemanticsResult semanticsResult) {
+
+        //semanticsResult = shortCircuitOpt(semanticsResult);
 
         //TODO: Do your AST-based optimizations here
         var semanticsResultConfig = semanticsResult.getConfig();
