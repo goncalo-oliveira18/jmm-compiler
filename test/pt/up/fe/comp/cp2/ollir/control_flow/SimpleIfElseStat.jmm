@@ -4,6 +4,8 @@ class SimpleIfElseStat {
 
     public int func(int a, int b){
 		int result;
+		a = 3;
+		b = 0;
 		
         if(a < b){
           result = a;

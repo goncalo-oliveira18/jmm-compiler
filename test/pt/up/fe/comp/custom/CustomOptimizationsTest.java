@@ -48,10 +48,9 @@ public class CustomOptimizationsTest {
 
         var method = CpUtils.getMethod(optimized, "foo");
 
-        // Expect: a = 10, a = 5 — both should be literal assignments
-        CpUtils.assertLiteralCount("10", method, optimized, 1);
-        CpUtils.assertLiteralCount("5", method, optimized, 1);
-
+        String ollirCode = optimized.getOllirCode();
+        assertTrue("Assigning a to value 10 shoulld be done through putfield", ollirCode.contains("putfield(this, a.i32, 10.i32).V;"), optimized);
+        assertTrue("Assigning a to value 5 shoulld be done through putfield", ollirCode.contains("putfield(this, a.i32, 5.i32).V;"), optimized);
         // Expect: b = 4
         CpUtils.assertLiteralCount("4", method, optimized, 1);
 
@@ -139,7 +138,28 @@ public class CustomOptimizationsTest {
 
 
 
+    @Test
+    public void regAllocWithIfs() {
 
+        String filename = "reg_alloc/reg_alloc_with_ifs.jmm";
+        int expectedNumReg = 4;
+
+        //OllirResult original = getOllirResult(filename);
+        OllirResult optimized = getOllirResultRegalloc(filename, expectedNumReg);
+
+        int actualNumReg = CpUtils.countRegisters(CpUtils.getMethod(optimized, "func"));
+
+        // Number of registers might change depending on what temporaries are generated, no use comparing with original
+
+        CpUtils.assertTrue("Expected number of locals in 'soManyRegisters' to be equal to " + expectedNumReg + ", is " + actualNumReg,
+                actualNumReg == expectedNumReg,
+                optimized);
+
+
+        var varTable = CpUtils.getMethod(optimized, "func").getVarTable();
+        var aReg = varTable.get("a").getVirtualReg();
+        CpUtils.assertNotEquals("Expected registers of variables 'a' and 'b' to be different", aReg, varTable.get("b").getVirtualReg(), optimized);
+    }
 
 
 }

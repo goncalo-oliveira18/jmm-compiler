@@ -1,8 +1,8 @@
 class HelloWorld {
     int a;
-    int b;
 
     int foo(){
+        int b;
         int c;
         int d;
         a = 10;

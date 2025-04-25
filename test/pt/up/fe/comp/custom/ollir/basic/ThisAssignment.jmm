@@ -1,0 +1,9 @@
+import C;
+class A extends C{
+    int foo(){
+        C c;
+        c = new C();
+        c = this;
+        return 0;
+    }
+}

@@ -121,6 +121,8 @@ public class JmmOptimizationImpl implements JmmOptimization {
         if (ollirResult.getConfig().get("registerAllocation") != null && !ollirResult.getConfig().get("registerAllocation").equals("-1")) {
             System.out.println("Optimizing " + ollirResult.getConfig().get("registerAllocation"));
 
+            ollirResult.getOllirClass().buildCFGs();
+
             for (var method : ollirResult.getOllirClass().getMethods()) {
 
                 // Liveness Analysis
@@ -163,8 +165,8 @@ public class JmmOptimizationImpl implements JmmOptimization {
                         HashSet<String> useSet = useSets.get(i);
 
                         // Calculate new live OUT
-                        if (i != numberOfInstructions - 1) {
-                            outSetsList.get(i).addAll(inSetsList.get(i+1));
+                        for (var succ : instructions.get(i).getSuccessors()) {
+                            if (succ.getId() != 0) outSetsList.get(i).addAll(inSetsList.get(succ.getId() - 1));
                         }
 
                         // Calculate new live IN

@@ -1,0 +1,19 @@
+class SimpleIfElseStat {
+
+    public int func(int a, int b){
+		int result;
+		int c;
+		int d;
+
+        if(a < b){
+          c = 3;
+          result = c;
+        } else {
+		  d = 5;
+		  result = d;
+        }
+
+        return result;
+    }
+
+}
