@@ -16,10 +16,7 @@ import pt.up.fe.comp2025.CompilerConfig;
 import pt.up.fe.comp2025.ast.Kind;
 import pt.up.fe.comp2025.ast.TypeUtils;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.HashSet;
+import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -112,10 +109,13 @@ public class JmmOptimizationImpl implements JmmOptimization {
                 if(instruction.getInstType().toString().equals("ASSIGN")){
                     // We found a ASSIGNMENT "=" Therefore, we have at least two children!
                     // Check if the second child is an AND
-                    var operation = instruction.getChildren().get(1);
-                    // here, we need to get info from the operation
+                    if(instruction.toString().contains("ANDB")){
+                        var operation = instruction.getChildren().get(1);
+                        // here, we need to get info from the operation
 
-                    // here, we have to add lines beforehand with the logic explained above.
+                        // here, we have to add lines beforehand with the logic explained above.
+
+                    }
 
                 }
             }
@@ -204,6 +204,26 @@ public class JmmOptimizationImpl implements JmmOptimization {
 
                 // Dead code elimination must go here somewhere.
                 // check if the getExtra()
+
+                /*
+                for(int i = 0; i < numberOfInstructions; i++) {
+                    if(outSetsLineList.get(i).isEmpty()) continue;
+                    var out = outSetsLineList.get(i).toArray()[0];
+                    boolean found_usage = false;
+                    for(int j = i+1; j < numberOfInstructions; j++) {
+                        for(var ins : inSetsLineList.get(j)){
+                            if(ins.equals(out)){
+                                found_usage = true;
+                                continue;
+                            };
+                        }
+                    }
+                    if(!found_usage){
+                        // Remove the line
+                    }
+                }
+
+                */
 
                 // Preventing dead variables
                 for (int i = 0; i < numberOfInstructions; i++) {
