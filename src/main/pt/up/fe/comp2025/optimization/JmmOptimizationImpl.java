@@ -187,7 +187,10 @@ public class JmmOptimizationImpl implements JmmOptimization {
 
             ollirResult.getOllirClass().buildCFGs();
 
-            for (var method : ollirResult.getOllirClass().getMethods()) {
+            int methodIterator = 0;
+            while (methodIterator < ollirResult.getOllirClass().getMethods().size()) {
+            //for (var method : ollirResult.getOllirClass().getMethods()) {
+                var method = ollirResult.getOllirClass().getMethods().get(methodIterator);
 
                 // Liveness Analysis
 
@@ -349,13 +352,20 @@ public class JmmOptimizationImpl implements JmmOptimization {
 
                 // Delete dead code from ollir result
 
-                // TODO: pode ser interessante correr 2 vezes para eliminar possiveis temps que só servem para valores temporários que não servem depois para nada
-
                 if (deadCodeEliminationOpt) {
-                    List<Report> saveReports = ollirResult.getReports();
-                    ollirResult = new OllirResult(removeInstructions(ollirResult.getOllirCode(), method.getMethodName(), instructionsToDeleteIndexes), ollirResult.getConfig());
-                    SpecsCollections.concat(ollirResult.getReports(), saveReports);
+                    if (!instructionsToDeleteIndexes.isEmpty()) {
+                        List<Report> saveReports = ollirResult.getReports();
+                        ollirResult = new OllirResult(removeInstructions(ollirResult.getOllirCode(), method.getMethodName(), instructionsToDeleteIndexes), ollirResult.getConfig());
+                        SpecsCollections.concat(ollirResult.getReports(), saveReports);
+
+                        // these continue is to not reach the instruction "methodIterator++;"
+                        // can happen that there is some code that only appears to do useful things because of the code that is already eliminated
+                        // it will run the algorithm again to check if now there is some other code that can be eliminated
+                        continue;
+                    }
                 }
+
+                methodIterator++;
             }
         }
 
