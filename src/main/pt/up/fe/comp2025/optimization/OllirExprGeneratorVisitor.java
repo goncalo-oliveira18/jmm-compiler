@@ -173,15 +173,15 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
         var lhs = visit(node.getChild(0));
         var rhs = visit(node.getChild(1));
 
-        code = ollirTypes.nextTemp() + ".bool ";
+        code = ollirTypes.nextTemp() + ".bool";
 
         computation.append(lhs.getComputation());
         computation.append("if(").append(lhs.getCode()).append(") goto sc_then").append(shortCircuitCount).append(END_STMT);
-        computation.append(code).append(":=.bool 0.bool;\ngoto sc_endif").append(shortCircuitCount).append(END_STMT);
+        computation.append(code).append(" :=.bool 0.bool;\ngoto sc_endif").append(shortCircuitCount).append(END_STMT);
 
         computation.append("\nsc_then").append(shortCircuitCount).append(":\n");
         computation.append(rhs.getComputation());
-        computation.append(code).append(":=.bool ").append(rhs.getCode()).append(END_STMT);
+        computation.append(code).append(" :=.bool ").append(rhs.getCode()).append(END_STMT);
 
         computation.append("\nsc_endif").append(shortCircuitCount).append(":\n");
 

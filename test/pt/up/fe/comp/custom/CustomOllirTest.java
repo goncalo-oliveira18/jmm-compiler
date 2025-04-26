@@ -359,4 +359,13 @@ public class CustomOllirTest {
 
         var method = CpUtils.getMethod(result, "foo");
     }
+
+    @Test
+    public void shortCircuitTest() {
+        var ollirResult = getOllirResult("arithmetic/ShortCircuitIf.jmm");
+        var method = CpUtils.getMethod(ollirResult, "main");
+        var numBranches = CpUtils.getInstructions(CondBranchInstruction.class, method).size();
+
+        CpUtils.assertTrue("Expected at least 2 branches, found " + numBranches, numBranches >= 2, ollirResult);
+    }
 }

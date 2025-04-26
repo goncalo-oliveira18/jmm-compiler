@@ -1,0 +1,15 @@
+import io;
+
+class Arithmetic_and {
+    public static void main(String[] args) {
+        boolean b;
+        boolean c;
+
+        if(b && c) {
+            io.print(1);
+        } else {
+            io.print(0);
+        }
+
+    }
+}
