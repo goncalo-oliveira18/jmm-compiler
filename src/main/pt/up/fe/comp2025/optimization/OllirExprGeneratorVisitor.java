@@ -28,6 +28,8 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
     private final TypeUtils types;
     private final OptUtils ollirTypes;
 
+    private int IndexShortCircuitCount = 0;
+
 
     public OllirExprGeneratorVisitor(SymbolTable table) {
         this.table = table;
@@ -81,6 +83,7 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
         computation.append(END_STMT);
         return new OllirExprResult(temp, computation);
     }
+
     private OllirExprResult visitNewObjectExpr(JmmNode node, Void unused) {
         StringBuilder computation = new StringBuilder();
         var objectType = node.get("name");
@@ -95,6 +98,7 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
 
         return new OllirExprResult(temp, computation);
     }
+
     private OllirExprResult visitArrayAccessExpr(JmmNode node, Void unused) {
         var variable = visit(node.getChild(0));
         var expr = visit(node.getChild(1));
@@ -110,6 +114,7 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
 
         return new OllirExprResult(tmp, computation);
     }
+
     private OllirExprResult visitLengthExpr(JmmNode node, Void unused) {
         String tmp = ollirTypes.nextTemp("tmp") + ".i32";
         var expr = visit(node.getChild(0));
@@ -122,6 +127,7 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
 
         return new OllirExprResult(tmp, computation);
     }
+
     private OllirExprResult visitNewIntArrayExpr(JmmNode node, Void unused) {
         String tmp = ollirTypes.nextTemp("tmp") + ".array.i32";
         var expr = visit(node.getChild(0));
@@ -157,7 +163,35 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
         return this.visit(node.getChild(0));
     }
 
+    private OllirExprResult visitShortCircuitExpr(JmmNode node, Void unused) {
+        int shortCircuitCount = this.IndexShortCircuitCount;
+        this.IndexShortCircuitCount++;
+
+        StringBuilder computation = new StringBuilder();
+        String code;
+
+        var lhs = visit(node.getChild(0));
+        var rhs = visit(node.getChild(1));
+
+        code = ollirTypes.nextTemp() + ".bool ";
+
+        computation.append(lhs.getComputation());
+        computation.append("if(").append(lhs.getCode()).append(") goto sc_then").append(shortCircuitCount).append(END_STMT);
+        computation.append(code).append(":=.bool 0.bool;\ngoto sc_endif").append(shortCircuitCount).append(END_STMT);
+
+        computation.append("\nsc_then").append(shortCircuitCount).append(":\n");
+        computation.append(rhs.getComputation());
+        computation.append(code).append(":=.bool ").append(rhs.getCode()).append(END_STMT);
+
+        computation.append("\nsc_endif").append(shortCircuitCount).append(":\n");
+
+        return new OllirExprResult(code, computation);
+    }
+
     private OllirExprResult visitBinExpr(JmmNode node, Void unused) {
+        var operator = node.get("op");
+        // if the operator is "&&" we need to do a different visit from others binary expressions
+        if (operator.equals("&&")) return visitShortCircuitExpr(node, unused);
 
         var lhs = visit(node.getChild(0));
         var rhs = visit(node.getChild(1));

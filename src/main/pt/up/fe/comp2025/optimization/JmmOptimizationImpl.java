@@ -123,58 +123,8 @@ public class JmmOptimizationImpl implements JmmOptimization {
         return result.toString();
     }
 
-
-    private OllirResult shortCircuitOpt(OllirResult semanticsResult) {
-        // Find all "&&"
-        // use the following style:
-        /*
-        * having a && b
-        * if !a: goto FalseLabel
-        * if !b: goto FalseLabel
-        * it's true!!
-        * goto End
-        * FalseLabel: it's false
-        * End:
-        * */
-        //var list_binary_op = semanticsResult.getRootNode().getDescendants(BINARY_EXPR);
-        // check if op=&&!!
-
-        var methods = semanticsResult.getOllirClass().getMethods();
-
-        // iterate over each method to update
-        for(var method : methods){
-            var instrs = method.getInstructions(); // instructions
-
-            for(var instruction : instrs){
-                if(instruction.getInstType().toString().equals("ASSIGN")){
-                    // We found a ASSIGNMENT "=" Therefore, we have at least two children!
-                    // Check if the second child is an AND
-                    if(instruction.toString().contains("ANDB")){
-                        var operation = instruction.getChildren().get(1);
-                        // here, we need to get info from the operation
-
-                        // here, we have to add lines beforehand with the logic explained above.
-
-                    }
-
-                }
-            }
-        }
-
-
-
-        return semanticsResult;
-
-    }
-
-
     @Override
     public OllirResult optimize(OllirResult ollirResult) {
-
-
-        // Short Circuit Optimization
-        //ollirResult.getOllirClass().buildCFGs();
-        //ollirResult = shortCircuitOpt(ollirResult);
 
         //TODO: Do your OLLIR-based optimizations here
 
@@ -189,7 +139,6 @@ public class JmmOptimizationImpl implements JmmOptimization {
 
             int methodIterator = 0;
             while (methodIterator < ollirResult.getOllirClass().getMethods().size()) {
-            //for (var method : ollirResult.getOllirClass().getMethods()) {
                 var method = ollirResult.getOllirClass().getMethods().get(methodIterator);
 
                 // Liveness Analysis
