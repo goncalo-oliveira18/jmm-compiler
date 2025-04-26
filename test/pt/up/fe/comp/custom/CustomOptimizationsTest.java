@@ -173,9 +173,11 @@ public class CustomOptimizationsTest {
 
         String filename = "dead_code/DeadCode.jmm";
 
-        OllirResult original = getOllirResult(filename);
+        //OllirResult original = getOllirResult(filename);
         OllirResult optimized = getOllirResultDeadCode(filename);
 
-        System.out.println("Bom dia");
+        var method = CpUtils.getMethod(optimized, "soManyDumbOperations");
+
+        CpUtils.assertEquals("More instructions than expected", method.getInstructions().size(), 1, optimized);
     }
 }
