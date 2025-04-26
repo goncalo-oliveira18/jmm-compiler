@@ -144,7 +144,7 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
 
     private OllirExprResult visitBooleanLit(JmmNode jmmNode, Void unused) {
         String ollirBoolType = ollirTypes.toOllirType(jmmNode.getObject("type", Type.class));
-        if(Objects.equals(jmmNode.get("value"), "False") || Objects.equals(jmmNode.get("value"), "0")) {
+        if(Objects.equals(jmmNode.get("value"), "false") || Objects.equals(jmmNode.get("value"), "0")) {
             return new OllirExprResult("0" + ollirBoolType);
         }else{
             return new OllirExprResult("1" + ollirBoolType);
