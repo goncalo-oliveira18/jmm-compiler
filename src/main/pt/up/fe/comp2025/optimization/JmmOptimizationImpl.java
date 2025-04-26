@@ -84,6 +84,43 @@ public class JmmOptimizationImpl implements JmmOptimization {
         return useSet;
     }
 
+    private String removeInstructions(String code, String methodName, HashSet<Integer> instructionNumbers) {
+        String[] lines = code.split("\n");
+        StringBuilder result = new StringBuilder();
+
+        boolean inMethod = false;
+        int nonEmptyLineCount = 0;
+
+        for (int i = 0; i < lines.length; i++) {
+            String line = lines[i];
+            String trimmedLine = line.trim();
+
+            if (!inMethod) {
+                // Check if we are already inside the method
+                if (trimmedLine.startsWith(".method") && trimmedLine.contains(" " + methodName + "(")) {
+                    inMethod = true;
+                }
+                result.append(line).append("\n");
+            } else {
+                // We are already inside the method
+                if (trimmedLine.startsWith("}")) {
+                    inMethod = false;
+                    result.append(line).append("\n");
+                } else {
+                    if (!trimmedLine.isEmpty()) {
+                        nonEmptyLineCount++;
+                        if (instructionNumbers.contains(nonEmptyLineCount)) {
+                            continue;
+                        }
+                    }
+                    result.append(line).append("\n");
+                }
+            }
+        }
+
+        return result.toString();
+    }
+
 
     private OllirResult shortCircuitOpt(OllirResult semanticsResult) {
         // Find all "&&"
@@ -164,6 +201,7 @@ public class JmmOptimizationImpl implements JmmOptimization {
                 int numberOfInstructions = instructions.size();
 
                 ArrayList<Instruction> instructionsToDelete = new ArrayList<>();
+                HashSet<Integer> instructionsToDeleteIndexes = new HashSet<>();
 
                 for (int i = 0; i < numberOfInstructions; i++) {
                     // Initialize in and out sets
@@ -214,7 +252,9 @@ public class JmmOptimizationImpl implements JmmOptimization {
 
                         String def = defs.get(i);
                         if (!outSetsList.get(i).contains(def)) {
+                            // TODO: Isto eventualmente é para eliminar porque vou correr o parse to ollir code instead
                             instructionsToDelete.add(instructions.get(i));
+                            instructionsToDeleteIndexes.add(i);
                         }
                     }
                 }
@@ -310,10 +350,18 @@ public class JmmOptimizationImpl implements JmmOptimization {
 
                 // Delete dead code from ollir result
 
+                // TODO: Aqui em vez de ser isto recolhe-se só os ids das instruções, manda se para a função que estou a criar e ela elimina todos de uma vez
+                // TODO: No final é preciso correr a função de parse outra vez para atualizar a ollir class (não sei se isto não é feito na cena dos testes logo -> tenho de checkar depois no fim)
+                // TODO: pode ser interessante correr 2 vezes para eliminar possiveis temps que só servem para valores temporários que não servem depois para nada
+
                 if (deadCodeEliminationOpt) {
                     for (var instruction : instructionsToDelete) {
                         instructions.remove(instruction);
                     }
+                    // TODO: accho que desta maneira já corre o parse automaticamente e posso mandar o que está em cima com os porcos
+                    // TODO: mas manda os reports embora, não parece fixe -> talvez não interesse muito porque para chegar aqui não pode ter reports né?
+                    ollirResult = new OllirResult(removeInstructions(ollirResult.getOllirCode(), method.getMethodName(), instructionsToDeleteIndexes), ollirResult.getConfig());
+                    //removeInstructions(ollirResult.getOllirCode(), method.getMethodName(), instructionsToDeleteIndexes);
                 }
             }
         }
