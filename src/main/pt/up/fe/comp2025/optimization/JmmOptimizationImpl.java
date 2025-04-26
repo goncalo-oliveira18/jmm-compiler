@@ -108,10 +108,11 @@ public class JmmOptimizationImpl implements JmmOptimization {
                     result.append(line).append("\n");
                 } else {
                     if (!trimmedLine.isEmpty()) {
-                        nonEmptyLineCount++;
                         if (instructionNumbers.contains(nonEmptyLineCount)) {
+                            nonEmptyLineCount++;
                             continue;
                         }
+                        nonEmptyLineCount++;
                     }
                     result.append(line).append("\n");
                 }
@@ -355,12 +356,16 @@ public class JmmOptimizationImpl implements JmmOptimization {
                 // TODO: pode ser interessante correr 2 vezes para eliminar possiveis temps que só servem para valores temporários que não servem depois para nada
 
                 if (deadCodeEliminationOpt) {
+                    System.out.println("Instructions to delete:");
+                    System.out.println(instructionsToDeleteIndexes);
+
                     for (var instruction : instructionsToDelete) {
                         instructions.remove(instruction);
                     }
                     // TODO: accho que desta maneira já corre o parse automaticamente e posso mandar o que está em cima com os porcos
                     // TODO: mas manda os reports embora, não parece fixe -> talvez não interesse muito porque para chegar aqui não pode ter reports né?
                     ollirResult = new OllirResult(removeInstructions(ollirResult.getOllirCode(), method.getMethodName(), instructionsToDeleteIndexes), ollirResult.getConfig());
+                    System.out.println("boas");
                     //removeInstructions(ollirResult.getOllirCode(), method.getMethodName(), instructionsToDeleteIndexes);
                 }
             }
