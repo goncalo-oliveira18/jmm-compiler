@@ -16,6 +16,7 @@ import pt.up.fe.comp2025.CompilerConfig;
 import pt.up.fe.comp2025.ConfigOptions;
 import pt.up.fe.comp2025.ast.Kind;
 import pt.up.fe.comp2025.ast.TypeUtils;
+import pt.up.fe.specs.util.SpecsCollections;
 
 import java.util.*;
 import java.util.regex.Matcher;
@@ -201,7 +202,6 @@ public class JmmOptimizationImpl implements JmmOptimization {
                 ArrayList<Instruction> instructions = method.getInstructions();
                 int numberOfInstructions = instructions.size();
 
-                ArrayList<Instruction> instructionsToDelete = new ArrayList<>();
                 HashSet<Integer> instructionsToDeleteIndexes = new HashSet<>();
 
                 for (int i = 0; i < numberOfInstructions; i++) {
@@ -253,8 +253,6 @@ public class JmmOptimizationImpl implements JmmOptimization {
 
                         String def = defs.get(i);
                         if (!outSetsList.get(i).contains(def)) {
-                            // TODO: Isto eventualmente é para eliminar porque vou correr o parse to ollir code instead
-                            instructionsToDelete.add(instructions.get(i));
                             instructionsToDeleteIndexes.add(i);
                         }
                     }
@@ -351,22 +349,12 @@ public class JmmOptimizationImpl implements JmmOptimization {
 
                 // Delete dead code from ollir result
 
-                // TODO: Aqui em vez de ser isto recolhe-se só os ids das instruções, manda se para a função que estou a criar e ela elimina todos de uma vez
-                // TODO: No final é preciso correr a função de parse outra vez para atualizar a ollir class (não sei se isto não é feito na cena dos testes logo -> tenho de checkar depois no fim)
                 // TODO: pode ser interessante correr 2 vezes para eliminar possiveis temps que só servem para valores temporários que não servem depois para nada
 
                 if (deadCodeEliminationOpt) {
-                    System.out.println("Instructions to delete:");
-                    System.out.println(instructionsToDeleteIndexes);
-
-                    for (var instruction : instructionsToDelete) {
-                        instructions.remove(instruction);
-                    }
-                    // TODO: accho que desta maneira já corre o parse automaticamente e posso mandar o que está em cima com os porcos
-                    // TODO: mas manda os reports embora, não parece fixe -> talvez não interesse muito porque para chegar aqui não pode ter reports né?
+                    List<Report> saveReports = ollirResult.getReports();
                     ollirResult = new OllirResult(removeInstructions(ollirResult.getOllirCode(), method.getMethodName(), instructionsToDeleteIndexes), ollirResult.getConfig());
-                    System.out.println("boas");
-                    //removeInstructions(ollirResult.getOllirCode(), method.getMethodName(), instructionsToDeleteIndexes);
+                    SpecsCollections.concat(ollirResult.getReports(), saveReports);
                 }
             }
         }
