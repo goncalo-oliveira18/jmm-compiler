@@ -1,0 +1,15 @@
+class DeadCode {
+    public int soManyDumbOperations(int arg){
+       int a;
+       int b;
+       int c;
+
+       a = b + c;
+
+       a = 0;
+       b = 1;
+       c = 2;
+
+       return 0;
+    }
+}

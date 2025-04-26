@@ -13,6 +13,7 @@ import pt.up.fe.comp.jmm.ollir.OllirResult;
 import pt.up.fe.comp.jmm.report.Report;
 import pt.up.fe.comp.jmm.report.Stage;
 import pt.up.fe.comp2025.CompilerConfig;
+import pt.up.fe.comp2025.ConfigOptions;
 import pt.up.fe.comp2025.ast.Kind;
 import pt.up.fe.comp2025.ast.TypeUtils;
 
@@ -138,8 +139,11 @@ public class JmmOptimizationImpl implements JmmOptimization {
 
         //TODO: Do your OLLIR-based optimizations here
 
+        boolean regAllocOpt = ollirResult.getConfig().get("registerAllocation") != null && !ollirResult.getConfig().get("registerAllocation").equals("-1");
+        boolean deadCodeEliminationOpt = ollirResult.getConfig().get("extra") != null;
+
         // Register Allocation Optimization
-        if (ollirResult.getConfig().get("registerAllocation") != null && !ollirResult.getConfig().get("registerAllocation").equals("-1")) {
+        if (regAllocOpt || deadCodeEliminationOpt) {
             System.out.println("Optimizing " + ollirResult.getConfig().get("registerAllocation"));
 
             ollirResult.getOllirClass().buildCFGs();
@@ -158,6 +162,8 @@ public class JmmOptimizationImpl implements JmmOptimization {
 
                 ArrayList<Instruction> instructions = method.getInstructions();
                 int numberOfInstructions = instructions.size();
+
+                ArrayList<Instruction> instructionsToDelete = new ArrayList<>();
 
                 for (int i = 0; i < numberOfInstructions; i++) {
                     // Initialize in and out sets
@@ -200,113 +206,114 @@ public class JmmOptimizationImpl implements JmmOptimization {
                 }
                 while (changesBetweenInOutSets(inSetsList, outSetsList, inSetsLineList, outSetsLineList));
 
-                // Interference Graph
+                // Dead code elimination - check if a given instruction is useful or not. If not the instruction will be deleted in the end
 
-                // Dead code elimination must go here somewhere.
-                // check if the getExtra()
+                if (deadCodeEliminationOpt) {
+                    for (int i = 0; i < numberOfInstructions; i++) {
+                        if (defs.get(i) == null) continue;
 
-                /*
-                if(ollirResult.getConfig().containsKey("extra")){  // TODO: update this for the getExtra the prof talked about
-
-                for(int i = 0; i < numberOfInstructions; i++) {
-                    if(outSetsLineList.get(i).isEmpty()) continue;
-                    var out = outSetsLineList.get(i).toArray()[0];
-                    boolean found_usage = false;
-                    for(int j = i+1; j < numberOfInstructions; j++) {
-                        for(var ins : inSetsLineList.get(j)){
-                            if(ins.equals(out)){
-                                found_usage = true;
-                                continue;
-                            };
+                        String def = defs.get(i);
+                        if (!outSetsList.get(i).contains(def)) {
+                            instructionsToDelete.add(instructions.get(i));
                         }
                     }
-                    if(!found_usage){
-                        // TODO : Actually Remove the line
+                }
+
+                // Goes inside only if we are doing regAllocOpt
+                if (regAllocOpt) {
+
+                    // Interference Graph
+
+                    // Preventing dead variables
+                    for (int i = 0; i < numberOfInstructions; i++) {
+                        outSetsLineList.get(i).add(defs.get(i));
                     }
-                }
-                }
-                */
 
-                // Preventing dead variables
-                for (int i = 0; i < numberOfInstructions; i++) {
-                    outSetsLineList.get(i).add(defs.get(i));
-                }
+                    // Creating the graph
+                    HashMap<String, HashSet<String>> graph = new HashMap<>();
+                    var methodVars = method.getVarTable();
 
-                // Creating the graph
-                HashMap<String, HashSet<String>> graph = new HashMap<>();
-                var methodVars = method.getVarTable();
-
-                for (String varName : methodVars.keySet()) {
-                    if (methodVars.get(varName).toString().startsWith("LOCAL") && !methodVars.get(varName).toString().startsWith("LOCAL THIS(this)")) {
-                        graph.put(varName, new HashSet<>());
+                    for (String varName : methodVars.keySet()) {
+                        if (methodVars.get(varName).toString().startsWith("LOCAL") && !methodVars.get(varName).toString().startsWith("LOCAL THIS(this)")) {
+                            graph.put(varName, new HashSet<>());
+                        }
                     }
-                }
 
-                // Finding all interferences and put them as edges in graph
-                for (int i = 0; i < numberOfInstructions; i++) {
-                    HashSet<String> inSet  = inSetsList.get(i);
-                    HashSet<String> outSet = outSetsList.get(i);
+                    // Finding all interferences and put them as edges in graph
+                    for (int i = 0; i < numberOfInstructions; i++) {
+                        HashSet<String> inSet = inSetsList.get(i);
+                        HashSet<String> outSet = outSetsList.get(i);
+
+                        for (String varName : graph.keySet()) {
+                            if (inSet.contains(varName)) {
+                                for (String otherVar : inSet) {
+                                    if (!otherVar.equals(varName) && graph.containsKey(otherVar)) {
+                                        graph.get(varName).add(otherVar);
+                                    }
+                                }
+                            }
+
+                            if (outSet.contains(varName)) {
+                                for (String otherVar : outSet) {
+                                    if (!otherVar.equals(varName) && graph.containsKey(otherVar)) {
+                                        graph.get(varName).add(otherVar);
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Graph Coloring
+
+                    int firstFreeRegister = methodVars.size() - graph.size();
+                    int nextReg = firstFreeRegister;
+                    HashMap<String, Integer> registers = new HashMap<>();
 
                     for (String varName : graph.keySet()) {
-                        if (inSet.contains(varName)) {
-                            for (String otherVar : inSet) {
-                                if (!otherVar.equals(varName) && graph.containsKey(otherVar)) {
-                                    graph.get(varName).add(otherVar);
-                                }
+                        HashSet<Integer> conflicts = new HashSet<>();
+
+                        for (String edge : graph.get(varName)) {
+                            if (registers.containsKey(edge)) {
+                                conflicts.add(registers.get(edge));
                             }
                         }
 
-                        if (outSet.contains(varName)) {
-                            for (String otherVar : outSet) {
-                                if (!otherVar.equals(varName) && graph.containsKey(otherVar)) {
-                                    graph.get(varName).add(otherVar);
-                                }
+                        boolean allocated = false;
+                        int possibleRegister = firstFreeRegister;
+
+                        while (possibleRegister <= nextReg) {
+                            if (!conflicts.contains(possibleRegister)) {
+                                registers.put(varName, possibleRegister);
+                                allocated = true;
+                                break;
                             }
+                            possibleRegister++;
                         }
-                    }
-                }
 
-                // Graph Coloring
-
-                int firstFreeRegister = methodVars.size() - graph.size();
-                int nextReg = firstFreeRegister;
-                HashMap<String, Integer> registers = new HashMap<>();
-
-                for (String varName : graph.keySet()) {
-                    HashSet<Integer> conflicts = new HashSet<>();
-
-                    for (String edge : graph.get(varName)) {
-                        if (registers.containsKey(edge)) {
-                            conflicts.add(registers.get(edge));
+                        if (!allocated) {
+                            registers.put(varName, ++nextReg);
                         }
                     }
 
-                    boolean allocated = false;
-                    int possibleRegister = firstFreeRegister;
+                    // Update Registers
 
-                    while (possibleRegister <= nextReg) {
-                        if (!conflicts.contains(possibleRegister)) {
-                            registers.put(varName, possibleRegister);
-                            allocated = true;
-                            break;
-                        }
-                        possibleRegister++;
+                    for (var varName : registers.keySet()) {
+                        methodVars.get(varName).setVirtualReg(registers.get(varName));
                     }
 
-                    if (!allocated) {
-                        registers.put(varName, ++nextReg);
+                    int maxAllowedNumberOfRegisters = Integer.parseInt(ollirResult.getConfig().get("registerAllocation"));
+                    if (maxAllowedNumberOfRegisters != 0 && maxAllowedNumberOfRegisters < nextReg) {
+                        ollirResult.getReports().add(Report.newError(Stage.OPTIMIZATION, -1, -1, "Not enough registers to store every variable. The minimum required would be " + nextReg + " registers.", new RuntimeException()));
                     }
+
                 }
 
-                // Update Registers
+                // Delete dead code from ollir result
 
-                for (var varName : registers.keySet()) {
-                    methodVars.get(varName).setVirtualReg(registers.get(varName));
-                }
-
-                int maxAllowedNumberOfRegisters = Integer.parseInt(ollirResult.getConfig().get("registerAllocation"));
-                if (maxAllowedNumberOfRegisters != 0 && maxAllowedNumberOfRegisters < nextReg) {
-                    ollirResult.getReports().add(Report.newError(Stage.OPTIMIZATION, -1,-1, "Not enough registers to store every variable. The minimum required would be " + nextReg + " registers.",new RuntimeException()));
+                if (deadCodeEliminationOpt) {
+                    for (var instruction : instructionsToDelete) {
+                        instructions.remove(instruction);
+                    }
                 }
             }
         }

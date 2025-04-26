@@ -35,6 +35,13 @@ public class CustomOptimizationsTest {
         return CpUtils.getOllirResult(SpecsIo.getResource(BASE_PATH + filename), config, true);
     }
 
+    static OllirResult getOllirResultDeadCode(String filename) {
+        Map<String, String> config = new HashMap<>();
+        config.put("extra", "DeadCode");
+
+        return CpUtils.getOllirResult(SpecsIo.getResource(BASE_PATH + filename), config, true);
+    }
+
     @Test
     public void partialConstPropInLoop() {
 
@@ -161,5 +168,14 @@ public class CustomOptimizationsTest {
         CpUtils.assertNotEquals("Expected registers of variables 'a' and 'b' to be different", aReg, varTable.get("b").getVirtualReg(), optimized);
     }
 
+    @Test
+    public void deadCodeEliminationTest() {
 
+        String filename = "dead_code/DeadCode.jmm";
+
+        //OllirResult original = getOllirResult(filename);
+        OllirResult optimized = getOllirResultDeadCode(filename);
+
+        System.out.println("Bom dia");
+    }
 }
