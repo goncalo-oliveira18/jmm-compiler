@@ -223,11 +223,10 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
         var id = node.get("name");
         Type type = types.getSyntaxExprType(node);
         String ollirType = ollirTypes.toOllirType(type);
+        String code = id + ollirType;
 
         // Check if the variable is a class field
-        boolean isField = table.getFields().stream().anyMatch(field -> field.getName().equals(id));
-        String code = id + ollirType;
-        if (isField) {
+        if(node.hasAttribute("isField")){
             // Generate the getfield instruction
             return visitClassField(node, code);
         }

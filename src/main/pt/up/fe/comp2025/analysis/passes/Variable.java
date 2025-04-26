@@ -66,6 +66,7 @@ public class Variable extends AnalysisVisitor {
                         null)
                 );
             }
+            varRefExpr.put("isField", "true");
 
             return null;
         }
