@@ -42,6 +42,13 @@ public class CustomOptimizationsTest {
         return CpUtils.getOllirResult(SpecsIo.getResource(BASE_PATH + filename), config, true);
     }
 
+    static OllirResult getOllirResultDeadIfsWhiles(String filename) {
+        Map<String, String> config = new HashMap<>();
+        config.put("extra", "DeadIfsWhiles");
+
+        return CpUtils.getOllirResult(SpecsIo.getResource(BASE_PATH + filename), config, true);
+    }
+
     @Test
     public void partialConstPropInLoop() {
 
@@ -179,5 +186,14 @@ public class CustomOptimizationsTest {
         var method = CpUtils.getMethod(optimized, "soManyDumbOperations");
 
         CpUtils.assertEquals("More instructions than expected", method.getInstructions().size(), 1, optimized);
+    }
+
+    @Test
+    public void deadIfsEliminationTest(){
+        String filename = "dead_code/DeadIfs.jmm";
+
+        //OllirResult original = getOllirResult(filename);
+        OllirResult optimized = getOllirResultDeadIfsWhiles(filename);
+
     }
 }
