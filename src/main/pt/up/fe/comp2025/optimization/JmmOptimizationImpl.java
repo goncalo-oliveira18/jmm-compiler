@@ -26,6 +26,7 @@ import static pt.up.fe.comp2025.ast.Kind.*;
 
 public class JmmOptimizationImpl implements JmmOptimization {
     Pattern varNamePattern = Pattern.compile("Operand: ([a-zA-Z_][a-zA-Z0-9_]*)\\.");
+    Pattern tagsPattern = Pattern.compile("^\\s*\\w+:$");
 
     @Override
     public OllirResult toOllir(JmmSemanticsResult semanticsResult) {
@@ -85,12 +86,12 @@ public class JmmOptimizationImpl implements JmmOptimization {
         return useSet;
     }
 
-    private String removeInstructions(String code, String methodName, HashSet<Integer> instructionNumbers) {
+    private String removeInstructions(String code, String methodName, HashSet<Integer> instructionsToDeleteNumbers) {
         String[] lines = code.split("\n");
         StringBuilder result = new StringBuilder();
 
         boolean inMethod = false;
-        int nonEmptyLineCount = 0;
+        int instructionNumber = 0;
 
         for (int i = 0; i < lines.length; i++) {
             String line = lines[i];
@@ -108,12 +109,13 @@ public class JmmOptimizationImpl implements JmmOptimization {
                     inMethod = false;
                     result.append(line).append("\n");
                 } else {
-                    if (!trimmedLine.isEmpty()) {
-                        if (instructionNumbers.contains(nonEmptyLineCount)) {
-                            nonEmptyLineCount++;
+                    Matcher matcher = tagsPattern.matcher(trimmedLine);
+                    if (!trimmedLine.isEmpty() && !matcher.find()) {
+                        if (instructionsToDeleteNumbers.contains(instructionNumber)) {
+                            instructionNumber++;
                             continue;
                         }
-                        nonEmptyLineCount++;
+                        instructionNumber++;
                     }
                     result.append(line).append("\n");
                 }

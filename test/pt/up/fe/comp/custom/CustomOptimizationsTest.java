@@ -194,6 +194,6 @@ public class CustomOptimizationsTest {
 
         //OllirResult original = getOllirResult(filename);
         OllirResult optimized = getOllirResultDeadIfsWhiles(filename);
-
+        System.out.println(optimized.getOllirCode());
     }
 }
