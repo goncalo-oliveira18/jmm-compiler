@@ -220,6 +220,7 @@ public class JmmOptimizationImpl implements JmmOptimization {
                         List<Report> saveReports = ollirResult.getReports();
                         ollirResult = new OllirResult(removeInstructions(ollirResult.getOllirCode(), method.getMethodName(), instructionsToDeleteIndexes), ollirResult.getConfig());
                         SpecsCollections.concat(ollirResult.getReports(), saveReports);
+                        ollirResult.getOllirClass().buildCFGs();
 
                         // these continue is to not reach the instruction "methodIterator++;"
                         // can happen that there is some code that only appears to do useful things because of the code that is already eliminated
