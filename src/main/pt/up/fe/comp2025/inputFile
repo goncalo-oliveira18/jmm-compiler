@@ -1,9 +1,21 @@
-import C;
-class A extends C{
+class HelloWorld {
+
     int foo(){
-        C c;
-        c = new C();
-        c = this;
-        return 0;
+        int a;
+        int b;
+        int c;
+        int d;
+        a = 10;
+        if(a > 5){
+            a = 20;
+            b = a + 5;
+            c = b + a;
+        }
+        else{
+            b = a + 2;
+            c = b + a;
+        }
+        c = c + a;
+        return c;
     }
 }
