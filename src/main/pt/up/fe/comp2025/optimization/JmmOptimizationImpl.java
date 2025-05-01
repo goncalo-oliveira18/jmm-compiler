@@ -197,9 +197,12 @@ public class JmmOptimizationImpl implements JmmOptimization {
                 }
                 while (changesBetweenInOutSets(inSetsList, outSetsList, inSetsLineList, outSetsLineList));
 
-                // Dead code elimination - check if a given instruction is useful or not. If not the instruction will be deleted in the end
+                // Dead code elimination
 
                 if (deadCodeEliminationOpt) {
+
+                    // Check if a given instruction is useful or not. If not the instruction will be deleted next
+
                     for (int i = 0; i < numberOfInstructions; i++) {
                         if (defs.get(i) == null) continue;
 
@@ -207,6 +210,19 @@ public class JmmOptimizationImpl implements JmmOptimization {
                         if (!outSetsList.get(i).contains(def)) {
                             instructionsToDeleteIndexes.add(i);
                         }
+                    }
+
+                    // Delete dead code from ollir result
+
+                    if (!instructionsToDeleteIndexes.isEmpty()) {
+                        List<Report> saveReports = ollirResult.getReports();
+                        ollirResult = new OllirResult(removeInstructions(ollirResult.getOllirCode(), method.getMethodName(), instructionsToDeleteIndexes), ollirResult.getConfig());
+                        SpecsCollections.concat(ollirResult.getReports(), saveReports);
+
+                        // these continue is to not reach the instruction "methodIterator++;"
+                        // can happen that there is some code that only appears to do useful things because of the code that is already eliminated
+                        // it will run the algorithm again to check if now there is some other code that can be eliminated
+                        continue;
                     }
                 }
 
@@ -299,21 +315,6 @@ public class JmmOptimizationImpl implements JmmOptimization {
 
                 }
 
-                // Delete dead code from ollir result
-
-                if (deadCodeEliminationOpt) {
-                    if (!instructionsToDeleteIndexes.isEmpty()) {
-                        List<Report> saveReports = ollirResult.getReports();
-                        ollirResult = new OllirResult(removeInstructions(ollirResult.getOllirCode(), method.getMethodName(), instructionsToDeleteIndexes), ollirResult.getConfig());
-                        SpecsCollections.concat(ollirResult.getReports(), saveReports);
-
-                        // these continue is to not reach the instruction "methodIterator++;"
-                        // can happen that there is some code that only appears to do useful things because of the code that is already eliminated
-                        // it will run the algorithm again to check if now there is some other code that can be eliminated
-                        continue;
-                    }
-                }
-
                 methodIterator++;
             }
         }
@@ -329,13 +330,13 @@ public class JmmOptimizationImpl implements JmmOptimization {
         //TODO: Do your AST-based optimizations here
         var semanticsResultConfig = semanticsResult.getConfig();
         System.out.println(semanticsResultConfig);
-         if(CompilerConfig.getOptimize(semanticsResultConfig)) {
-             boolean optimized = true;
-             while (optimized) {
-                 optimized = propagate(semanticsResult.getRootNode(), semanticsResult.getSymbolTable());
-                 optimized |= fold(semanticsResult.getRootNode(), semanticsResult.getSymbolTable());
-             }
-         }
+        if(CompilerConfig.getOptimize(semanticsResultConfig)) {
+            boolean optimized = true;
+            while (optimized) {
+                optimized = propagate(semanticsResult.getRootNode(), semanticsResult.getSymbolTable());
+                optimized |= fold(semanticsResult.getRootNode(), semanticsResult.getSymbolTable());
+            }
+        }
 
         return semanticsResult;
     }
