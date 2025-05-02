@@ -58,7 +58,8 @@ public class JmmOptimizationImpl implements JmmOptimization {
     }
 
     private void getAllVarNames(TreeNode node, HashSet<String> set) {
-        if (node.toString().startsWith("Operand: ")) set.add(getVarName(node.toString()));
+        String nodeStr = node.toString();
+        if (nodeStr.startsWith("Operand: ") && !nodeStr.contains(".CLASS")) set.add(getVarName(nodeStr));
 
         else {
             for (TreeNode child : node.getChildren()) {
