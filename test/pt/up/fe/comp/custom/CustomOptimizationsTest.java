@@ -45,6 +45,7 @@ public class CustomOptimizationsTest {
     static OllirResult getOllirResultDeadIfsWhiles(String filename) {
         Map<String, String> config = new HashMap<>();
         config.put("extra", "DeadIfsWhiles");
+        config.put(ConfigOptions.getOptimize(), "true");
 
         return CpUtils.getOllirResult(SpecsIo.getResource(BASE_PATH + filename), config, true);
     }

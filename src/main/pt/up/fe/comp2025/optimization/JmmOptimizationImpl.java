@@ -323,6 +323,32 @@ public class JmmOptimizationImpl implements JmmOptimization {
             }
         }
 
+        if(ollirResult.getConfig().get("extra") != null){
+        var optDeadIfs = ollirResult.getConfig().get("extra").equals("DeadIfsWhiles");
+
+        if(optDeadIfs){
+            // search for "if(1.bool) goto XXXX"
+            // store XXXX
+            // delete everything from if to XXXX:
+
+
+            // removes unneeded while(false) and if(true)
+            var code = ollirResult.getOllirCode();
+            Pattern deadIfpattern = Pattern.compile(
+                    "if.?\\((1\\.bool|!\\.bool 0\\.bool)\\) goto (\\w+?);([\\S\\s]+?)\\2:"
+                    , Pattern.DOTALL);
+
+            Matcher matcher = deadIfpattern.matcher(code);
+
+
+
+
+            String modifiedCode = matcher.replaceAll("");
+
+            ollirResult = new OllirResult(modifiedCode, ollirResult.getConfig());
+        }
+        }
+
         return ollirResult;
     }
 
@@ -566,6 +592,9 @@ public class JmmOptimizationImpl implements JmmOptimization {
             case "IntegerLiteral":
             case "BooleanLiteral":
                 return false;
+
+            case "AssignStmt":
+                return simplifyExpression(expression.getChild(1), integerVariables, booleanVariables);
 
             case "ParenExpr":
             case "NotExpr":

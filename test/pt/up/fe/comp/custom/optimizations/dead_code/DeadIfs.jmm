@@ -1,14 +1,31 @@
 class DeadCode {
     public int dumbIf(int arg){
        boolean c;
+       boolean d;
+
        int x;
        c = true;
        if(c){
            x = 2;
+           d = true;
+           if(d){
+                x = 6;
+           }else{
+
+           }
        }else{
 
        }
+       if(false){
+            x = 9;
+       }else{
+            x = 10;
+       }
 
-       return 0;
+        while(false){
+            x = 4;
+        }
+
+       return x;
     }
 }
