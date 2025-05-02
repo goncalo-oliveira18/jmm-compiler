@@ -332,7 +332,7 @@ public class JmmOptimizationImpl implements JmmOptimization {
             // delete everything from if to XXXX:
 
 
-            // removes unneeded while(false) and if(true)
+            // removes unneeded while(false) and if(true) - The "endifX" and "endwhileX" are not removed for simplicity.
             var code = ollirResult.getOllirCode();
             Pattern deadIfpattern = Pattern.compile(
                     "if.?\\((1\\.bool|!\\.bool 0\\.bool)\\) goto (\\w+?);([\\S\\s]+?)\\2:"
@@ -340,10 +340,19 @@ public class JmmOptimizationImpl implements JmmOptimization {
 
             Matcher matcher = deadIfpattern.matcher(code);
 
-
-
+            // removes unneeded if(false)
 
             String modifiedCode = matcher.replaceAll("");
+
+
+            modifiedCode = modifiedCode.replaceAll(
+                    "if\\(0\\.bool\\) goto then(\\d+?);\n" +
+                            "([\\S\\s]+?)\n" +
+                            "then\\1:\n" +
+                            "([\\S\\s]+?)\n" +
+                            "endif\\1:",
+                    "$2"
+            );
 
             ollirResult = new OllirResult(modifiedCode, ollirResult.getConfig());
         }
