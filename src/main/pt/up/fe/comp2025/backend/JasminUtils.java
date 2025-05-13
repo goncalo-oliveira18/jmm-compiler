@@ -10,6 +10,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class JasminUtils {
+    private static final String NL = "\n";
 
     private final OllirResult ollirResult;
 
@@ -23,6 +24,15 @@ public class JasminUtils {
         return accessModifier != AccessModifier.DEFAULT ?
                 accessModifier.name().toLowerCase() + " " :
                 "";
+    }
+
+    public String storeToString(String type, int noReg){
+        StringBuilder code = new StringBuilder();
+        if (type.equals("z")) code.append("istore ").append(noReg).append(NL);
+        else if (type.startsWith("l")) code.append("astore ").append(noReg).append(NL);
+        else code.append(type).append("store ").append(noReg).append(NL);
+
+        return code.toString();
     }
 
     public String getJasminType(String typeName) {
