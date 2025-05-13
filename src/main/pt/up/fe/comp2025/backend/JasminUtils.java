@@ -25,12 +25,16 @@ public class JasminUtils {
                 "";
     }
 
-    public String getJasminType(Type type) {
-        return switch (type.toString()) {
+    public String getJasminType(String typeName) {
+        if (typeName.endsWith("[]")) return "[" + getJasminType(typeName.substring(0, typeName.length() - 2));
+        if (typeName.startsWith("OBJECTREF")) return getJasminType(typeName.substring(10, typeName.length()-1));
+
+        return switch (typeName) {
             case "INT32" -> "I";
             case "BOOLEAN" -> "Z";
-            case "V" -> "V";
-            default -> "";
+            case "VOID" -> "V";
+            case "STRING" -> "Ljava/lang/String;";
+            default -> "L" + typeName;
         };
     }
 }

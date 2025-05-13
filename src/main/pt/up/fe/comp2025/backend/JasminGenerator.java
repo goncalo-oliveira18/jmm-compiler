@@ -4,10 +4,7 @@ import org.specs.comp.ollir.ClassUnit;
 import org.specs.comp.ollir.LiteralElement;
 import org.specs.comp.ollir.Method;
 import org.specs.comp.ollir.Operand;
-import org.specs.comp.ollir.inst.AssignInstruction;
-import org.specs.comp.ollir.inst.BinaryOpInstruction;
-import org.specs.comp.ollir.inst.ReturnInstruction;
-import org.specs.comp.ollir.inst.SingleOpInstruction;
+import org.specs.comp.ollir.inst.*;
 import org.specs.comp.ollir.tree.TreeNode;
 import org.specs.comp.ollir.type.Type;
 import pt.up.fe.comp.jmm.ollir.OllirResult;
@@ -60,6 +57,10 @@ public class JasminGenerator {
         generators.put(Operand.class, this::generateOperand);
         generators.put(BinaryOpInstruction.class, this::generateBinaryOp);
         generators.put(ReturnInstruction.class, this::generateReturn);
+        generators.put(NewInstruction.class, this::generateNew);
+        generators.put(InvokeSpecialInstruction.class, this::generateInvokeSpecial);
+        generators.put(InvokeStaticInstruction.class, this::generateInvokeStatic);
+        generators.put(InvokeVirtualInstruction.class, this::generateInvokeVirtual);
     }
 
     private String apply(TreeNode node) {
@@ -144,10 +145,10 @@ public class JasminGenerator {
 
         StringBuilder params = new StringBuilder();
         for (var param : method.getParams()) {
-            params.append(types.getJasminType(param.getType()));
+            params.append(types.getJasminType(param.getType().toString()));
         }
 
-        var returnType = types.getJasminType(method.getReturnType());
+        var returnType = types.getJasminType(method.getReturnType().toString());
 
         code.append("\n.method ").append(modifier)
                 .append(methodName)
@@ -190,9 +191,10 @@ public class JasminGenerator {
         // get register
         var reg = currentMethod.getVarTable().get(operand.getName());
 
-
-        // TODO: Hardcoded for int type, needs to be expanded
-        code.append("istore ").append(reg.getVirtualReg()).append(NL);
+        String typeJasmin = types.getJasminType(operand.getType().toString()).toLowerCase();
+        if (typeJasmin.equals("z")) code.append("istore ").append(reg.getVirtualReg()).append(NL);
+        else if (typeJasmin.startsWith("l")) code.append("astore ").append(reg.getVirtualReg()).append(NL);
+        else code.append(typeJasmin).append("store ").append(reg.getVirtualReg()).append(NL);
 
         return code.toString();
     }
@@ -245,9 +247,48 @@ public class JasminGenerator {
 
         // TODO: Hardcoded for int type, needs to be expanded
 
-        String typeJasmin = types.getJasminType(returnInst.getReturnType()).toLowerCase();
+        String typeJasmin = types.getJasminType(returnInst.getReturnType().toString()).toLowerCase();
         if (typeJasmin.equals("z")) code.append("ireturn").append(NL);
+        else if (typeJasmin.equals("v")) code.append("return").append(NL);
         else code.append(typeJasmin).append("return").append(NL);
+
+        return code.toString();
+    }
+
+    private String generateNew(NewInstruction newInst) {
+        var code = new StringBuilder();
+
+        String returnType = newInst.getReturnType().toString();
+        if (returnType.startsWith("OBJECTREF")) {
+            var className = returnType.substring(10, returnType.length()-1);
+            code.append("   new ").append(className).append(NL);
+
+
+        }
+
+        return code.toString();
+    }
+
+    private String generateInvokeSpecial(InvokeSpecialInstruction invokeSpecialInst) {
+        var code = new StringBuilder();
+
+
+
+        return code.toString();
+    }
+
+    private String generateInvokeStatic(InvokeStaticInstruction invokeStaticInst) {
+        var code = new StringBuilder();
+
+
+
+        return code.toString();
+    }
+
+    private String generateInvokeVirtual(InvokeVirtualInstruction invokeVirtualInst) {
+        var code = new StringBuilder();
+
+
 
         return code.toString();
     }
