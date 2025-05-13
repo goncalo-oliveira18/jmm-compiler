@@ -63,6 +63,27 @@ public class JasminGenerator {
         generators.put(InvokeSpecialInstruction.class, this::generateInvokeSpecial);
         generators.put(InvokeStaticInstruction.class, this::generateInvokeStatic);
         generators.put(InvokeVirtualInstruction.class, this::generateInvokeVirtual);
+        generators.put(SingleOpCondInstruction.class, this::generateCondIst); // TODO: maybe replace with CondBranchInstruction..
+        generators.put(GotoInstruction.class, this::generateGoTo);
+        generators.put(UnaryOpInstruction.class, this::generateUnaryOpInst);
+        generators.put(FieldInstruction.class, this::generateFieldInstr);
+    }
+
+    private String generateFieldInstr(FieldInstruction fieldInstruction) {
+        return "";
+    }
+
+    private String generateUnaryOpInst(UnaryOpInstruction inst) {
+        // TODO: for example !.bool a.bool instructions.
+        return "";
+    }
+
+    private String generateGoTo(GotoInstruction instruction) {
+        return "goto " + instruction.getLabel();
+    }
+
+    private String generateCondIst(SingleOpCondInstruction singleOpCondInstruction) {
+        return "";
     }
 
     private String apply(TreeNode node) {
@@ -151,6 +172,10 @@ public class JasminGenerator {
         }
 
         var returnType = types.getJasminType(method.getReturnType().toString());
+
+        if(methodName.equals("main")) {
+            modifier = modifier + "static ";
+        }
 
         code.append("\n.method ").append(modifier)
                 .append(methodName)
