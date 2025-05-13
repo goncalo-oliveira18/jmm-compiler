@@ -9,6 +9,7 @@ import org.specs.comp.ollir.inst.BinaryOpInstruction;
 import org.specs.comp.ollir.inst.ReturnInstruction;
 import org.specs.comp.ollir.inst.SingleOpInstruction;
 import org.specs.comp.ollir.tree.TreeNode;
+import org.specs.comp.ollir.type.Type;
 import pt.up.fe.comp.jmm.ollir.OllirResult;
 import pt.up.fe.comp.jmm.report.Report;
 import pt.up.fe.specs.util.classmap.FunctionClassMap;
@@ -141,9 +142,12 @@ public class JasminGenerator {
 
         var methodName = method.getMethodName();
 
-        // TODO: Hardcoded param types and return type, needs to be expanded
-        var params = "I";
-        var returnType = "I";
+        StringBuilder params = new StringBuilder();
+        for (var param : method.getParams()) {
+            params.append(types.getJasminType(param.getType()));
+        }
+
+        var returnType = types.getJasminType(method.getReturnType());
 
         code.append("\n.method ").append(modifier)
                 .append(methodName)
@@ -234,8 +238,16 @@ public class JasminGenerator {
     private String generateReturn(ReturnInstruction returnInst) {
         var code = new StringBuilder();
 
+        var operand = returnInst.getOperand();
+        if (operand.isPresent()) {
+            code.append(apply(operand.get()));
+        }
+
         // TODO: Hardcoded for int type, needs to be expanded
-        code.append("ireturn").append(NL);
+
+        String typeJasmin = types.getJasminType(returnInst.getReturnType()).toLowerCase();
+        if (typeJasmin.equals("z")) code.append("ireturn").append(NL);
+        else code.append(typeJasmin).append("return").append(NL);
 
         return code.toString();
     }
