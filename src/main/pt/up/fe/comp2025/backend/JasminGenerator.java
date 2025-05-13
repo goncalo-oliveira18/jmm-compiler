@@ -346,10 +346,30 @@ public class JasminGenerator {
         return code.toString();
     }
 
-    private String generateInvokeSpecial(InvokeSpecialInstruction invokeSpecialInst) {
+
+    private String generateParamsInvoke(CallInstruction call, boolean isVirtual) {
         var code = new StringBuilder();
 
 
+
+        return code.toString();
+    }
+
+    private String generateInvokeSpecial(InvokeSpecialInstruction invokeSpecialInst) {
+        var code = new StringBuilder();
+
+        var caller = (Operand) invokeSpecialInst.getCaller();
+
+        var callerReg = currentMethod.getVarTable().get(caller.getName());
+        code.append("aload ").append(callerReg.getVirtualReg()).append(NL);
+
+        var callerType = caller.getType().toString();
+        var className = callerType.substring(10, callerType.length()-1);
+        var methodName = ((LiteralElement) invokeSpecialInst.getMethodName()).getLiteral();
+        var returnType = types.getJasminType(invokeSpecialInst.getReturnType().toString());
+
+        // our invoke special doesnt have parameters
+        code.append("invokenonvirtual ").append(className).append("/").append(methodName).append("()").append(returnType).append(NL);
 
         return code.toString();
     }

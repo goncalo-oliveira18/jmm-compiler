@@ -35,6 +35,15 @@ public class JasminUtils {
         return code.toString();
     }
 
+    public String loadToString(String type, int noReg){
+        StringBuilder code = new StringBuilder();
+        if (type.equals("z")) code.append("iload ").append(noReg).append(NL);
+        else if (type.startsWith("l")) code.append("aload ").append(noReg).append(NL);
+        else code.append(type).append("load ").append(noReg).append(NL);
+
+        return code.toString();
+    }
+
     public String getJasminType(String typeName) {
         if (typeName.endsWith("[]")) return "[" + getJasminType(typeName.substring(0, typeName.length() - 2));
         if (typeName.startsWith("OBJECTREF")) return getJasminType(typeName.substring(10, typeName.length()-1));
