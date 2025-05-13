@@ -239,8 +239,7 @@ public class JasminGenerator {
         // get register
         var reg = currentMethod.getVarTable().get(operand.getName());
 
-        // TODO: Hardcoded for int type, needs to be expanded
-        return "iload " + reg.getVirtualReg() + NL;
+        return types.loadToString(types.getJasminType(operand.getType().toString()), reg.getVirtualReg());
     }
 
     private String generateBinaryOp(BinaryOpInstruction binaryOp) {

@@ -28,18 +28,20 @@ public class JasminUtils {
 
     public String storeToString(String type, int noReg){
         StringBuilder code = new StringBuilder();
-        if (type.equals("z")) code.append("istore ").append(noReg).append(NL);
-        else if (type.startsWith("l")) code.append("astore ").append(noReg).append(NL);
-        else code.append(type).append("store ").append(noReg).append(NL);
+        String typeFormatted = type.toLowerCase();
+        if (typeFormatted.equals("z")) code.append("istore ").append(noReg).append(NL);
+        else if (typeFormatted.startsWith("l")) code.append("astore ").append(noReg).append(NL);
+        else code.append(typeFormatted).append("store ").append(noReg).append(NL);
 
         return code.toString();
     }
 
     public String loadToString(String type, int noReg){
         StringBuilder code = new StringBuilder();
-        if (type.equals("z")) code.append("iload ").append(noReg).append(NL);
-        else if (type.startsWith("l")) code.append("aload ").append(noReg).append(NL);
-        else code.append(type).append("load ").append(noReg).append(NL);
+        String typeFormatted = type.toLowerCase();
+        if (typeFormatted.equals("z")) code.append("iload ").append(noReg).append(NL);
+        else if (typeFormatted.startsWith("l")) code.append("aload ").append(noReg).append(NL);
+        else code.append(typeFormatted).append("load ").append(noReg).append(NL);
 
         return code.toString();
     }
