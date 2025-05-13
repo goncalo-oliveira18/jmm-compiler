@@ -26,7 +26,8 @@ public class JasminUtils {
                 "";
     }
 
-    public String storeToString(String type, int noReg){
+    public String storeToString(Operand operand, int noReg){
+        String type = operand.getType().toString();
         StringBuilder code = new StringBuilder();
         String typeFormatted = type.toLowerCase();
         if (typeFormatted.equals("z")) code.append("istore ").append(noReg).append(NL);
@@ -36,7 +37,8 @@ public class JasminUtils {
         return code.toString();
     }
 
-    public String loadToString(String type, int noReg){
+    public String loadToString(Operand operand, int noReg){
+        String type = operand.getType().toString();
         StringBuilder code = new StringBuilder();
         String typeFormatted = type.toLowerCase();
         if (typeFormatted.equals("z")) code.append("iload ").append(noReg).append(NL);

@@ -239,7 +239,7 @@ public class JasminGenerator {
         // get register
         var reg = currentMethod.getVarTable().get(operand.getName());
 
-        return types.loadToString(types.getJasminType(operand.getType().toString()), reg.getVirtualReg());
+        return types.loadToString(operand, reg.getVirtualReg());
     }
 
     private String generateBinaryOp(BinaryOpInstruction binaryOp) {
@@ -346,10 +346,13 @@ public class JasminGenerator {
     }
 
 
-    private String generateParamsInvoke(CallInstruction call, boolean isVirtual) {
+    private String generateParamsInvoke(CallInstruction callInst, StringBuilder typeAcc) {
         var code = new StringBuilder();
 
-
+        for (var param : callInst.getArguments()) {
+            typeAcc.append(types.getJasminType(param.getType().toString()));
+            code.append(apply(param));
+        }
 
         return code.toString();
     }
@@ -376,7 +379,15 @@ public class JasminGenerator {
     private String generateInvokeStatic(InvokeStaticInstruction invokeStaticInst) {
         var code = new StringBuilder();
 
+        var classString = invokeStaticInst.getCaller().toString();
+        var className = classString.substring(9, classString.indexOf('.'));
+        var methodName = ((LiteralElement) invokeStaticInst.getMethodName()).getLiteral();
+        var returnType = types.getJasminType(invokeStaticInst.getReturnType().toString());
 
+        StringBuilder paramTypesAcc = new StringBuilder();
+        code.append(generateParamsInvoke(invokeStaticInst, paramTypesAcc));
+
+        code.append("invokestatic ").append(className).append("/").append(methodName).append("(").append(paramTypesAcc).append(")").append(returnType).append(NL);
 
         return code.toString();
     }
