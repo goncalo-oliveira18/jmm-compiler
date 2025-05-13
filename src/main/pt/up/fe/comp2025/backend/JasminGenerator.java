@@ -18,6 +18,7 @@ import pt.up.fe.specs.util.utilities.StringLines;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
@@ -35,6 +36,7 @@ public class JasminGenerator {
     List<Report> reports;
 
     String code;
+    int label_integer = 0;
 
     Method currentMethod;
 
@@ -157,6 +159,7 @@ public class JasminGenerator {
         code.append(TAB).append(".limit stack 99").append(NL);
         code.append(TAB).append(".limit locals 99").append(NL);
 
+        // this deals with formatting -> adds tab where needed
         for (var inst : method.getInstructions()) {
             var instCode = StringLines.getLines(apply(inst)).stream()
                     .collect(Collectors.joining(NL + TAB, TAB, NL));
@@ -220,18 +223,67 @@ public class JasminGenerator {
         code.append(apply(binaryOp.getLeftOperand()));
         code.append(apply(binaryOp.getRightOperand()));
 
-        // TODO: Hardcoded for int type, needs to be expanded
+
         var typePrefix = "i";
 
-        // apply operation
-        var op = switch (binaryOp.getOperation().getOpType()) {
-            case ADD -> "add";
-            case MUL -> "mul";
-            default -> throw new NotImplementedException(binaryOp.getOperation().getOpType());
+        if(Objects.equals(binaryOp.getLeftOperand().getType().toString(), "INT32")){
+            // it's an int!
+            typePrefix = "i";
+        }else{
+            // TODO: no idea...
+        }
+
+        // we deal with >, >= , <= , <
+        var op = "";
+        op = switch (binaryOp.getOperation().getOpType()){
+            case ADD -> null;
+            case SUB -> null;
+            case MUL -> null;
+            case DIV -> null;
+            case REM -> null; //impossible
+            case SHR -> null;
+            case SHL -> null;
+            case SHRR -> null;
+            case XOR -> null; //impossible
+            case AND -> null; //impossible
+            case OR -> null;
+            case LTH -> "if_" + typePrefix + "cmplt";
+            case GTH -> "if_" + typePrefix + "cmpgt";
+            case EQ -> null;
+            case NEQ -> null;
+            case LTE -> "if_" + typePrefix + "cmple";
+            case GTE -> "if_" + typePrefix + "cmpge";
+            case ANDB -> null;
+            case ORB -> null;
+            case NOTB -> null;
+            case NOT -> null;
         };
+        if(op != null){
+            int label_int = this.label_integer;
+            this.label_integer++;
 
-        code.append(typePrefix + op).append(NL);
+            code.append(op).append(" ").append("j_true_").append(label_int).append(NL);
+            code.append("iconst_0").append(NL); // it's false, so load a 0
+            code.append("goto j_end").append(label_int).append(NL);
+            code.append("j_true_").append(label_int).append(":").append(NL);
+            code.append("iconst_1").append(NL);
+            code.append("j_end").append(label_int).append(NL);
+        }else {
+            // here, we can only find +, -, *, /
 
+
+            // apply operation
+            op = switch (binaryOp.getOperation().getOpType()) {
+                case ADD -> "add";
+                case MUL -> "mul";
+                case DIV -> "div";
+                case SUB -> "sub";
+                default -> throw new NotImplementedException(binaryOp.getOperation().getOpType()); // supposedly, it should not enter here!
+            };
+
+            code.append(typePrefix + op).append(NL);
+
+        }
         return code.toString();
     }
 
