@@ -29,10 +29,10 @@ public class JasminUtils {
     public String storeToString(Operand operand, int noReg){
         String type = operand.getType().toString();
         StringBuilder code = new StringBuilder();
-        String typeFormatted = type.toLowerCase();
-        if (typeFormatted.equals("z")) code.append("istore ").append(noReg).append(NL);
-        else if (typeFormatted.startsWith("l")) code.append("astore ").append(noReg).append(NL);
-        else code.append(typeFormatted).append("store ").append(noReg).append(NL);
+        String jasminType = getJasminType(type).toLowerCase();
+        if (jasminType.equals("z")) code.append("istore ").append(noReg).append(NL);
+        else if (jasminType.startsWith("l")) code.append("astore ").append(noReg).append(NL);
+        else code.append(jasminType).append("store ").append(noReg).append(NL);
 
         return code.toString();
     }
@@ -40,10 +40,10 @@ public class JasminUtils {
     public String loadToString(Operand operand, int noReg){
         String type = operand.getType().toString();
         StringBuilder code = new StringBuilder();
-        String typeFormatted = type.toLowerCase();
-        if (typeFormatted.equals("z")) code.append("iload ").append(noReg).append(NL);
-        else if (typeFormatted.startsWith("l")) code.append("aload ").append(noReg).append(NL);
-        else code.append(typeFormatted).append("load ").append(noReg).append(NL);
+        String jasminType = getJasminType(type).toLowerCase();
+        if (jasminType.equals("z")) code.append("iload ").append(noReg).append(NL);
+        else if (jasminType.startsWith("l")) code.append("aload ").append(noReg).append(NL);
+        else code.append(jasminType).append("load ").append(noReg).append(NL);
 
         return code.toString();
     }

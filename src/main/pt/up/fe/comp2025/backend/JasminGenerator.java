@@ -219,10 +219,7 @@ public class JasminGenerator {
         // get register
         var reg = currentMethod.getVarTable().get(operand.getName());
 
-        String typeJasmin = types.getJasminType(operand.getType().toString()).toLowerCase();
-        if (typeJasmin.equals("z")) code.append("istore ").append(reg.getVirtualReg()).append(NL);
-        else if (typeJasmin.startsWith("l")) code.append("astore ").append(reg.getVirtualReg()).append(NL);
-        else code.append(typeJasmin).append("store ").append(reg.getVirtualReg()).append(NL);
+        code.append(types.storeToString(operand, reg.getVirtualReg()));
 
         return code.toString();
     }
@@ -395,7 +392,18 @@ public class JasminGenerator {
     private String generateInvokeVirtual(InvokeVirtualInstruction invokeVirtualInst) {
         var code = new StringBuilder();
 
+        Operand caller = (Operand)invokeVirtualInst.getCaller();
+        var callerReg = currentMethod.getVarTable().get(caller.getName());
+        code.append("aload ").append(callerReg.getVirtualReg()).append(NL);
+        var callerString = caller.toString();
+        var className = callerString.substring(callerString.indexOf('(')+1, callerString.length()-1);
+        var methodName = ((LiteralElement) invokeVirtualInst.getMethodName()).getLiteral();
+        var returnType = types.getJasminType(invokeVirtualInst.getReturnType().toString());
 
+        StringBuilder paramTypesAcc = new StringBuilder();
+        code.append(generateParamsInvoke(invokeVirtualInst, paramTypesAcc));
+
+        code.append("invokevirtual ").append(className).append("/").append(methodName).append("(").append(paramTypesAcc).append(")").append(returnType).append(NL);
 
         return code.toString();
     }
