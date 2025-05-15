@@ -63,7 +63,7 @@ public class JasminGenerator {
         generators.put(InvokeSpecialInstruction.class, this::generateInvokeSpecial);
         generators.put(InvokeStaticInstruction.class, this::generateInvokeStatic);
         generators.put(InvokeVirtualInstruction.class, this::generateInvokeVirtual);
-        generators.put(SingleOpCondInstruction.class, this::generateCondIst); // TODO: maybe replace with CondBranchInstruction..
+        generators.put(CondBranchInstruction.class, this::generateCondIst); // TODO: maybe replace with CondBranchInstruction..
         generators.put(GotoInstruction.class, this::generateGoTo);
         generators.put(UnaryOpInstruction.class, this::generateUnaryOpInst);
         generators.put(FieldInstruction.class, this::generateFieldInstr);
@@ -82,7 +82,7 @@ public class JasminGenerator {
         return "goto " + instruction.getLabel();
     }
 
-    private String generateCondIst(SingleOpCondInstruction singleOpCondInstruction) {
+    private String generateCondIst(CondBranchInstruction singleOpCondInstruction) {
         return "";
     }
 
@@ -186,9 +186,18 @@ public class JasminGenerator {
         code.append(TAB).append(".limit locals 99").append(NL);
 
         // this deals with formatting -> adds tab where needed
+        var labels = method.getLabels();
         for (var inst : method.getInstructions()) {
             var instCode = StringLines.getLines(apply(inst)).stream()
                     .collect(Collectors.joining(NL + TAB, TAB, NL));
+
+            // checks if the instruction is in the hashmap that assigns the labels with the instruction!
+            for(var Keylabel : labels.keySet()){
+                if(inst.equals(labels.get(Keylabel))){
+                    // add the label in the correct place!
+                    code.append(TAB).append(Keylabel).append(":").append(NL);
+                }
+            }
 
             code.append(instCode);
         }
