@@ -63,11 +63,57 @@ public class JasminGenerator {
         generators.put(InvokeSpecialInstruction.class, this::generateInvokeSpecial);
         generators.put(InvokeStaticInstruction.class, this::generateInvokeStatic);
         generators.put(InvokeVirtualInstruction.class, this::generateInvokeVirtual);
-        generators.put(CondBranchInstruction.class, this::generateCondIst); // TODO: maybe replace with CondBranchInstruction..
+        generators.put(OpCondInstruction.class, this::generateOpCondIst);
+        generators.put(SingleOpCondInstruction.class, this::generateSingleOpCondIns);
+        //generators.put(CondBranchInstruction.class, this::generateCondIst); // TODO: maybe replace with CondBranchInstruction..
         generators.put(GotoInstruction.class, this::generateGoTo);
         generators.put(UnaryOpInstruction.class, this::generateUnaryOpInst);
         generators.put(FieldInstruction.class, this::generateFieldInstr);
         generators.put(ArrayLengthInstruction.class, this::generateArrayLength);
+    }
+
+    private String generateSingleOpCondIns(SingleOpCondInstruction singleOpCondInstruction) {
+        StringBuilder code = new StringBuilder();
+        code.append(apply(singleOpCondInstruction.getOperands().getFirst()));
+        code.append("ifne ").append(singleOpCondInstruction.getLabel()).append(NL);
+        return code.toString();
+    }
+
+
+    private String generateOpCondIst(OpCondInstruction opCondInstruction) {
+        StringBuilder code = new StringBuilder();
+
+        // TODO: TO OPTIMIZE, here, the operands must be checked if they are equal to zero!
+
+
+        // this visits the operands
+        code.append(apply(opCondInstruction.getOperands().getFirst()));
+        // !.bool 1.bool also enter in this method therefore  we have this check!
+         if(opCondInstruction.getOperands().size() > 1) {
+              code.append(apply(opCondInstruction.getOperands().get(1)));
+         }
+
+        if(opCondInstruction.toString().contains("LTH")){
+            // less than equal
+            code.append("if_icmplt ");
+        }else if(opCondInstruction.toString().contains("GTH")){   // TODO: after this one, this was not exactly tested..
+            code.append("if_icmpgt ");
+        }else if(opCondInstruction.toString().contains("EQ")){
+            code.append("if_icmpeq ");
+        }else if(opCondInstruction.toString().contains("NE")){
+            code.append("if_icmpne ");
+        }else if(opCondInstruction.toString().contains("LTE")){
+            code.append("if_icmple ");
+        }else if(opCondInstruction.toString().contains("GTE")){
+            code.append("if_icmpge ");
+        }else if(opCondInstruction.toString().contains("NOTB")){
+            code.append("ifeq ");   // want to check that the value is 0 (this is for the !.bool )
+        }else{
+            code.append("ifne ");  // this is just to avoid garbage code..
+        }
+        code.append(opCondInstruction.getLabel()).append(NL);
+
+        return code.toString();
     }
 
     private String generateArrayLength(ArrayLengthInstruction instruction) {
@@ -86,9 +132,6 @@ public class JasminGenerator {
         return "goto " + instruction.getLabel();
     }
 
-    private String generateCondIst(CondBranchInstruction singleOpCondInstruction) {
-        return "";
-    }
 
     private String apply(TreeNode node) {
         var code = new StringBuilder();
