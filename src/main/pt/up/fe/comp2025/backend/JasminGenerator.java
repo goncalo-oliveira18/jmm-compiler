@@ -229,6 +229,7 @@ public class JasminGenerator {
     }
 
 
+
     private String generateMethod(Method method) {
         //System.out.println("STARTING METHOD " + method.getMethodName());
         // set method
@@ -257,7 +258,17 @@ public class JasminGenerator {
                 .append("(" + params + ")" + returnType).append(NL);
 
         // Add limits
-        code.append(TAB).append(".limit stack 99").append(NL);
+        // check how many elements are used in stack
+        int maxStackSize = 0;
+        for(var inst : method.getInstructions()) {
+            //
+            int stackSizeInst = types.countStackRequired(inst);
+            if(stackSizeInst > maxStackSize) {
+                maxStackSize = stackSizeInst;
+            }
+        }
+
+        code.append(TAB).append(".limit stack ").append(maxStackSize).append(NL);
         code.append(TAB).append(".limit locals 99").append(NL);
 
         // this deals with formatting -> adds tab where needed

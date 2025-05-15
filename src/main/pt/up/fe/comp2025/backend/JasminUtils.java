@@ -1,6 +1,7 @@
 package pt.up.fe.comp2025.backend;
 
 import org.specs.comp.ollir.*;
+import org.specs.comp.ollir.inst.Instruction;
 import org.specs.comp.ollir.type.*;
 import pt.up.fe.comp.jmm.ollir.OllirResult;
 import pt.up.fe.specs.util.SpecsCheck;
@@ -38,6 +39,32 @@ public class JasminUtils {
     }
 
 
+    public int countStackRequired(Instruction instruction){
+        var t = instruction.getInstType();
+        switch(t){
+            case CALL:
+                // TODO : REVIEW THIS CALCULATION.
+                return instruction.getChildren().size() - 1; // basically remove the name of the function that is not loaded.
+            case ASSIGN:
+                return countStackRequired((Instruction) instruction.getChildren().get(1));
+            case BRANCH:
+                return instruction.getChildren().size();
+            case PUTFIELD:
+                return 1; // TODO: REVIEW THIS!
+
+            case GETFIELD:
+                return 1; // TODO: REVIEW THIS!
+            case RETURN:
+                return instruction.getChildren().size(); // how many stuff are returned at return (0 or 1, usually)
+
+            case UNARYOPER:
+                return 1; // no testing.. There are no tests that track this. I imagine that only involves 1 element
+            case BINARYOPER:
+                return 2;
+            case null, default:
+                return 0; // basically, goto instruction
+        }
+    }
 
     public String loadToString(Operand operand, int noReg){
         String type = operand.getType().toString();
