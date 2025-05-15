@@ -67,8 +67,12 @@ public class JasminGenerator {
         generators.put(GotoInstruction.class, this::generateGoTo);
         generators.put(UnaryOpInstruction.class, this::generateUnaryOpInst);
         generators.put(FieldInstruction.class, this::generateFieldInstr);
+        generators.put(ArrayLengthInstruction.class, this::generateArrayLength);
     }
 
+    private String generateArrayLength(ArrayLengthInstruction instruction) {
+        return "";
+    }
     private String generateFieldInstr(FieldInstruction fieldInstruction) {
         return "";
     }
