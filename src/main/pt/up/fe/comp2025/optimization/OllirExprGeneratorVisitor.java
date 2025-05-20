@@ -262,17 +262,22 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
         String realMethodName = node.getAttributes().contains("realMethodName") ? node.get("realMethodName") : "";
         String methodName = node.get("name");
         JmmNode caller = node.getChild(0);
+        StringBuilder computation = new StringBuilder();
+        OllirExprResult callerResult = visit(caller);
+        computation.append(callerResult.getComputation());
 
-        String callerName = caller.getKind().equals(THIS_EXPR.toString()) ? "this" : caller.get("name");
-        boolean isStatic = table.getImports().contains(callerName); // imported static or not
+
+        String callerName = caller.getKind().equals(THIS_EXPR.toString()) ? "this" : callerResult.getCode();
+        String onlyCallerName = callerName.equals("this") ? "this" : callerName.substring(0, callerName.indexOf('.'));
+        boolean isStatic = table.getImports().contains(onlyCallerName); // imported static or not
         String returnType = ollirTypes.toOllirType(types.getSyntaxExprType(node));
         String code;
-        StringBuilder computation = new StringBuilder();
         StringBuilder callExpr = new StringBuilder();
 
         // evaluate all args and build computation
         List<OllirExprResult> argResults = new ArrayList<>();
         for (int i = 1; i < node.getNumChildren(); i++) {
+            var child = node.getChild(i);
             OllirExprResult argResult = visit(node.getChild(i));
             computation.append(argResult.getComputation());
             argResults.add(argResult);
@@ -311,9 +316,9 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
 
         // build method call expression
         if (isStatic) {
-            callExpr.append("invokestatic(").append(callerName);
+            callExpr.append("invokestatic(").append(onlyCallerName);
         } else {
-            callExpr.append("invokevirtual(").append(callerName).append(ollirTypes.toOllirType(types.getSyntaxExprType(caller)));
+            callExpr.append("invokevirtual(").append(callerName);
         }
         callExpr.append(", \"").append(methodName).append("\"");
         // append args
