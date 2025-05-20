@@ -368,4 +368,34 @@ public class CustomOllirTest {
 
         CpUtils.assertTrue("Expected at least 2 branches, found " + numBranches, numBranches >= 2, ollirResult);
     }
+
+    @Test
+    public void testNotOperator() {
+        var result = getOllirResult("basic/notExpr.jmm");
+
+        var classUnit = result.getOllirClass();
+
+        assertEquals("Class name not what was expected", "A", classUnit.getClassName());
+
+        var method = CpUtils.getMethod(result, "foo");
+        assertNotNull("Could not find method foo", method);
+
+        var assignA = CpUtils.assertInstExists(AssignInstruction.class, method, result).stream()
+                .filter(assign -> assign.getDest() instanceof Operand && ((Operand) assign.getDest()).getName().equals("a"))
+                .findFirst();
+        assertTrue("Could not find assignment of 'a' to true", assignA.isPresent());
+
+        var assignB = CpUtils.assertInstExists(AssignInstruction.class, method, result).stream()
+                .filter(assign -> assign.getDest() instanceof Operand && ((Operand) assign.getDest()).getName().equals("b"))
+                .findFirst();
+        assertTrue("Could not find assignment of 'b' to '!a'", assignB.isPresent());
+
+        var returnInst = CpUtils.assertInstExists(ReturnInstruction.class, method, result).stream()
+                .findFirst();
+        assertTrue("Could not find return instruction", returnInst.isPresent());
+
+        var operand = returnInst.get().getOperand();
+        assertNotNull("Return instruction operand is null", operand);
+
+    }
 }

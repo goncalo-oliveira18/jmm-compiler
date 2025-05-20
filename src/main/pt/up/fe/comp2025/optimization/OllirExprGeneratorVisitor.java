@@ -53,11 +53,22 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
         addVisit(NEW_OBJECT_EXPR, this::visitNewObjectExpr);
         addVisit(THIS_EXPR, this::visitThisExpr);
         addVisit(ARRAY_EXPR, this::visitArrayExpr);
-      //  addVisit(NOT_EXPR, this::visitNotExpr);
+        addVisit(NOT_EXPR, this::visitNotExpr);
 //        setDefaultVisit(this::defaultVisit);
     }
 
+    private  OllirExprResult visitNotExpr(JmmNode node, Void unused) {
+        StringBuilder computation = new StringBuilder();
+        String type = ".bool";
+        var temp = ollirTypes.nextTemp("tmp") + type;
+        OllirExprResult expr = visit(node.getChild(0));
 
+        computation.append(expr.getComputation());
+        computation.append(temp).append(SPACE).append(ASSIGN).append(type).append(SPACE).append("!").append(type).append(SPACE);
+        computation.append(expr.getCode()).append(END_STMT);
+
+        return new OllirExprResult(temp, computation);
+    }
     private OllirExprResult visitArrayExpr(JmmNode node, Void unused) {
         StringBuilder computation = new StringBuilder();
         String tmp = ollirTypes.nextTemp("tmp");

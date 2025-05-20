@@ -1,0 +1,9 @@
+class A{
+    boolean foo(){
+        boolean a;
+        boolean b;
+        a = true;
+        b = !a;
+        return !a;
+    }
+}
