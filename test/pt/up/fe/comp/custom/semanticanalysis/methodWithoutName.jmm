@@ -1,0 +1,15 @@
+class A {
+
+    public static void main(String[] args) {
+        int x;
+        int r;
+        A a;
+
+        x = 10;
+        r = a.f((new A().f(x));
+    }
+
+    public int f(int a) {
+        return a;
+    }
+}
