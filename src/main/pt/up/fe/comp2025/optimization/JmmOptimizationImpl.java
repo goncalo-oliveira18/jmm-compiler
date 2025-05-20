@@ -711,8 +711,10 @@ public class JmmOptimizationImpl implements JmmOptimization {
                 return Integer.parseInt(expression.get("value"));
             case "BooleanLiteral":
                 return expression.get("value").equals("true") ? 1 : 0;
-            case "ParenExpr", "NotExpr":
+            case "ParenExpr":
                 return evaluateExpression(expression.getChild(0));
+            case "NotExpr":
+                return evaluateExpression(expression.getChild(0)) == 1 ? 0 : 1;
             case "BinaryExpr":
                 String operator = expression.get("op");
                 int leftValue = evaluateExpression(expression.getChild(0));

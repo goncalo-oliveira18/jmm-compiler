@@ -53,9 +53,9 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
         addVisit(NEW_OBJECT_EXPR, this::visitNewObjectExpr);
         addVisit(THIS_EXPR, this::visitThisExpr);
         addVisit(ARRAY_EXPR, this::visitArrayExpr);
+      //  addVisit(NOT_EXPR, this::visitNotExpr);
 //        setDefaultVisit(this::defaultVisit);
     }
-
 
 
     private OllirExprResult visitArrayExpr(JmmNode node, Void unused) {

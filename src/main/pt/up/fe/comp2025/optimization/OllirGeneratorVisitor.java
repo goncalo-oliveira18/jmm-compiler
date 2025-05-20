@@ -207,9 +207,10 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
 
     private String visitAssignStmt(JmmNode node, Void unused) {
         JmmNode assignee = node.getChild(0);
+        JmmNode assignedValue = node.getChild(1);
         var lhs = exprVisitor.visit(assignee); // Left-hand side
-        var rhs = exprVisitor.visit(node.getChild(1)); // Right-hand side
-        String typeString = ollirTypes.toOllirType(types.getSyntaxExprType(node.getChild(0)));
+        var rhs = exprVisitor.visit(assignedValue); // Right-hand side
+        String typeString = ollirTypes.toOllirType(types.getSyntaxExprType(assignee));
         StringBuilder code = new StringBuilder();
 
         code.append(rhs.getComputation());
