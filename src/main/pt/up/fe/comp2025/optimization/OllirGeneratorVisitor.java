@@ -6,6 +6,7 @@ import pt.up.fe.comp.jmm.ast.AJmmVisitor;
 import pt.up.fe.comp.jmm.ast.JmmNode;
 import pt.up.fe.comp2025.ast.TypeUtils;
 
+import java.util.ArrayList;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
@@ -161,6 +162,8 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
         StringBuilder code = new StringBuilder();
         code.append(IMPORT);
         code.append(SPACE);
+        ArrayList<String> path = (ArrayList<String>)node.getObject("path");
+        for (String packageName : path) code.append(packageName).append(".");
         code.append(node.get("name"));
         code.append(END_STMT);
         return code.toString();
