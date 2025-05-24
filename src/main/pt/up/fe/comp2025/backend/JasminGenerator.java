@@ -6,6 +6,7 @@ import org.specs.comp.ollir.Method;
 import org.specs.comp.ollir.Operand;
 import org.specs.comp.ollir.inst.*;
 import org.specs.comp.ollir.tree.TreeNode;
+import org.specs.comp.ollir.type.ArrayType;
 import org.specs.comp.ollir.type.Type;
 import pt.up.fe.comp.jmm.ollir.OllirResult;
 import pt.up.fe.comp.jmm.report.Report;
@@ -70,6 +71,7 @@ public class JasminGenerator {
         generators.put(UnaryOpInstruction.class, this::generateUnaryOpInst);
         generators.put(FieldInstruction.class, this::generateFieldInstr);
         generators.put(ArrayLengthInstruction.class, this::generateArrayLength);
+
     }
 
     private String generateSingleOpCondIns(SingleOpCondInstruction singleOpCondInstruction) {
@@ -145,7 +147,12 @@ public class JasminGenerator {
     }
 
     private String generateArrayLength(ArrayLengthInstruction instruction) {
-        return "";
+        StringBuilder code = new StringBuilder();
+        Operand arrayOperand = (Operand) instruction.getCaller();
+        // load the array operand
+        code.append(apply(arrayOperand));
+        code.append("arraylength ").append(NL);
+        return code.toString();
     }
     private String generateFieldInstr(FieldInstruction fieldInstruction) {
         return "";
@@ -425,12 +432,15 @@ public class JasminGenerator {
 
     private String generateNew(NewInstruction newInst) {
         var code = new StringBuilder();
-
-        String returnType = newInst.getReturnType().toString();
-        if (returnType.startsWith("OBJECTREF")) {
-            var className = returnType.substring(10, returnType.length()-1);
+        Type returnType = newInst.getReturnType();
+        if(returnType instanceof ArrayType){
+            var first = newInst.getArguments().getFirst();
+            code.append(apply(first));
+            code.append(NL).append("newarray int").append(NL);
+        }
+        if (returnType.toString().startsWith("OBJECTREF")) {
+            var className = returnType.toString().substring(10, returnType.toString().length()-1);
             code.append("   new ").append(className).append(NL);
-
 
         }
 
