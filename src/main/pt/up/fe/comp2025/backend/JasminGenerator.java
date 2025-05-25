@@ -451,6 +451,7 @@ public class JasminGenerator {
         String typeJasmin = types.getJasminType(returnInst.getReturnType().toString()).toLowerCase();
         if (typeJasmin.equals("z")) code.append("ireturn").append(NL);
         else if (typeJasmin.equals("v")) code.append("return").append(NL);
+        else if (typeJasmin.startsWith("[")) code.append("areturn ").append(NL);
         else code.append(typeJasmin).append("return").append(NL);
 
         return code.toString();

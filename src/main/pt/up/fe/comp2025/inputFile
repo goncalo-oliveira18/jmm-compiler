@@ -1,20 +1,11 @@
 import ioPlus;
-class ArrayModify {
-    public int modify(int[] arr) {
-        arr[0] = 99;
-        return arr[0];
-    }
-
+class ArrayAccess {
 
     public static void main(String[] args) {
         int[] a;
-        ArrayModify am;
-        am = new ArrayModify();
+        a = new int[5];
+        a[0] = 1;
 
-        a = new int[1];
-        a[0] = 5;
 
-        am.modify(a);
-        ioPlus.printResult(a[0]);
     }
 }

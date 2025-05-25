@@ -1,0 +1,22 @@
+import ioPlus;
+class ArrayReturn {
+    public int[] makeArray() {
+        int[] a;
+        a = new int[3];
+        a[0] = 10;
+        a[1] = 20;
+        a[2] = 30;
+        return a;
+    }
+
+    public static void main(String[] args) {
+        int[] b;
+        ArrayReturn ar;
+        ar = new ArrayReturn();
+        b = ar.makeArray();
+
+        ioPlus.printResult(b[0]);
+        ioPlus.printResult(b[1]);
+        ioPlus.printResult(b[2]);
+    }
+}

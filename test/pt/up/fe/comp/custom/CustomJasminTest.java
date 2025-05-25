@@ -1,0 +1,54 @@
+/**
+ * Copyright 2022 SPeCS.
+ * <p>
+ * Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except in compliance with
+ * the License. You may obtain a copy of the License at
+ * <p>
+ * http://www.apache.org/licenses/LICENSE-2.0
+ * <p>
+ * Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on
+ * an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the
+ * specific language governing permissions and limitations under the License. under the License.
+ */
+
+package pt.up.fe.comp.custom;
+
+import org.junit.Test;
+import pt.up.fe.comp.CpUtils;
+import pt.up.fe.comp.TestUtils;
+import pt.up.fe.comp.jmm.jasmin.JasminResult;
+import pt.up.fe.comp.jmm.ollir.OllirResult;
+import pt.up.fe.specs.util.SpecsCheck;
+import pt.up.fe.specs.util.SpecsIo;
+import pt.up.fe.specs.util.SpecsStrings;
+import utils.ProjectTestUtils;
+
+import java.util.Collections;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+
+public class CustomJasminTest {
+
+    static JasminResult getJasminResult(String filename) {
+        String resource = SpecsIo.getResource("pt/up/fe/comp/custom/jasmin/" + filename);
+        return TestUtils.backend(resource);
+    }
+
+
+    private static final String JASMIN_METHOD_REGEX_PREFIX = "\\.method\\s+((public|private)\\s+)?(\\w+)\\(\\)";
+
+    //Todo It is using a non necessary astore/aload instruction due to Ollir code assigning to temp first and then to the variable
+    @Test
+    public void section5_Arrays_ArrayModifyTest() {
+        CpUtils.runJasmin(getJasminResult("arrays/ArrayModify.jmm"), "Result: 10");
+    }
+    @Test
+    public void section5_Arrays_Return_Array() {
+        CpUtils.runJasmin(getJasminResult("arrays/ArrayReturn.jmm"),
+                "Result: 10\nResult: 20\nResult: 30");
+    }
+
+
+
+}
