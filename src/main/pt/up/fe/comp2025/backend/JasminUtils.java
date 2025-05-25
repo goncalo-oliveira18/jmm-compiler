@@ -43,11 +43,24 @@ public class JasminUtils {
     public int countStackRequired(Instruction instruction){
         var t = instruction.getInstType();
         switch(t){
+
             case CALL:
                 // TODO : REVIEW THIS CALCULATION.
                 return instruction.getChildren().size() - 1; // basically remove the name of the function that is not loaded.
             case ASSIGN:
+                Instruction rhs = (Instruction) instruction.getChildren().get(1);
+                var lhs = instruction.getChildren().get(0);
+
+                // Detect array store: lhs is array access, rhs is value
+                if (lhs instanceof ArrayOperand) {
+                    return countStackRequired(rhs) + 2;
+                }
+                return countStackRequired(rhs);
+                /*
+            case ASSIGN:
+                var a = instruction.getChildren();
                 return countStackRequired((Instruction) instruction.getChildren().get(1));
+                */
             case BRANCH:
                 return instruction.getChildren().size();
             case PUTFIELD:
@@ -62,6 +75,8 @@ public class JasminUtils {
                 return 1; // no testing.. There are no tests that track this. I imagine that only involves 1 element
             case BINARYOPER:
                 return 2;
+            case NOPER:
+                return 1;
             case null, default:
                 return 0; // basically, goto instruction
         }

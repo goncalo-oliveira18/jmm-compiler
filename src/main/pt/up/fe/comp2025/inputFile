@@ -1,15 +1,20 @@
-class A {
-
-    public static void main(String[] args) {
-        int x;
-        int r;
-        A a;
-
-        x = 10;
-        r = a.f((new A()).f(x));
+import ioPlus;
+class ArrayModify {
+    public int modify(int[] arr) {
+        arr[0] = 99;
+        return arr[0];
     }
 
-    public int f(int a) {
-        return a;
+
+    public static void main(String[] args) {
+        int[] a;
+        ArrayModify am;
+        am = new ArrayModify();
+
+        a = new int[1];
+        a[0] = 5;
+
+        am.modify(a);
+        ioPlus.printResult(a[0]);
     }
 }

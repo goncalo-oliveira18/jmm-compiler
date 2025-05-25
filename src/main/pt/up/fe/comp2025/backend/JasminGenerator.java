@@ -1,9 +1,6 @@
 package pt.up.fe.comp2025.backend;
 
-import org.specs.comp.ollir.ClassUnit;
-import org.specs.comp.ollir.LiteralElement;
-import org.specs.comp.ollir.Method;
-import org.specs.comp.ollir.Operand;
+import org.specs.comp.ollir.*;
 import org.specs.comp.ollir.inst.*;
 import org.specs.comp.ollir.tree.TreeNode;
 import org.specs.comp.ollir.type.ArrayType;
@@ -304,8 +301,10 @@ public class JasminGenerator {
     }
 
     private String generateAssign(AssignInstruction assign) {
+        if((assign.getDest()) instanceof ArrayOperand){
+            return generateArrayAssigned(assign);
+        }
         var code = new StringBuilder();
-
         // generate code for loading what's on the right
         code.append(apply(assign.getRhs()));
 
@@ -326,6 +325,21 @@ public class JasminGenerator {
         return code.toString();
     }
 
+    private String generateArrayAssigned(AssignInstruction assign){
+        var code = new StringBuilder();
+        ArrayOperand arrayOperand = (ArrayOperand) assign.getDest();
+        var reg = currentMethod.getVarTable().get(arrayOperand.getName());
+        code.append("aload ").append(reg.getVirtualReg()).append(NL); // load the array
+        var index = arrayOperand.getIndexOperands().getFirst();
+        code.append(apply(index)); // load the index of the array
+        // generate code for loading what's on the right
+        code.append(apply(assign.getRhs()));
+
+        code.append("iastore").append(NL); // store the value in the array
+
+        return code.toString();
+    }
+
     private String generateSingleOp(SingleOpInstruction singleOp) {
         return apply(singleOp.getSingleOperand());
     }
@@ -335,10 +349,22 @@ public class JasminGenerator {
     }
 
     private String generateOperand(Operand operand) {
+        if(operand instanceof ArrayOperand arrayOperand){
+            return generateArrayOperand(arrayOperand);
+        }
         // get register
         var reg = currentMethod.getVarTable().get(operand.getName());
-
         return types.loadToString(operand, reg.getVirtualReg());
+    }
+
+    private String generateArrayOperand(ArrayOperand arrayOperand) {
+        StringBuilder code = new StringBuilder();
+        var reg = currentMethod.getVarTable().get(arrayOperand.getName());
+        code.append("aload ").append(reg.getVirtualReg()).append(NL); // load the array
+        var index = arrayOperand.getIndexOperands().getFirst();
+        code.append(apply(index)); // load the index of the array
+        code.append("iaload").append(NL); // load the value in the array
+        return code.toString();
     }
 
     private String generateBinaryOp(BinaryOpInstruction binaryOp) {
