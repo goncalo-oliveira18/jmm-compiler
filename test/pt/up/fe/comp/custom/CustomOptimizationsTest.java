@@ -148,7 +148,7 @@ public class CustomOptimizationsTest {
         CpUtils.assertLiteralCount("3", method, optimized, 1);  // b = 3
         CpUtils.assertLiteralCount("1", method, optimized, 1);  // return 1
         String ollirCode = optimized.getOllirCode();
-        assertTrue("a[5+2] should be folded into a[7]", ollirCode.contains("a[7.i32].i32"), optimized);
+        assertTrue("a[5+2] should be folded into a[7]", ollirCode.contains("[7.i32].i32"), optimized);
     }
 
 

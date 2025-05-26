@@ -130,15 +130,21 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
 
     private String visitArrayElementStmt(JmmNode node, Void unused) {
         String arrayName = node.get("name");
+        boolean isField = node.hasAttribute("isField") && Boolean.parseBoolean(node.get("isField"));
+        OllirExprResult arrayExpr = exprVisitor.visitVarRef(node, null);
         OllirExprResult indexExpr = exprVisitor.visit(node.getChild(0));
         OllirExprResult valueExpr = exprVisitor.visit(node.getChild(1));
 
         String type = ".i32";
+        String arrayType = ".array.i32";
 
         StringBuilder computation = new StringBuilder();
+        computation.append(arrayExpr.getComputation());
         computation.append(indexExpr.getComputation());
         computation.append(valueExpr.getComputation());
-        computation.append(arrayName).append("[").append(indexExpr.getCode()).append("]").append(type)
+
+
+        computation.append(arrayExpr.getCode()).append("[").append(indexExpr.getCode()).append("]").append(type)
                 .append(SPACE).append(ASSIGN).append(type).append(SPACE).append(valueExpr.getCode());
         computation.append(END_STMT);
 
@@ -211,17 +217,15 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
     private String visitAssignStmt(JmmNode node, Void unused) {
         JmmNode assignee = node.getChild(0);
         JmmNode assignedValue = node.getChild(1);
-        var lhs = exprVisitor.visit(assignee); // Left-hand side
+        var lhs = exprVisitor.visit(assignee);// Left-hand side
         var rhs = exprVisitor.visit(assignedValue); // Right-hand side
         String typeString = ollirTypes.toOllirType(types.getSyntaxExprType(assignee));
         StringBuilder code = new StringBuilder();
 
         code.append(rhs.getComputation());
-
         // Check if the lhs is a class field
-        String varName = assignee.get("name");
-        // Check if the variable is a class field
         if(assignee.hasAttribute("isField")){
+            String varName = assignee.get("name");
             // Generate putfield instruction
             code.append("putfield(this").append(", ")
                     .append(varName).append(typeString).append(", ")
@@ -383,13 +387,13 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
      * @param unused
      * @return
      */
-    private String defaultVisit(JmmNode node, Void unused) {
-        StringBuilder code = new StringBuilder();
+        private String defaultVisit(JmmNode node, Void unused) {
+            StringBuilder code = new StringBuilder();
 
-        for (var child : node.getChildren()) {
-            code.append(visit(child));
+            for (var child : node.getChildren()) {
+                code.append(visit(child));
+            }
+
+            return code.toString();
         }
-
-        return code.toString();
     }
-}

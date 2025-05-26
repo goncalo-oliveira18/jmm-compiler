@@ -68,8 +68,9 @@ public class JasminGenerator {
         //generators.put(CondBranchInstruction.class, this::generateCondIst); // TODO: maybe replace with CondBranchInstruction..
         generators.put(GotoInstruction.class, this::generateGoTo);
         generators.put(UnaryOpInstruction.class, this::generateUnaryOpInst);
-        generators.put(FieldInstruction.class, this::generateFieldInstr);
         generators.put(ArrayLengthInstruction.class, this::generateArrayLength);
+        generators.put(GetFieldInstruction.class, this::generateGetField);
+        generators.put(PutFieldInstruction.class, this::generatePutField);
 
     }
 
@@ -153,9 +154,6 @@ public class JasminGenerator {
         code.append("arraylength ").append(NL);
         return code.toString();
     }
-    private String generateFieldInstr(FieldInstruction fieldInstruction) {
-        return "";
-    }
 
     private String generateUnaryOpInst(UnaryOpInstruction inst) {
         // Done for negation: for example !.bool a.bool instructions.
@@ -213,6 +211,17 @@ public class JasminGenerator {
         var fullSuperClass = "java/lang/Object";
 
         code.append(".super ").append(fullSuperClass).append(NL);
+
+        for (var classField : classUnit.getFields()) {
+            String fieldModifiers = classField.getFieldAccessModifier().equals(AccessModifier.DEFAULT)
+                    ? "private "
+                    : classField.getFieldAccessModifier().name().toLowerCase() + " ";
+            if (classField.isFinalField()) fieldModifiers += "final ";
+            if (classField.isStaticField()) fieldModifiers += "static ";
+
+            code.append(".field ").append(fieldModifiers).append(classField.getFieldName()).append(" ");
+            code.append(types.getJasminType(classField.getFieldType().toString())).append(NL);
+        }
 
         // generate a single constructor method
         var defaultConstructor = """
@@ -402,6 +411,31 @@ public class JasminGenerator {
 
         code.append("iastore").append(NL); // store the value in the array
 
+        return code.toString();
+    }
+
+    private String generatePutField(PutFieldInstruction putField) {
+        StringBuilder code = new StringBuilder();
+        //Push object
+        code.append(apply(putField.getObject()));
+        // Push value
+        code.append(apply(putField.getValue()));
+        code.append("putfield ");
+        code.append(types.getFieldDescriptor(putField.getObject(), putField.getField()));
+        String fieldType = types.getJasminType(putField.getValue().getType().toString());
+        code.append(" ").append(fieldType).append(NL);
+        return code.toString();
+    }
+
+    private String generateGetField(GetFieldInstruction getField) {
+        StringBuilder code = new StringBuilder();
+        //Push object
+        code.append(apply(getField.getObject()));
+
+        code.append("getfield ");
+        code.append(types.getFieldDescriptor(getField.getObject(), getField.getField()));
+        String fieldType = types.getJasminType(getField.getFieldType().toString());
+        code.append(" ").append(fieldType).append(NL);
         return code.toString();
     }
 

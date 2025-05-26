@@ -38,7 +38,6 @@ public class CustomJasminTest {
 
     private static final String JASMIN_METHOD_REGEX_PREFIX = "\\.method\\s+((public|private)\\s+)?(\\w+)\\(\\)";
 
-    //Todo It is using a non necessary astore/aload instruction due to Ollir code assigning to temp first and then to the variable
     @Test
     public void section5_Arrays_ArrayModifyTest() {
         CpUtils.runJasmin(getJasminResult("arrays/ArrayModify.jmm"), "Result: 10");
@@ -47,6 +46,39 @@ public class CustomJasminTest {
     public void section5_Arrays_Return_Array() {
         CpUtils.runJasmin(getJasminResult("arrays/ArrayReturn.jmm"),
                 "Result: 10\nResult: 20\nResult: 30");
+    }
+
+    @Test
+    public void section5_Arrays_ArrayLoop(){
+        CpUtils.runJasmin(getJasminResult("arrays/ArrayLoop.jmm"),
+                "Result: 0\nResult: 1\nResult: 2");
+    }
+    @Test
+    public void section5_Arrays_ArrayAsField(){
+        var jasminResult = getJasminResult("arrays/ArrayAsField.jmm");
+        System.out.println(jasminResult.getJasminCode());
+        CpUtils.runJasmin(getJasminResult("arrays/ArrayAsField.jmm"),
+                "Result: 98\nResult: 99\nResult: 100");
+
+    }
+    @Test
+    public void GetFieldPutField() {
+        var jasminResult = getJasminResult("basic/GetFieldPutField.jmm");
+        var methodCode = CpUtils.getJasminMethod(jasminResult);
+        // Assert that the Jasmin code contains the expected instructions
+        assertTrue("Expected 'putfield A/field1 I' in Jasmin code", methodCode.contains("putfield A/field1 I"));
+        assertTrue("'getfield A/field1 I' in Jasmin code",
+                methodCode.contains("getfield A/field1 I"));
+
+        CpUtils.runJasmin(jasminResult, "Result: 5");
+    }
+
+    @Test
+    public void ArrayIndexOperation(){
+        var jasminResult = getJasminResult("arrays/ArrayIndexOperation.jmm");
+        System.out.println(jasminResult.getJasminCode());
+        CpUtils.runJasmin(getJasminResult("arrays/ArrayIndexOperation.jmm"),
+                "Result: 2");
     }
 
 

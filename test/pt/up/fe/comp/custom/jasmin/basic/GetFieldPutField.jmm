@@ -1,0 +1,15 @@
+import ioPlus;
+class A{
+    int field1;
+
+    int foo(){
+        field1 = 5;
+        return field1;
+    }
+
+    public static void main(String[] args) {
+            A a;
+            a = new A();
+            ioPlus.printResult(a.foo());
+    }
+}

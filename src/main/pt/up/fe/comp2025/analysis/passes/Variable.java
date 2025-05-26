@@ -6,6 +6,7 @@ import pt.up.fe.comp.jmm.report.Report;
 import pt.up.fe.comp.jmm.report.Stage;
 import pt.up.fe.comp2025.analysis.AnalysisVisitor;
 import pt.up.fe.comp2025.ast.Kind;
+import pt.up.fe.comp2025.ast.TypeUtils;
 import pt.up.fe.comp2025.utils.MethodUtils;
 import pt.up.fe.specs.util.SpecsCheck;
 
@@ -28,12 +29,12 @@ public class Variable extends AnalysisVisitor {
         addVisit(Kind.VAR_DECL, this::visitVarDeclExpr);
     }
 
-    private Void visitMethodDecl(JmmNode method, SymbolTable table) {
+    public Void visitMethodDecl(JmmNode method, SymbolTable table) {
         currentMethod = MethodUtils.getMethodName(method);
         return null;
     }
 
-    private Void visitVarRefExpr(JmmNode varRefExpr, SymbolTable table) {
+    public Void visitVarRefExpr(JmmNode varRefExpr, SymbolTable table) {
         SpecsCheck.checkNotNull(currentMethod, () -> "Expected current method to be set");
 
         // Check if exists a parameter or variable declaration with the same name as the variable reference
@@ -88,6 +89,8 @@ public class Variable extends AnalysisVisitor {
 
         return null;
     }
+
+
     //For variables with ID as type, check if they exist in the symbol table
     private Void visitVarDeclExpr(JmmNode varDeclExpr, SymbolTable table) {
         var varType = varDeclExpr.getChild(0).getKind();
