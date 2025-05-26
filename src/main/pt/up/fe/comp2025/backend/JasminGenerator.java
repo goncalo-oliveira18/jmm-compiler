@@ -207,6 +207,17 @@ public class JasminGenerator {
 
         code.append(".super ").append(fullSuperClass).append(NL);
 
+        for (var classField : classUnit.getFields()) {
+            String fieldModifiers = classField.getFieldAccessModifier().equals(AccessModifier.DEFAULT)
+                    ? "private "
+                    : classField.getFieldAccessModifier().name().toLowerCase() + " ";
+            if (classField.isFinalField()) fieldModifiers += "final ";
+            if (classField.isStaticField()) fieldModifiers += "static ";
+
+            code.append(".field ").append(fieldModifiers).append(classField.getFieldName()).append(" ");
+            code.append(types.getJasminType(classField.getFieldType().toString())).append(NL);
+        }
+
         // generate a single constructor method
         var defaultConstructor = """
                 ;default constructor

@@ -64,7 +64,7 @@ public class JasminUtils {
             case BRANCH:
                 return instruction.getChildren().size();
             case PUTFIELD:
-                return 1; // TODO: REVIEW THIS!
+                return 2;
 
             case GETFIELD:
                 return 1; // TODO: REVIEW THIS!
