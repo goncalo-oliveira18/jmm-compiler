@@ -213,6 +213,12 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
         computation.append(lhs.getComputation());
         computation.append(rhs.getComputation());
 
+        Type type = types.getSyntaxExprType(node);
+
+        if (computation.toString().isEmpty() && node.getParent().getKind().equals("AssignStmt")) {
+            return new OllirExprResult(lhs.getCode() + SPACE + node.get("op") + ollirTypes.toOllirType(type) + SPACE + rhs.getCode(), computation);
+        }
+
         // code to compute self
         Type resType = types.getSyntaxExprType(node);
         String resOllirType = ollirTypes.toOllirType(resType);
@@ -222,7 +228,6 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
                 .append(ASSIGN).append(resOllirType).append(SPACE)
                 .append(lhs.getCode()).append(SPACE);
 
-        Type type = types.getSyntaxExprType(node);
         computation.append(node.get("op")).append(ollirTypes.toOllirType(type)).append(SPACE)
                 .append(rhs.getCode()).append(END_STMT);
 
