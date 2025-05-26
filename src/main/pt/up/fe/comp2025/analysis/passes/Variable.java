@@ -122,13 +122,13 @@ public class Variable extends AnalysisVisitor {
             );
         }
         // checks if the value type is the same as the array type
-        if (!valueType.getName().equals(varType.getName())) {
+        if (!valueType.getName().equals(varType.getName()) || valueType.isArray()) {
             addReport(
                     Report.newError(
                             Stage.SEMANTIC,
                             arrayElement.getLine(),
                             arrayElement.getColumn(),
-                            String.format("Assignment of type %s to array of type %s isn't allowed", valueType.getName(), varType.getName()),
+                            String.format("Assignment of type %s to array of type %s isn't allowed", valueType, varType),
                             null
                     )
             );
