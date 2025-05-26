@@ -282,8 +282,15 @@ public class JasminGenerator {
             }
         }
 
+        int maxReg = 0;
+        for (var variable : currentMethod.getVarTable().keySet()) {
+            int maxRegCandidate = currentMethod.getVarTable().get(variable).getVirtualReg();
+            if (maxRegCandidate > maxReg) maxReg = maxRegCandidate;
+        }
+        maxReg++;
+
         code.append(TAB).append(".limit stack ").append(maxStackSize).append(NL);
-        code.append(TAB).append(".limit locals 99").append(NL);
+        code.append(TAB).append(".limit locals ").append(maxReg).append(NL);
 
         // this deals with formatting -> adds tab where needed
         var labels = method.getLabels();
