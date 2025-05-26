@@ -38,7 +38,6 @@ public class CustomJasminTest {
 
     private static final String JASMIN_METHOD_REGEX_PREFIX = "\\.method\\s+((public|private)\\s+)?(\\w+)\\(\\)";
 
-    //Todo It is using a non necessary astore/aload instruction due to Ollir code assigning to temp first and then to the variable
     @Test
     public void section5_Arrays_ArrayModifyTest() {
         CpUtils.runJasmin(getJasminResult("arrays/ArrayModify.jmm"), "Result: 10");
@@ -48,6 +47,18 @@ public class CustomJasminTest {
         CpUtils.runJasmin(getJasminResult("arrays/ArrayReturn.jmm"),
                 "Result: 10\nResult: 20\nResult: 30");
     }
+
+    @Test
+    public void section5_Arrays_ArrayLoop(){
+        CpUtils.runJasmin(getJasminResult("arrays/ArrayLoop.jmm"),
+                "Result: 0\nResult: 1\nResult: 2");
+    }
+    /*Missing GetField Logic
+    @Test
+    public void section5_Arrays_ArrayAsField(){
+        CpUtils.runJasmin(getJasminResult("arrays/ArrayAsField.jmm"),
+                "Result: 98\nResult: 99\nResult: 100");
+    }*/
 
 
 

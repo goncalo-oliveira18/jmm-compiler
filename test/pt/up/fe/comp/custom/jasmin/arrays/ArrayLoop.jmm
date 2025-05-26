@@ -1,0 +1,18 @@
+import ioPlus;
+class ArrayLoopTest {
+    public static void main(String[] args) {
+        int[] a;
+        int i;
+        a = new int[3];
+        i = 0;
+
+        while (i < 3) {
+            a[i] = i;
+            i = i + 1;
+        }
+
+        ioPlus.printResult(a[0]);
+        ioPlus.printResult(a[1]);
+        ioPlus.printResult(a[2]);
+    }
+}

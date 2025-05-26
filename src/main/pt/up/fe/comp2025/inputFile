@@ -1,11 +1,25 @@
 import ioPlus;
-class ArrayAccess {
+class ArrayInField {
+    int[] arr;
+
+    public int init() {
+        arr[1] = 99;
+        arr[2] = 100;
+        return 98;
+    }
+
+    public int foo(){
+        arr = new int[3];
+        arr[0] = this.init();
+        ioPlus.printResult(arr[0]);
+        ioPlus.printResult(arr[1]);
+        ioPlus.printResult(arr[2]);
+        return 0;
+    }
 
     public static void main(String[] args) {
-        int[] a;
-        a = new int[5];
-        a[0] = 1;
-
-
+        ArrayInField self;
+        self = new ArrayInField();
+        self.foo();
     }
 }
