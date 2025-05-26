@@ -16,6 +16,9 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
+import static org.specs.comp.ollir.OperationType.ADD;
+import static org.specs.comp.ollir.OperationType.SUB;
+
 /**
  * Generates Jasmin code from an OllirResult.
  * <p>
@@ -154,8 +157,15 @@ public class JasminGenerator {
     }
 
     private String generateUnaryOpInst(UnaryOpInstruction inst) {
-        // TODO: for example !.bool a.bool instructions.
-        return "";
+        // Done for negation: for example !.bool a.bool instructions.
+        // I suspect no other type will enter here..
+
+        StringBuilder code = new StringBuilder();
+        code.append(apply(inst.getOperands().getFirst()));
+        if(inst.getOperation().getOpType().equals(OperationType.NOTB)){
+            code.append("iconst_1").append(NL).append("ixor").append(NL);
+        }
+        return code.toString();
     }
 
     private String generateGoTo(GotoInstruction instruction) {
@@ -281,8 +291,15 @@ public class JasminGenerator {
             }
         }
 
+        int maxReg = 0;
+        for (var variable : currentMethod.getVarTable().keySet()) {
+            int maxRegCandidate = currentMethod.getVarTable().get(variable).getVirtualReg();
+            if (maxRegCandidate > maxReg) maxReg = maxRegCandidate;
+        }
+        maxReg++;
+
         code.append(TAB).append(".limit stack ").append(maxStackSize).append(NL);
-        code.append(TAB).append(".limit locals 99").append(NL);
+        code.append(TAB).append(".limit locals ").append(maxReg).append(NL);
 
         // this deals with formatting -> adds tab where needed
         var labels = method.getLabels();
@@ -309,10 +326,59 @@ public class JasminGenerator {
         return code.toString();
     }
 
+    private String generateInc(Operand operand, int literalValue) {
+        StringBuilder code = new StringBuilder();
+        var regNo = currentMethod.getVarTable().get(operand.getName()).getVirtualReg();
+
+        code.append("iinc ").append(regNo).append(" ").append(literalValue).append(NL);
+
+        return code.toString();
+    }
+
+    private String testAndGenerateInc(Operand assignee, BinaryOpInstruction binaryOp) {
+        var op = binaryOp.getOperation().getOpType();
+
+        if (!op.equals(ADD) && !op.equals(SUB)) return null;
+
+        if (binaryOp.getLeftOperand() instanceof Operand operand && binaryOp.getRightOperand() instanceof LiteralElement) {
+            if (!assignee.getName().equals(operand.getName())) return null;
+
+            int literalValue = Integer.parseInt(((LiteralElement) binaryOp.getRightOperand()).getLiteral());
+            if (op.equals(SUB)) literalValue = -literalValue;
+
+            if (literalValue < -128 || literalValue > 127) return null;
+
+            return generateInc(operand, literalValue);
+        }
+
+        if (binaryOp.getLeftOperand() instanceof LiteralElement && binaryOp.getRightOperand() instanceof Operand operand) {
+            if (!assignee.getName().equals(operand.getName())) return null;
+
+            int literalValue = Integer.parseInt(((LiteralElement) binaryOp.getLeftOperand()).getLiteral());
+            if (op.equals(SUB)) literalValue = -literalValue;
+
+            if (literalValue < -128 || literalValue > 127) return null;
+
+            return generateInc(operand, literalValue);
+        }
+
+        return null;
+    }
+
+
     private String generateAssign(AssignInstruction assign) {
         if((assign.getDest()) instanceof ArrayOperand){
             return generateArrayAssigned(assign);
         }
+
+        if ((assign.getRhs()) instanceof BinaryOpInstruction) {
+            var binaryOp = (BinaryOpInstruction) assign.getRhs();
+            var assignee = (Operand) assign.getDest();
+
+            var incCode = testAndGenerateInc(assignee, binaryOp);
+            if (incCode != null) return incCode;
+        }
+
         var code = new StringBuilder();
         // generate code for loading what's on the right
         code.append(apply(assign.getRhs()));
@@ -379,7 +445,14 @@ public class JasminGenerator {
     }
 
     private String generateLiteral(LiteralElement literal) {
-        return "ldc " + literal.getLiteral() + NL;
+        int literalValue = Integer.parseInt(literal.getLiteral());
+
+        if (literalValue >= 0 && literalValue <= 5) return "iconst_" + literalValue + NL;
+        if (literalValue == -1) return "iconst_m1" + NL;
+        if (literalValue >= -128 && literalValue <= 127) return "bipush " + literalValue + NL;
+        if (literalValue >= -32768 && literalValue <= 32767) return "sipush " + literalValue + NL;
+
+        return "ldc " + literalValue + NL;
     }
 
     private String generateOperand(Operand operand) {

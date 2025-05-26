@@ -398,4 +398,11 @@ public class CustomOllirTest {
         assertNotNull("Return instruction operand is null", operand);
 
     }
+
+    @Test
+    public void simpleAddTest() {
+        var result = getOllirResult("arithmetic/simpleAdd.jmm");
+
+        var method = CpUtils.getMethod(result, "main");
+    }
 }
