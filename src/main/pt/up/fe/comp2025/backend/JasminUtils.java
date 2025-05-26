@@ -27,19 +27,6 @@ public class JasminUtils {
                 "";
     }
 
-    public String storeToString(Operand operand, int noReg){
-        String type = operand.getType().toString();
-        StringBuilder code = new StringBuilder();
-        String jasminType = getJasminType(type).toLowerCase();
-        if (jasminType.equals("z")) code.append("istore ").append(noReg).append(NL);
-        else if (jasminType.startsWith("l")) code.append("astore ").append(noReg).append(NL);
-        else if (jasminType.startsWith("[")) code.append("astore ").append(noReg).append(NL);
-        else code.append(jasminType).append("store ").append(noReg).append(NL);
-
-        return code.toString();
-    }
-
-
     public int countStackRequired(Instruction instruction){
         var t = instruction.getInstType();
         switch(t){
@@ -82,14 +69,30 @@ public class JasminUtils {
         }
     }
 
+    public String storeToString(Operand operand, int noReg){
+        String type = operand.getType().toString();
+        StringBuilder code = new StringBuilder();
+        String jasminType = getJasminType(type).toLowerCase();
+
+        if (jasminType.equals("i") || jasminType.equals("z")) code.append("istore");
+        else code.append("astore");
+
+        if (noReg <= 3) code.append("_").append(noReg).append(NL);
+        else code.append(" ").append(noReg).append(NL);
+
+        return code.toString();
+    }
+
     public String loadToString(Operand operand, int noReg){
         String type = operand.getType().toString();
         StringBuilder code = new StringBuilder();
         String jasminType = getJasminType(type).toLowerCase();
-        if (jasminType.equals("z")) code.append("iload ").append(noReg).append(NL);
-        else if (jasminType.startsWith("l")) code.append("aload ").append(noReg).append(NL);
-        else if( jasminType.startsWith("[")) code.append("aload ").append(noReg).append(NL);
-        else code.append(jasminType).append("load ").append(noReg).append(NL);
+
+        if (jasminType.equals("i") || jasminType.equals("z")) code.append("iload");
+        else code.append("aload");
+
+        if (noReg <= 3) code.append("_").append(noReg).append(NL);
+        else code.append(" ").append(noReg).append(NL);
 
         return code.toString();
     }
