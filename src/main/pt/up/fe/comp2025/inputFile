@@ -1,8 +1,10 @@
-class A{
-    int[] arr;
+class HelloWorld {
+
     int foo(){
         int[] a;
-       arr[1] = a;
-       return 2;
+        int b;
+        a[5 + 2] = 2;
+        b = 1 + 2;
+        return 1;
     }
 }

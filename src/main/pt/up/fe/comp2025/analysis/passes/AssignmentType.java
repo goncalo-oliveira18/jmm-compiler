@@ -6,8 +6,11 @@ import pt.up.fe.comp.jmm.report.Report;
 import pt.up.fe.comp.jmm.report.Stage;
 import pt.up.fe.comp2025.analysis.AnalysisVisitor;
 import pt.up.fe.comp2025.ast.Kind;
+import pt.up.fe.comp2025.ast.TypeUtils;
+import pt.up.fe.comp2025.utils.MethodUtils;
 
 public class AssignmentType extends AnalysisVisitor {
+    private JmmNode methodDeclaration;
 
     public AssignmentType(SymbolTable symbolTable) {
         super(symbolTable);
@@ -16,8 +19,14 @@ public class AssignmentType extends AnalysisVisitor {
     @Override
     public void buildVisitor() {
         addVisit(Kind.ASSIGN_STMT, this::visitAssignStatementExpr);
+        addVisit(Kind.ARRAY_ELEMENT_STMT, this::visitArrayElementStatement);
+        addVisit(Kind.METHOD_DECL, this::visitMethodDecl);
     }
 
+    public Void visitMethodDecl(JmmNode method, SymbolTable table) {
+        methodDeclaration = method;
+        return null;
+    }
     // Checks if the data that is being assigned to the variable corresponds to the type asked for
     private Void visitAssignStatementExpr(JmmNode assignStmt, SymbolTable table) {
         var var1Type = typeUtils.getSyntaxExprType(assignStmt.getChild(0));
@@ -32,7 +41,7 @@ public class AssignmentType extends AnalysisVisitor {
                     Stage.SEMANTIC,
                     assignStmt.getLine(),
                     assignStmt.getColumn(),
-                        String.format("Assignment of type %s to type %s isn't allowed", var1Type.getName(), var2Type.getName()),
+                        String.format("Assignment of type %s to type %s isn't allowed", var1Type, var2Type),
                     null
                 )
             );
@@ -40,6 +49,52 @@ public class AssignmentType extends AnalysisVisitor {
 
         return null;
     }
+    private Void visitArrayElementStatement(JmmNode arrayElement, SymbolTable table) {
+        Variable variable = new Variable(table);
+        variable.visitMethodDecl(methodDeclaration, table);
+        variable.visitVarRefExpr(arrayElement, table);
+        var varType = typeUtils.getVarRefType(arrayElement);
+        var indexType = typeUtils.getSyntaxExprType(arrayElement.getChild(0));
+        var valueType = typeUtils.getSyntaxExprType(arrayElement.getChild(1));
 
+        // checks if type of the array is valid
+        if (!varType.isArray()) {
+            addReport(
+                    Report.newError(
+                            Stage.SEMANTIC,
+                            arrayElement.getLine(),
+                            arrayElement.getColumn(),
+                            "Array access must be done on an array.",
+                            null
+                    )
+            );
+        }
+        // checks if the index type is an int
+        if (!indexType.equals(TypeUtils.newIntType())) {
+            addReport(
+                    Report.newError(
+                            Stage.SEMANTIC,
+                            arrayElement.getLine(),
+                            arrayElement.getColumn(),
+                            " Array access index must be an integer.",
+                            null
+                    )
+            );
+        }
+        // checks if the value type is the same as the array type
+        if (!valueType.getName().equals(varType.getName()) || valueType.isArray()) {
+            addReport(
+                    Report.newError(
+                            Stage.SEMANTIC,
+                            arrayElement.getLine(),
+                            arrayElement.getColumn(),
+                            String.format("Assignment of type %s to array of type %s isn't allowed", valueType, varType),
+                            null
+                    )
+            );
+        }
+
+        return null;
+    }
 
 }

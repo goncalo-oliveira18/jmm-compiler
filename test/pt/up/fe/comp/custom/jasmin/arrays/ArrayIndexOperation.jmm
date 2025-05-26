@@ -1,0 +1,18 @@
+import ioPlus;
+class HelloWorld {
+
+    int foo(){
+        int[] a;
+        int b;
+        a = new int[10];
+        a[5 + 2] = 2;
+        b = a[7];
+        return b;
+    }
+
+    public static void main(String[] args) {
+        HelloWorld self;
+        self = new HelloWorld();
+        ioPlus.printResult(self.foo());
+    }
+}

@@ -229,8 +229,8 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
         return new OllirExprResult(code, computation);
     }
 
-
-    private OllirExprResult visitVarRef(JmmNode node, Void unused) {
+    //ToDo Fix this Public? Used by visitArrayElementStmt for the array reference (26/05/2025)
+    public OllirExprResult visitVarRef(JmmNode node, Void unused) {
         var id = node.get("name");
         Type type = types.getSyntaxExprType(node);
         String ollirType = ollirTypes.toOllirType(type);

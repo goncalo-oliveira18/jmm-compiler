@@ -55,20 +55,30 @@ public class CustomJasminTest {
     }
     @Test
     public void section5_Arrays_ArrayAsField(){
+        var jasminResult = getJasminResult("arrays/ArrayAsField.jmm");
+        System.out.println(jasminResult.getJasminCode());
         CpUtils.runJasmin(getJasminResult("arrays/ArrayAsField.jmm"),
                 "Result: 98\nResult: 99\nResult: 100");
+
     }
     @Test
     public void GetFieldPutField() {
         var jasminResult = getJasminResult("basic/GetFieldPutField.jmm");
         var methodCode = CpUtils.getJasminMethod(jasminResult);
-
         // Assert that the Jasmin code contains the expected instructions
         assertTrue("Expected 'putfield A/field1 I' in Jasmin code", methodCode.contains("putfield A/field1 I"));
         assertTrue("'getfield A/field1 I' in Jasmin code",
                 methodCode.contains("getfield A/field1 I"));
 
         CpUtils.runJasmin(jasminResult, "Result: 5");
+    }
+
+    @Test
+    public void ArrayIndexOperation(){
+        var jasminResult = getJasminResult("arrays/ArrayIndexOperation.jmm");
+        System.out.println(jasminResult.getJasminCode());
+        CpUtils.runJasmin(getJasminResult("arrays/ArrayIndexOperation.jmm"),
+                "Result: 2");
     }
 
 

@@ -27,15 +27,14 @@ public class Variable extends AnalysisVisitor {
         addVisit(Kind.METHOD_DECL, this::visitMethodDecl);
         addVisit(Kind.VAR_REF_EXPR, this::visitVarRefExpr);
         addVisit(Kind.VAR_DECL, this::visitVarDeclExpr);
-        addVisit(Kind.ARRAY_ELEMENT_STMT, this::visitArrayElementStatement);
     }
 
-    private Void visitMethodDecl(JmmNode method, SymbolTable table) {
+    public Void visitMethodDecl(JmmNode method, SymbolTable table) {
         currentMethod = MethodUtils.getMethodName(method);
         return null;
     }
 
-    private Void visitVarRefExpr(JmmNode varRefExpr, SymbolTable table) {
+    public Void visitVarRefExpr(JmmNode varRefExpr, SymbolTable table) {
         SpecsCheck.checkNotNull(currentMethod, () -> "Expected current method to be set");
 
         // Check if exists a parameter or variable declaration with the same name as the variable reference
@@ -91,51 +90,6 @@ public class Variable extends AnalysisVisitor {
         return null;
     }
 
-    private Void visitArrayElementStatement(JmmNode arrayElement, SymbolTable table) {
-        visitVarRefExpr(arrayElement, table);
-        var varType = typeUtils.getVarRefType(arrayElement);
-        var indexType = typeUtils.getSyntaxExprType(arrayElement.getChild(0));
-        var valueType = typeUtils.getSyntaxExprType(arrayElement.getChild(1));
-
-        // checks if type of the array is valid
-        if (!varType.isArray()) {
-            addReport(
-                    Report.newError(
-                            Stage.SEMANTIC,
-                            arrayElement.getLine(),
-                            arrayElement.getColumn(),
-                            "Array access must be done on an array.",
-                            null
-                    )
-            );
-        }
-        // checks if the index type is an int
-        if (!indexType.equals(TypeUtils.newIntType())) {
-            addReport(
-                    Report.newError(
-                            Stage.SEMANTIC,
-                            arrayElement.getLine(),
-                            arrayElement.getColumn(),
-                            " Array access index must be an integer.",
-                            null
-                    )
-            );
-        }
-        // checks if the value type is the same as the array type
-        if (!valueType.getName().equals(varType.getName()) || valueType.isArray()) {
-            addReport(
-                    Report.newError(
-                            Stage.SEMANTIC,
-                            arrayElement.getLine(),
-                            arrayElement.getColumn(),
-                            String.format("Assignment of type %s to array of type %s isn't allowed", valueType, varType),
-                            null
-                    )
-            );
-        }
-
-        return null;
-    }
 
     //For variables with ID as type, check if they exist in the symbol table
     private Void visitVarDeclExpr(JmmNode varDeclExpr, SymbolTable table) {
