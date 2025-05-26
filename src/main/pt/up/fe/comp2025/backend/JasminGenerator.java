@@ -66,7 +66,6 @@ public class JasminGenerator {
         //generators.put(CondBranchInstruction.class, this::generateCondIst); // TODO: maybe replace with CondBranchInstruction..
         generators.put(GotoInstruction.class, this::generateGoTo);
         generators.put(UnaryOpInstruction.class, this::generateUnaryOpInst);
-        generators.put(FieldInstruction.class, this::generateFieldInstr);
         generators.put(ArrayLengthInstruction.class, this::generateArrayLength);
         generators.put(GetFieldInstruction.class, this::generateGetField);
         generators.put(PutFieldInstruction.class, this::generatePutField);
@@ -152,9 +151,6 @@ public class JasminGenerator {
         code.append(apply(arrayOperand));
         code.append("arraylength ").append(NL);
         return code.toString();
-    }
-    private String generateFieldInstr(FieldInstruction fieldInstruction) {
-        return "";
     }
 
     private String generateUnaryOpInst(UnaryOpInstruction inst) {

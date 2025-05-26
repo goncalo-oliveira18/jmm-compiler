@@ -6,6 +6,7 @@ import pt.up.fe.comp.jmm.report.Report;
 import pt.up.fe.comp.jmm.report.Stage;
 import pt.up.fe.comp2025.analysis.AnalysisVisitor;
 import pt.up.fe.comp2025.ast.Kind;
+import pt.up.fe.comp2025.ast.TypeUtils;
 import pt.up.fe.comp2025.utils.MethodUtils;
 import pt.up.fe.specs.util.SpecsCheck;
 
@@ -26,6 +27,7 @@ public class Variable extends AnalysisVisitor {
         addVisit(Kind.METHOD_DECL, this::visitMethodDecl);
         addVisit(Kind.VAR_REF_EXPR, this::visitVarRefExpr);
         addVisit(Kind.VAR_DECL, this::visitVarDeclExpr);
+        addVisit(Kind.ARRAY_ELEMENT_STMT, this::visitArrayElementStatement);
     }
 
     private Void visitMethodDecl(JmmNode method, SymbolTable table) {
@@ -88,6 +90,53 @@ public class Variable extends AnalysisVisitor {
 
         return null;
     }
+
+    private Void visitArrayElementStatement(JmmNode arrayElement, SymbolTable table) {
+        visitVarRefExpr(arrayElement, table);
+        var varType = typeUtils.getVarRefType(arrayElement);
+        var indexType = typeUtils.getSyntaxExprType(arrayElement.getChild(0));
+        var valueType = typeUtils.getSyntaxExprType(arrayElement.getChild(1));
+
+        // checks if type of the array is valid
+        if (!varType.isArray()) {
+            addReport(
+                    Report.newError(
+                            Stage.SEMANTIC,
+                            arrayElement.getLine(),
+                            arrayElement.getColumn(),
+                            "Array access must be done on an array.",
+                            null
+                    )
+            );
+        }
+        // checks if the index type is an int
+        if (!indexType.equals(TypeUtils.newIntType())) {
+            addReport(
+                    Report.newError(
+                            Stage.SEMANTIC,
+                            arrayElement.getLine(),
+                            arrayElement.getColumn(),
+                            " Array access index must be an integer.",
+                            null
+                    )
+            );
+        }
+        // checks if the value type is the same as the array type
+        if (!valueType.getName().equals(varType.getName())) {
+            addReport(
+                    Report.newError(
+                            Stage.SEMANTIC,
+                            arrayElement.getLine(),
+                            arrayElement.getColumn(),
+                            String.format("Assignment of type %s to array of type %s isn't allowed", valueType.getName(), varType.getName()),
+                            null
+                    )
+            );
+        }
+
+        return null;
+    }
+
     //For variables with ID as type, check if they exist in the symbol table
     private Void visitVarDeclExpr(JmmNode varDeclExpr, SymbolTable table) {
         var varType = varDeclExpr.getChild(0).getKind();

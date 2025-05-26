@@ -154,7 +154,7 @@ public class TypeUtils {
         if(varRef.hasAttribute("type")) {
             return varRef.getObject("type", Type.class);
         }
-        if((Kind.VAR_REF_EXPR).check(varRef)){
+        if((Kind.VAR_REF_EXPR).check(varRef) || (Kind.ARRAY_ELEMENT_STMT).check(varRef)) {
             var varRefName = varRef.get("name");
             Optional<JmmNode> currentMethodNode = varRef.getAncestor(Kind.METHOD_DECL);
             if (currentMethodNode.isPresent()) {

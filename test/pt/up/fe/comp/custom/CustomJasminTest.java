@@ -53,12 +53,11 @@ public class CustomJasminTest {
         CpUtils.runJasmin(getJasminResult("arrays/ArrayLoop.jmm"),
                 "Result: 0\nResult: 1\nResult: 2");
     }
-    /*Missing GetField Logic
     @Test
     public void section5_Arrays_ArrayAsField(){
         CpUtils.runJasmin(getJasminResult("arrays/ArrayAsField.jmm"),
                 "Result: 98\nResult: 99\nResult: 100");
-    }*/
+    }
     @Test
     public void GetFieldPutField() {
         var jasminResult = getJasminResult("basic/GetFieldPutField.jmm");
