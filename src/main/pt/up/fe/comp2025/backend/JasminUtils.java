@@ -106,4 +106,17 @@ public class JasminUtils {
             default -> "L" + typeName;
         };
     }
+
+    public String getFieldDescriptor(Operand classOperand, Operand fieldOperand){
+        // Validate classOperand and fieldOperand
+        if (classOperand == null || fieldOperand == null) {
+            throw new IllegalArgumentException("Operands cannot be null");
+        }
+        if (!(classOperand.getType() instanceof ClassType)) {
+            throw new IllegalArgumentException("classOperand must have a ClassType");
+        }
+        String className = ((ClassType) classOperand.getType()).getName();
+        String fieldName = fieldOperand.getName();
+        return className + "/" + fieldName;
+    }
 }

@@ -68,6 +68,8 @@ public class JasminGenerator {
         generators.put(UnaryOpInstruction.class, this::generateUnaryOpInst);
         generators.put(FieldInstruction.class, this::generateFieldInstr);
         generators.put(ArrayLengthInstruction.class, this::generateArrayLength);
+        generators.put(GetFieldInstruction.class, this::generateGetField);
+        generators.put(PutFieldInstruction.class, this::generatePutField);
 
     }
 
@@ -337,6 +339,31 @@ public class JasminGenerator {
 
         code.append("iastore").append(NL); // store the value in the array
 
+        return code.toString();
+    }
+
+    private String generatePutField(PutFieldInstruction putField) {
+        StringBuilder code = new StringBuilder();
+        //Push object
+        code.append(apply(putField.getObject()));
+        // Push value
+        code.append(apply(putField.getValue()));
+        code.append("putfield ");
+        code.append(types.getFieldDescriptor(putField.getObject(), putField.getField()));
+        String fieldType = types.getJasminType(putField.getValue().getType().toString());
+        code.append(" ").append(fieldType).append(NL);
+        return code.toString();
+    }
+
+    private String generateGetField(GetFieldInstruction getField) {
+        StringBuilder code = new StringBuilder();
+        //Push object
+        code.append(apply(getField.getObject()));
+
+        code.append("getfield ");
+        code.append(types.getFieldDescriptor(getField.getObject(), getField.getField()));
+        String fieldType = types.getJasminType(getField.getFieldType().toString());
+        code.append(" ").append(fieldType).append(NL);
         return code.toString();
     }
 
