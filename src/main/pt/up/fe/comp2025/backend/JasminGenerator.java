@@ -319,28 +319,34 @@ public class JasminGenerator {
         return code.toString();
     }
 
-    private String testAndGenerateInc(BinaryOpInstruction binaryOp) {
+    private String testAndGenerateInc(Operand assignee, BinaryOpInstruction binaryOp) {
         var op = binaryOp.getOperation().getOpType();
 
         // Falta checkar se a variavel da esquerda é igual à que aparece no right side
         // Posso fazer toda a verificação aqui em vez de começar a fazer alguma no generate assign
 
-        if (op.equals(ADD) || op.equals(SUB)) {
-            if (binaryOp.getLeftOperand() instanceof Operand && binaryOp.getRightOperand() instanceof LiteralElement) {
-                int literalValue = Integer.parseInt(((LiteralElement) binaryOp.getRightOperand()).getLiteral());
-                if (op.equals(SUB)) literalValue = -literalValue;
-                if (literalValue >= -128 && literalValue <= 127) {
-                    return generateInc((Operand) binaryOp.getLeftOperand(), literalValue);
-                }
-            }
+        if (!op.equals(ADD) && !op.equals(SUB)) return null;
 
-            else if (binaryOp.getLeftOperand() instanceof LiteralElement && binaryOp.getRightOperand() instanceof Operand) {
-                int literalValue = Integer.parseInt(((LiteralElement) binaryOp.getLeftOperand()).getLiteral());
-                if (op.equals(SUB)) literalValue = -literalValue;
-                if (literalValue >= -128 && literalValue <= 127) {
-                    return generateInc((Operand) binaryOp.getRightOperand(), literalValue);
-                }
-            }
+        if (binaryOp.getLeftOperand() instanceof Operand && binaryOp.getRightOperand() instanceof LiteralElement) {
+            if (!assignee.getName().equals(((Operand) binaryOp.getLeftOperand()).getName())) return null;
+
+            int literalValue = Integer.parseInt(((LiteralElement) binaryOp.getRightOperand()).getLiteral());
+            if (op.equals(SUB)) literalValue = -literalValue;
+
+            if (literalValue < -128 || literalValue > 127) return null;
+
+            return generateInc((Operand) binaryOp.getLeftOperand(), literalValue);
+        }
+
+        if (binaryOp.getLeftOperand() instanceof LiteralElement && binaryOp.getRightOperand() instanceof Operand) {
+            if (!assignee.getName().equals(((Operand) binaryOp.getRightOperand()).getName())) return null;
+
+            int literalValue = Integer.parseInt(((LiteralElement) binaryOp.getLeftOperand()).getLiteral());
+            if (op.equals(SUB)) literalValue = -literalValue;
+
+            if (literalValue < -128 || literalValue > 127) return null;
+
+            return generateInc((Operand) binaryOp.getRightOperand(), literalValue);
         }
 
         return null;
@@ -354,9 +360,10 @@ public class JasminGenerator {
 
         if ((assign.getRhs()) instanceof BinaryOpInstruction) {
             var binaryOp = (BinaryOpInstruction) assign.getRhs();
+            var assignee = (Operand) assign.getDest();
 
-            //var incCode = testAndGenerateInc(binaryOp);
-            //if (incCode != null) return incCode;
+            var incCode = testAndGenerateInc(assignee, binaryOp);
+            if (incCode != null) return incCode;
         }
 
         var code = new StringBuilder();

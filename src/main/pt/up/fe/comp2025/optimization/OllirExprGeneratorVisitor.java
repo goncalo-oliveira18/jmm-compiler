@@ -215,6 +215,7 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
 
         Type type = types.getSyntaxExprType(node);
 
+        // in case no computation needed, we don't need temps
         if (computation.toString().isEmpty() && node.getParent().getKind().equals("AssignStmt")) {
             return new OllirExprResult(lhs.getCode() + SPACE + node.get("op") + ollirTypes.toOllirType(type) + SPACE + rhs.getCode(), computation);
         }
