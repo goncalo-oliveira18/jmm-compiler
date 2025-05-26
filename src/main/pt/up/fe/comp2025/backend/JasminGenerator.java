@@ -156,8 +156,15 @@ public class JasminGenerator {
     }
 
     private String generateUnaryOpInst(UnaryOpInstruction inst) {
-        // TODO: for example !.bool a.bool instructions.
-        return "";
+        // Done for negation: for example !.bool a.bool instructions.
+        // I suspect no other type will enter here..
+
+        StringBuilder code = new StringBuilder();
+        code.append(apply(inst.getOperands().getFirst()));
+        if(inst.getOperation().getOpType().equals(OperationType.NOTB)){
+            code.append("iconst_1").append(NL).append("ixor").append(NL);
+        }
+        return code.toString();
     }
 
     private String generateGoTo(GotoInstruction instruction) {
