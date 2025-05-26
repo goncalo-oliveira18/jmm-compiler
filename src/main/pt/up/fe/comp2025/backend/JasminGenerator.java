@@ -345,7 +345,14 @@ public class JasminGenerator {
     }
 
     private String generateLiteral(LiteralElement literal) {
-        return "ldc " + literal.getLiteral() + NL;
+        int literalValue = Integer.parseInt(literal.getLiteral());
+
+        if (literalValue >= 0 && literalValue <= 5) return "iconst_" + literalValue + NL;
+        if (literalValue == -1) return "iconst_m1" + NL;
+        if (literalValue >= -128 && literalValue <= 127) return "bipush " + literalValue + NL;
+        if (literalValue >= -32768 && literalValue <= 32767) return "sipush " + literalValue + NL;
+
+        return "ldc " + literalValue + NL;
     }
 
     private String generateOperand(Operand operand) {
