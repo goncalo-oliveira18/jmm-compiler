@@ -16,8 +16,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
-import static org.specs.comp.ollir.OperationType.ADD;
-import static org.specs.comp.ollir.OperationType.SUB;
+import static org.specs.comp.ollir.OperationType.*;
 
 /**
  * Generates Jasmin code from an OllirResult.
@@ -164,7 +163,7 @@ public class JasminGenerator {
 
         StringBuilder code = new StringBuilder();
         code.append(apply(inst.getOperands().getFirst()));
-        if(inst.getOperation().getOpType().equals(OperationType.NOTB)){
+        if(inst.getOperation().getOpType().equals(NOTB)){
             code.append("iconst_1").append(NL).append("ixor").append(NL);
         }
         return code.toString();
@@ -440,13 +439,52 @@ public class JasminGenerator {
         return code.toString();
     }
 
+    private String generateCompare(BinaryOpInstruction binaryOp, OperationType operationType, String typePrefix) {
+        var code = new StringBuilder();
+        String comparer;
+
+        if (binaryOp.getRightOperand().toString().equals("LiteralElement: 0.INT32")) {
+            code.append(apply(binaryOp.getLeftOperand()));
+
+            comparer = switch (operationType) {
+                case LTH -> "iflt";
+                case GTH -> "ifgt";
+                case LTE -> "ifle";
+                case GTE -> "ifge";
+                default -> "";
+            };
+        }
+        else if (binaryOp.getLeftOperand().toString().equals("LiteralElement: 0.INT64")) {
+            code.append(apply(binaryOp.getRightOperand()));
+
+            comparer = switch (operationType) {
+                case LTH -> "iflt";
+                case GTH -> "ifgt";
+                case LTE -> "ifle";
+                case GTE -> "ifge";
+                default -> "";
+            };
+        }
+        else {
+            code.append(apply(binaryOp.getLeftOperand()));
+            code.append(apply(binaryOp.getRightOperand()));
+
+            comparer = switch (operationType) {
+                case LTH -> "if_" + typePrefix + "cmplt";
+                case GTH -> "if_" + typePrefix + "cmpgt";
+                case LTE -> "if_" + typePrefix + "cmple";
+                case GTE -> "if_" + typePrefix + "cmpge";
+                default -> "";
+            };
+        }
+
+        code.append(comparer);
+
+        return code.toString();
+    }
+
     private String generateBinaryOp(BinaryOpInstruction binaryOp) {
         var code = new StringBuilder();
-
-        // load values on the left and on the right
-        code.append(apply(binaryOp.getLeftOperand()));
-        code.append(apply(binaryOp.getRightOperand()));
-
 
         var typePrefix = "i";
 
@@ -458,43 +496,28 @@ public class JasminGenerator {
         }
 
         // we deal with >, >= , <= , <
-        var op = "";
-        op = switch (binaryOp.getOperation().getOpType()){
-            case ADD -> null;
-            case SUB -> null;
-            case MUL -> null;
-            case DIV -> null;
-            case REM -> null; //impossible
-            case SHR -> null;
-            case SHL -> null;
-            case SHRR -> null;
-            case XOR -> null; //impossible
-            case AND -> null; //impossible
-            case OR -> null;
-            case LTH -> "if_" + typePrefix + "cmplt";
-            case GTH -> "if_" + typePrefix + "cmpgt";
-            case EQ -> null;
-            case NEQ -> null;
-            case LTE -> "if_" + typePrefix + "cmple";
-            case GTE -> "if_" + typePrefix + "cmpge";
-            case ANDB -> null;
-            case ORB -> null;
-            case NOTB -> null;
-            case NOT -> null;
-        };
-        if(op != null){
+        String op = null;
+
+        OperationType opType = binaryOp.getOperation().getOpType();
+        if (opType.equals(LTH) || opType.equals(GTH) || opType.equals(LTE) || opType.equals(GTE)) {
+            code.append(generateCompare(binaryOp, opType, typePrefix));
+
             int label_int = this.label_integer;
             this.label_integer++;
 
-            code.append(op).append(" ").append("j_true_").append(label_int).append(NL);
+            code.append(" ").append("j_true_").append(label_int).append(NL);
             code.append("iconst_0").append(NL); // it's false, so load a 0
             code.append("goto j_end").append(label_int).append(NL);
             code.append("j_true_").append(label_int).append(":").append(NL);
             code.append("iconst_1").append(NL);
             code.append("j_end").append(label_int).append(":").append(NL);
-        }else {
+        }
+        else {
             // here, we can only find +, -, *, /
 
+            // load values on the left and on the right
+            code.append(apply(binaryOp.getLeftOperand()));
+            code.append(apply(binaryOp.getRightOperand()));
 
             // apply operation
             op = switch (binaryOp.getOperation().getOpType()) {
