@@ -577,7 +577,7 @@ public class JasminGenerator {
             code.append("iconst_1").append(NL);
             code.append("j_end").append(label_int).append(":").append(NL);
 
-            types.pushStackLimit(2);
+            types.pushStackLimit(1);
         }
         else {
             // here, we can only find +, -, *, /
