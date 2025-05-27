@@ -97,5 +97,13 @@ public class CustomJasminTest {
                 "Result: 1\nResult: 20");
     }
 
+    @Test
+    public void SwitchStatement(){
+        var jasminResult = getJasminResult("control_flow/Switch.jmm");
+        System.out.println(jasminResult.getJasminCode());
+        CpUtils.runJasmin(getJasminResult("control_flow/Switch.jmm"),
+                "Result: 1\nResult: 2\nResult: 3\nResult: 6\nResult: 7");
+    }
+
 
 }
