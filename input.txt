@@ -1,23 +1,19 @@
-
-class MethodsAndFields{
-	int field1;
-	MethodsAndFields field3;
-
-	public int getField1(){
-		return field1;
-	}
+import ioPlus;
+class SimpleWhileStat {
 
 
-	public MethodsAndFields getField3(){
-		return field3;
-	}
+    public static void main(String[] args) {
+        int a;
+        int i;
+        ioPlus ioPlus;
 
-	public int[] all(int a, boolean b, MethodsAndFields maf){
-		int[] c;
-		return c;
-	}
+        a = 3;
+        i = 0;
 
-	public static void main(String[] args){
+        while (i < a) {
+            ioPlus.format();
+            i = i + 1;
+        }
 
-	}
+    }
 }

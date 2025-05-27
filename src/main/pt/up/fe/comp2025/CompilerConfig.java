@@ -10,6 +10,7 @@ public class CompilerConfig {
     private static final String INPUT_FILE = "inputFile";
     private static final String OPTIMIZE = "optimize";
     private static final String REGISTER = "registerAllocation";
+    private static final String EXTRA = "extra";
 
 
     static Map<String, String> shortToLong = new HashMap<>();
@@ -18,6 +19,7 @@ public class CompilerConfig {
         shortToLong.put("i", CompilerConfig.INPUT_FILE);
         shortToLong.put("o", CompilerConfig.OPTIMIZE);
         shortToLong.put("r", CompilerConfig.REGISTER);
+        shortToLong.put("e", CompilerConfig.EXTRA);
     }
 
 
@@ -40,6 +42,10 @@ public class CompilerConfig {
         return Integer.parseInt(config.getOrDefault(REGISTER, "-1"));
     }
 
+    public static boolean getExtra(Map<String, String> config) {
+        return Boolean.parseBoolean(config.getOrDefault(EXTRA, "false"));
+    }
+
 
     public static Map<String, String> getDefault() {
 
@@ -47,6 +53,7 @@ public class CompilerConfig {
 
         config.put(CompilerConfig.OPTIMIZE, "false");
         config.put(CompilerConfig.REGISTER, "-1");
+        config.put(CompilerConfig.EXTRA, "false");
 
         return config;
     }
@@ -106,6 +113,7 @@ public class CompilerConfig {
         // Verify if values are valid
         getOptimize(config);
         getRegisterAllocation(config);
+        getExtra(config);
 
         return config;
     }
