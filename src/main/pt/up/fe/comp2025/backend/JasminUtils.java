@@ -30,48 +30,6 @@ public class JasminUtils {
                 "";
     }
 
-    public int countStackRequired(Instruction instruction){
-        var t = instruction.getInstType();
-        switch(t){
-
-            case CALL:
-                // TODO : REVIEW THIS CALCULATION.
-                return instruction.getChildren().size() - 1; // basically remove the name of the function that is not loaded.
-            case ASSIGN:
-                Instruction rhs = (Instruction) instruction.getChildren().get(1);
-                var lhs = instruction.getChildren().get(0);
-
-                // Detect array store: lhs is array access, rhs is value
-                if (lhs instanceof ArrayOperand) {
-                    return countStackRequired(rhs) + 2;
-                }
-                return countStackRequired(rhs);
-                /*
-            case ASSIGN:
-                var a = instruction.getChildren();
-                return countStackRequired((Instruction) instruction.getChildren().get(1));
-                */
-            case BRANCH:
-                return instruction.getChildren().size();
-            case PUTFIELD:
-                return 2;
-
-            case GETFIELD:
-                return 1; // TODO: REVIEW THIS!
-            case RETURN:
-                return instruction.getChildren().size(); // how many stuff are returned at return (0 or 1, usually)
-
-            case UNARYOPER:
-                return 1; // no testing.. There are no tests that track this. I imagine that only involves 1 element
-            case BINARYOPER:
-                return 2;
-            case NOPER:
-                return 1;
-            case null, default:
-                return 0; // basically, goto instruction
-        }
-    }
-
     public void resetStackLimit() {
         stack_pointer = 0;
         max_stack_pointer = 1;
@@ -86,12 +44,10 @@ public class JasminUtils {
         stack_pointer -= numPops;
     }
 
-    public String storeToString(Operand operand, int noReg){
+    public String storeToString(int noReg, String jasminType){
         popStackLimit(1);
 
-        String type = operand.getType().toString();
         StringBuilder code = new StringBuilder();
-        String jasminType = getJasminType(type).toLowerCase();
 
         if (jasminType.equals("i") || jasminType.equals("z")) code.append("istore");
         else code.append("astore");
@@ -102,12 +58,17 @@ public class JasminUtils {
         return code.toString();
     }
 
-    public String loadToString(Operand operand, int noReg){
+    public String storeToString(Operand operand, int noReg){
+        String type = operand.getType().toString();
+        String jasminType = getJasminType(type).toLowerCase();
+
+        return storeToString(noReg, jasminType);
+    }
+
+    public String loadToString(int noReg, String jasminType){
         pushStackLimit(1);
 
-        String type = operand.getType().toString();
         StringBuilder code = new StringBuilder();
-        String jasminType = getJasminType(type).toLowerCase();
 
         if (jasminType.equals("i") || jasminType.equals("z")) code.append("iload");
         else code.append("aload");
@@ -116,6 +77,13 @@ public class JasminUtils {
         else code.append(" ").append(noReg).append(NL);
 
         return code.toString();
+    }
+
+    public String loadToString(Operand operand, int noReg){
+        String type = operand.getType().toString();
+        String jasminType = getJasminType(type).toLowerCase();
+
+        return loadToString(noReg, jasminType);
     }
 
     public String getJasminType(String typeName) {

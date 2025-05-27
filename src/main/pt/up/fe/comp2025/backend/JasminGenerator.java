@@ -286,24 +286,6 @@ public class JasminGenerator {
                 .append(methodName)
                 .append("(" + params + ")" + returnType).append(NL);
 
-        // Add limits
-        // check how many elements are used in stack
-        int maxStackSize = 0;
-        for(var inst : method.getInstructions()) {
-            //
-            int stackSizeInst = types.countStackRequired(inst);
-            if(stackSizeInst > maxStackSize) {
-                maxStackSize = stackSizeInst;
-            }
-        }
-
-        int maxReg = 0;
-        for (var variable : currentMethod.getVarTable().keySet()) {
-            int maxRegCandidate = currentMethod.getVarTable().get(variable).getVirtualReg();
-            if (maxRegCandidate > maxReg) maxReg = maxRegCandidate;
-        }
-        maxReg++;
-
         types.resetStackLimit();
 
         StringBuilder methodCode = new StringBuilder();
@@ -324,6 +306,13 @@ public class JasminGenerator {
 
             methodCode.append(instCode);
         }
+
+        int maxReg = 0;
+        for (var variable : currentMethod.getVarTable().keySet()) {
+            int maxRegCandidate = currentMethod.getVarTable().get(variable).getVirtualReg();
+            if (maxRegCandidate > maxReg) maxReg = maxRegCandidate;
+        }
+        maxReg++;
 
         code.append(TAB).append(".limit stack ").append(types.max_stack_pointer).append(NL);
         code.append(TAB).append(".limit locals ").append(maxReg).append(NL);
@@ -419,8 +408,7 @@ public class JasminGenerator {
         ArrayOperand arrayOperand = (ArrayOperand) assign.getDest();
         var reg = currentMethod.getVarTable().get(arrayOperand.getName());
 
-        code.append("aload ").append(reg.getVirtualReg()).append(NL); // load the array
-        types.pushStackLimit(1);
+        code.append(types.loadToString(reg.getVirtualReg(), "a"));
 
         var index = arrayOperand.getIndexOperands().getFirst();
         code.append(apply(index)); // load the index of the array
@@ -488,8 +476,7 @@ public class JasminGenerator {
     private String generateArrayOperand(ArrayOperand arrayOperand) {
         StringBuilder code = new StringBuilder();
         var reg = currentMethod.getVarTable().get(arrayOperand.getName());
-        code.append("aload ").append(reg.getVirtualReg()).append(NL); // load the array
-        types.pushStackLimit(1);
+        code.append(types.loadToString(reg.getVirtualReg(), "a"));
         var index = arrayOperand.getIndexOperands().getFirst();
         code.append(apply(index)); // load the index of the array
         code.append("iaload").append(NL); // load the value in the array
@@ -659,8 +646,7 @@ public class JasminGenerator {
         var caller = (Operand) invokeSpecialInst.getCaller();
 
         var callerReg = currentMethod.getVarTable().get(caller.getName());
-        code.append("aload ").append(callerReg.getVirtualReg()).append(NL);
-        types.pushStackLimit(1);
+        code.append(types.loadToString(callerReg.getVirtualReg(), "a"));
 
         var callerType = caller.getType().toString();
         var className = callerType.substring(10, callerType.length()-1);
@@ -696,8 +682,7 @@ public class JasminGenerator {
 
         Operand caller = (Operand)invokeVirtualInst.getCaller();
         var callerReg = currentMethod.getVarTable().get(caller.getName());
-        code.append("aload ").append(callerReg.getVirtualReg()).append(NL);
-        types.pushStackLimit(1);
+        code.append(types.loadToString(callerReg.getVirtualReg(), "a"));
         var callerString = caller.toString();
         var className = callerString.substring(callerString.indexOf('(')+1, callerString.length()-1);
         var methodName = ((LiteralElement) invokeVirtualInst.getMethodName()).getLiteral();
