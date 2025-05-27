@@ -339,6 +339,8 @@ public class JasminGenerator {
 
         if (!op.equals(ADD) && !op.equals(SUB)) return null;
 
+        // a = a + c
+        // a = a - c
         if (binaryOp.getLeftOperand() instanceof Operand operand && binaryOp.getRightOperand() instanceof LiteralElement) {
             if (!assignee.getName().equals(operand.getName())) return null;
 
@@ -350,11 +352,12 @@ public class JasminGenerator {
             return generateInc(operand, literalValue);
         }
 
-        if (binaryOp.getLeftOperand() instanceof LiteralElement && binaryOp.getRightOperand() instanceof Operand operand) {
+        // a = c + a
+        // a = c - a is not allowed
+        if (binaryOp.getLeftOperand() instanceof LiteralElement && binaryOp.getRightOperand() instanceof Operand operand && op.equals(ADD)) {
             if (!assignee.getName().equals(operand.getName())) return null;
 
             int literalValue = Integer.parseInt(((LiteralElement) binaryOp.getLeftOperand()).getLiteral());
-            if (op.equals(SUB)) literalValue = -literalValue;
 
             if (literalValue < -128 || literalValue > 127) return null;
 
