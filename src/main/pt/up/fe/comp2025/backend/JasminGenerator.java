@@ -34,8 +34,6 @@ public class JasminGenerator {
 
     String code;
     int label_integer = 0;
-    int stack_pointer;
-    int max_stack_pointer;
 
     Method currentMethod;
 
@@ -123,7 +121,11 @@ public class JasminGenerator {
                  System.out.println("SOMETHING VERY WRONG on generateOpCondInstruction -> the comparison with 0 is not known");
              }
 
-         }else {
+         }else if (opCondInstruction.toString().contains("NOTB")) {
+             code.append("ifeq ");   // want to check that the value is 0 (this is for the !.bool )
+             types.popStackLimit(1);
+         }
+         else {
              // here we are definitely dealing with 2 operands!  which are both in stack!
              types.popStackLimit(2);
              if (opCondInstruction.toString().contains("LTH")) {
@@ -139,9 +141,6 @@ public class JasminGenerator {
                  code.append("if_icmple ");
              } else if (opCondInstruction.toString().contains("GTE")) {
                  code.append("if_icmpge ");
-             } else if (opCondInstruction.toString().contains("NOTB")) {
-                 code.append("ifeq ");   // want to check that the value is 0 (this is for the !.bool )
-                 types.pushStackLimit(1);
              } else {
                  code.append("ifne ");  // this is to avoid crashing the program - no guarantees this is the only remaining option.
                  System.out.println("SOMETHING VERY WRONG on generateOpCondInstruction -> the comparison between 2 elements is not known");
