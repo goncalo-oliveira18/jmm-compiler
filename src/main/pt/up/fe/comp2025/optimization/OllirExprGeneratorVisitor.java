@@ -262,9 +262,6 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
     }
 
     private OllirExprResult visitMethodCall(JmmNode node, Void unused) {
-        boolean simpleAssignStatement = node.getParent().getKind().equals(ASSIGN_STMT.toString()) || node.getParent().getKind().equals(ARRAY_ELEMENT_STMT.toString());
-        boolean valueUsed = simpleAssignStatement || !(node.getParent().getParent().getKind().equals(METHOD_DECL.toString()));
-
         String currentMethod = node.getAncestor(METHOD_DECL).get().get("completeName");
         String realMethodName = node.getAttributes().contains("realMethodName") ? node.get("realMethodName") : "";
         String methodName = node.get("name");
@@ -272,6 +269,9 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
         StringBuilder computation = new StringBuilder();
         OllirExprResult callerResult = visit(caller);
         computation.append(callerResult.getComputation());
+
+        var parentKind = node.getParent().getKind();
+        boolean valueUsed = !parentKind.equals(EXPR_STMT.toString());
 
         String callerName = caller.getKind().equals(THIS_EXPR.toString()) ? "this" : callerResult.getCode();
         String onlyCallerName = callerName.equals("this") ? "this" : callerName.substring(0, callerName.indexOf('.'));

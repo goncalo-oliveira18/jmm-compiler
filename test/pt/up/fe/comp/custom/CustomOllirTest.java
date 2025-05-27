@@ -285,7 +285,7 @@ public class CustomOllirTest {
                 .filter(inst -> inst instanceof InvokeVirtualInstruction)
                 .map(inst -> (InvokeVirtualInstruction) inst)
                 .toList();
-        assertEquals("Expected 2 virtual call direct child", 2, virtualCalls.size());
+        assertEquals("Expected 1 virtual call direct child", 1, virtualCalls.size());
         List<InvokeStaticInstruction> staticCalls = fooMethod.getInstructions().stream()
                 .filter(inst -> inst instanceof InvokeStaticInstruction)
                 .map(inst -> (InvokeStaticInstruction) inst)

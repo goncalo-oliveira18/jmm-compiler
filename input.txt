@@ -1,19 +1,18 @@
 import ioPlus;
-class SimpleWhileStat {
-
-
+class ReverseArrayPrint {
     public static void main(String[] args) {
-        int a;
+        int[] arr;
         int i;
-        ioPlus ioPlus;
-
-        a = 3;
+        arr = new int[5];
         i = 0;
-
-        while (i < a) {
-            ioPlus.format();
+        while (i < 5) {
+            arr[i] = i * 3;
             i = i + 1;
         }
-
+        i = 4;
+        while (i >= 0) {
+            ioPlus.printResult(arr[i]);
+            i = i - 1;
+        }
     }
 }
