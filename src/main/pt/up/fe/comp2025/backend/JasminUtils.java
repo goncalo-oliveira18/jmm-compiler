@@ -15,6 +15,9 @@ public class JasminUtils {
 
     private final OllirResult ollirResult;
 
+    int stack_pointer;
+    int max_stack_pointer;
+
     public JasminUtils(OllirResult ollirResult) {
         // Can be useful to have if you expand this class with more methods
         this.ollirResult = ollirResult;
@@ -69,7 +72,23 @@ public class JasminUtils {
         }
     }
 
+    public void resetStackLimit() {
+        stack_pointer = 0;
+        max_stack_pointer = 1;
+    }
+
+    public void pushStackLimit(int numPushes) {
+        stack_pointer += numPushes;
+        if (stack_pointer > max_stack_pointer) max_stack_pointer = stack_pointer;
+    }
+
+    public void popStackLimit(int numPops) {
+        stack_pointer -= numPops;
+    }
+
     public String storeToString(Operand operand, int noReg){
+        popStackLimit(1);
+
         String type = operand.getType().toString();
         StringBuilder code = new StringBuilder();
         String jasminType = getJasminType(type).toLowerCase();
@@ -84,6 +103,8 @@ public class JasminUtils {
     }
 
     public String loadToString(Operand operand, int noReg){
+        pushStackLimit(1);
+
         String type = operand.getType().toString();
         StringBuilder code = new StringBuilder();
         String jasminType = getJasminType(type).toLowerCase();
