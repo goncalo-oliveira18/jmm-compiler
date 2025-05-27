@@ -1,0 +1,25 @@
+import ioPlus;
+class ComplexControlFlowTest {
+    public static void main(String[] args) {
+        int[] a;
+        int i;
+        int sum;
+        a = new int[5];
+        i = 0;
+        while (i < 5) {
+            if (i / 2 < 3) {
+                a[i] = i * 10;
+            } else {
+                a[i] = i + 100;
+            }
+            i = i + 1;
+        }
+        sum = 0;
+        i = 0;
+        while (i < 5) {
+            sum = sum + a[i];
+            i = i + 1;
+        }
+        ioPlus.printResult(sum);
+    }
+}

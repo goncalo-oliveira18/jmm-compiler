@@ -105,5 +105,21 @@ public class CustomJasminTest {
                 "Result: 1\nResult: 2\nResult: 3\nResult: 6\nResult: 7");
     }
 
+    @Test
+    public void ComplexControlFlow(){
+        var jasminResult = getJasminResult("control_flow/ComplexControlFlow.jmm");
+        System.out.println(jasminResult.getJasminCode());
+        CpUtils.runJasmin(getJasminResult("control_flow/ComplexControlFlow.jmm"),
+                "Result: 100");
+    }
+
+    @Test
+    public void ReverseArrayPrint(){
+        var jasminResult = getJasminResult("arrays/ReverseArrayPrint.jmm");
+        System.out.println(jasminResult.getJasminCode());
+        CpUtils.runJasmin(getJasminResult("arrays/ReverseArrayPrint.jmm"),
+                "Result: 12\nResult: 9\nResult: 6\nResult: 3\nResult: 0");
+    }
+
 
 }
