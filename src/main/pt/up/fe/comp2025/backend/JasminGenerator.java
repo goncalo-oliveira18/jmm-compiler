@@ -495,10 +495,10 @@ public class JasminGenerator {
             code.append(apply(binaryOp.getRightOperand()));
 
             comparer = switch (operationType) {
-                case LTH -> "iflt";
-                case GTH -> "ifgt";
-                case LTE -> "ifle";
-                case GTE -> "ifge";
+                case LTH -> "ifgt";
+                case GTH -> "iflt";
+                case LTE -> "ifge";
+                case GTE -> "ifle";
                 default -> "";
             };
         }
