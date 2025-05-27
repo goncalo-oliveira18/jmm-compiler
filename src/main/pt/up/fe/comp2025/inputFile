@@ -1,10 +1,12 @@
-class HelloWorld {
-
-    int foo(){
-        int[] a;
-        int b;
-        a[5 + 2] = 2;
-        b = 1 + 2;
+import scanner;
+import ioPlus;
+class Main {
+    int add(){
+        return 1;
+    }    
+    int a(){
+        int[] b;
+        b[this.add()] = 0;
         return 1;
     }
 }

@@ -1,0 +1,18 @@
+import scanner;
+import ioPlus;
+class Main {
+    int add(int a, int b) {
+        return a + b;
+    }
+
+    int add(int a, int b, int c) {
+        return a + b + c;
+    }
+
+    public static void main(String[] args) {
+        Main a;
+        a = new Main();
+        ioPlus.printResult(a.add(2,3));
+        ioPlus.printResult(a.add(2,3, 4));
+    }
+}

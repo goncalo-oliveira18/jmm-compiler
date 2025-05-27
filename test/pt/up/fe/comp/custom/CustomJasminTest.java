@@ -81,6 +81,21 @@ public class CustomJasminTest {
                 "Result: 2");
     }
 
+    @Test
+    public void MethodOverloading(){
+        var jasminResult = getJasminResult("basic/MethodOverloading.jmm");
+        System.out.println(jasminResult.getJasminCode());
+        CpUtils.runJasmin(getJasminResult("basic/MethodOverloading.jmm"),
+                "Result: 5\nResult: 9");
+    }
+
+    @Test
+    public void ArrayAccessFuncCall(){
+        var jasminResult = getJasminResult("arrays/ArrayAccessFuncCall.jmm");
+        System.out.println(jasminResult.getJasminCode());
+        CpUtils.runJasmin(getJasminResult("arrays/ArrayAccessFuncCall.jmm"),
+                "Result: 1\nResult: 20");
+    }
 
 
 }
