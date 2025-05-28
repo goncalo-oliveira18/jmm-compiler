@@ -1,0 +1,42 @@
+
+import ioPlus;
+class ControlFlow {
+    int[] arr;
+
+    public int init() {
+        arr[1] = 101;
+        arr[2] = 100;
+        arr[3] = 200;
+        return 0;
+    }
+
+    public int foo(){
+        boolean x;
+        int s;
+        arr = new int[5];
+        this.init();
+        s = 2;
+        x = true;
+        while(x){
+            ioPlus.printResult(s);
+            if(arr[1] < arr[2]){
+                s = 4;
+            }else{
+                if(arr[1] < arr[3]){
+                    s = 5;
+                    x = false;
+                }else{
+
+                }
+            }
+            ioPlus.printResult(s);
+        }
+        return 0;
+    }
+
+    public static void main(String[] args) {
+        ControlFlow self;
+        self = new ControlFlow();
+        self.foo();
+    }
+}

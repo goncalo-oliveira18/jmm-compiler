@@ -81,6 +81,13 @@ public class CustomJasminTest {
                 "Result: 2");
     }
 
+    @Test
+    public void ComplexControlFlow(){
+        var jasminResult = getJasminResult("ComplexControlFlow.jmm");
+        System.out.println(jasminResult.getJasminCode());
+        CpUtils.runJasmin(getJasminResult("ComplexControlFlow.jmm"),
+                "Result: 2 Result: 5");
+    }
 
 
 }
