@@ -125,7 +125,7 @@ public class CustomJasminTest {
         var jasminResult = getJasminResult("control_flow/MixControlFlow.jmm");
         System.out.println(jasminResult.getJasminCode());
         CpUtils.runJasmin(getJasminResult("control_flow/MixControlFlow.jmm"),
-                "Result: 2 Result: 5");
+                "Result: 2\nResult: 5");
     }
 
 

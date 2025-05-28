@@ -29,8 +29,8 @@ class ControlFlow {
 
                 }
             }
-            ioPlus.printResult(s);
         }
+        ioPlus.printResult(s);
         return 0;
     }
 
