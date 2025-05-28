@@ -86,69 +86,9 @@ public class JasminGenerator {
     private String generateOpCondIst(OpCondInstruction opCondInstruction) {
         StringBuilder code = new StringBuilder();
 
-        // TODO: TO OPTIMIZE, here, the operands must be checked if they are equal to zero!
-        short found_zero_position = -1;
-
-        // this visits the operands
-        if(opCondInstruction.getOperands().getFirst().isLiteral() && opCondInstruction.getOperands().getFirst().toString().contains("0.INT32")) {
-             found_zero_position = 0;
-        }else {
-            code.append(apply(opCondInstruction.getOperands().getFirst()));
-        }
-        // !.bool 1.bool also enter in this method therefore  we have this check!
-         if(opCondInstruction.getOperands().size() > 1) {
-             if(opCondInstruction.getOperands().get(1).isLiteral() && opCondInstruction.getOperands().get(1).toString().contains("0.INT32")) {
-                 found_zero_position = 1;
-             } else {
-                 code.append(apply(opCondInstruction.getOperands().get(1)));
-             }
-         }
-         if(found_zero_position != -1){
-             // there is only one element in the stack!
-             // we can check the position and if is lth or gth. To remember: we are comparing with 0!
-             types.popStackLimit(1);
-             if((opCondInstruction.toString().contains("GTH") && found_zero_position == 0) ||(opCondInstruction.toString().contains("LTH") && found_zero_position == 1)) {
-                 // sth like: 0 > x ou x < 0
-                 code.append("iflt ");
-             }else if((opCondInstruction.toString().contains("GTE") && found_zero_position == 0) || (opCondInstruction.toString().contains("LTE") && found_zero_position == 1)) {
-                 code.append("ifgt ");
-             }else if(opCondInstruction.toString().contains("EG")){
-                 code.append("ifeq ");
-             }else if(opCondInstruction.toString().contains("NE")){
-                 code.append("ifne ");
-             }else{
-                 code.append("ifeq"); // this is garbage code to avoid crash of the program - no guarantees that this is the one that should be here.
-                 System.out.println("SOMETHING VERY WRONG on generateOpCondInstruction -> the comparison with 0 is not known");
-             }
-
-         }else if (opCondInstruction.toString().contains("NOTB")) {
-             code.append("ifeq ");   // want to check that the value is 0 (this is for the !.bool )
-             types.popStackLimit(1);
-         }
-         else {
-             // here we are definitely dealing with 2 operands!  which are both in stack!
-             types.popStackLimit(2);
-             if (opCondInstruction.toString().contains("LTH")) {
-                 // less than equal
-                 code.append("if_icmplt ");
-             } else if (opCondInstruction.toString().contains("GTH")) {   // TODO: after this one, this was not exactly tested..
-                 code.append("if_icmpgt ");
-             } else if (opCondInstruction.toString().contains("EQ")) {
-                 code.append("if_icmpeq ");
-             } else if (opCondInstruction.toString().contains("NE")) {
-                 code.append("if_icmpne ");
-             } else if (opCondInstruction.toString().contains("LTE")) {
-                 code.append("if_icmple ");
-             } else if (opCondInstruction.toString().contains("GTE")) {
-                 code.append("if_icmpge ");
-             } else {
-                 code.append("ifne ");  // this is to avoid crashing the program - no guarantees this is the only remaining option.
-                 System.out.println("SOMETHING VERY WRONG on generateOpCondInstruction -> the comparison between 2 elements is not known");
-             }
-         }
-        code.append(opCondInstruction.getLabel()).append(NL);
-
-        return code.toString();
+         code.append(apply(opCondInstruction.getCondition()));
+         code.append("ifne ").append(opCondInstruction.getLabel()).append(NL);
+         return code.toString();
     }
 
     private String generateArrayLength(ArrayLengthInstruction instruction) {
