@@ -16,6 +16,7 @@ class Main {
     int main(){
         Main a;
         int result;
+        a = new Main();
         result = a.add(2,3);
         result = a.add(2,3,4);
         result = a.add(1, 2, 3, 4, 5);

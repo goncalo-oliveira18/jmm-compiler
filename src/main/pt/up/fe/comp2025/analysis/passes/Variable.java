@@ -1,6 +1,7 @@
 package pt.up.fe.comp2025.analysis.passes;
 
 import pt.up.fe.comp.jmm.analysis.table.SymbolTable;
+import pt.up.fe.comp.jmm.analysis.table.Type;
 import pt.up.fe.comp.jmm.ast.JmmNode;
 import pt.up.fe.comp.jmm.report.Report;
 import pt.up.fe.comp.jmm.report.Stage;
@@ -9,6 +10,8 @@ import pt.up.fe.comp2025.ast.Kind;
 import pt.up.fe.comp2025.ast.TypeUtils;
 import pt.up.fe.comp2025.utils.MethodUtils;
 import pt.up.fe.specs.util.SpecsCheck;
+
+import java.util.List;
 
 /**
  * Checks if the type of the expression in a return statement is compatible with the method return type.
@@ -27,6 +30,7 @@ public class Variable extends AnalysisVisitor {
         addVisit(Kind.VAR_DECL, this::visitVarDeclExpr);
         addVisit(Kind.METHOD_DECL, this::visitMethodDecl);
         addVisit(Kind.VAR_REF_EXPR, this::visitVarRefExpr);
+        addVisit(Kind.ASSIGN_STMT, this::visitAssignStatementExpr);
     }
 
     public Void visitMethodDecl(JmmNode method, SymbolTable table) {
@@ -148,5 +152,30 @@ public class Variable extends AnalysisVisitor {
         return null;
     }
 
+    private Void visitAssignStatementExpr(JmmNode assignStmt, SymbolTable table) {
+        var leftNode = assignStmt.getChild(0);
+        var rightNode = assignStmt.getChild(1);
 
+        if (table.getLocalVariables(currentMethod).stream()
+                .noneMatch(varDecl -> varDecl.getName().equals(leftNode.get("name")))) return null;
+
+        var var1TableType = table.getLocalVariables(currentMethod).stream()
+                .filter(varDecl -> varDecl.getName().equals(leftNode.get("name")))
+                .findFirst().get().getType();
+
+        if (rightNode.getKind().equals(Kind.NEW_OBJECT_EXPR.toString())) {
+            var1TableType.put("isInit", "true");
+        } else if (rightNode.getKind().equals(Kind.VAR_REF_EXPR.toString()) && table.getLocalVariables(currentMethod).stream()
+                .anyMatch(varDecl -> varDecl.getName().equals(rightNode.get("name")))) {
+            var var2TableType = table.getLocalVariables(currentMethod).stream()
+                    .filter(varDecl -> varDecl.getName().equals(rightNode.get("name")))
+                    .findFirst().get().getType();
+
+            var1TableType.put("isInit", var2TableType.get("isInit"));
+        } else {
+            var1TableType.put("isInit", "true");
+        }
+
+        return null;
+    }
 }
