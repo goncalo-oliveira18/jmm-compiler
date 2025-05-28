@@ -1,0 +1,7 @@
+import ioPlus;
+class ReverseArrayPrint {
+    public static void main(String[] args) {
+        int[] arr;
+        arr[0] = 1;
+    }
+}

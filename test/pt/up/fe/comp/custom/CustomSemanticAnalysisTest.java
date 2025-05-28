@@ -292,4 +292,10 @@ public class CustomSemanticAnalysisTest {
         var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/NotInitVar2.jmm"));
         TestUtils.mustFail(result);
     }
+
+    @Test
+    public void ArrayNotInitTest() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/ArrayNotInit.jmm"));
+        TestUtils.mustFail(result);
+    }
 }
