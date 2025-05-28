@@ -78,6 +78,7 @@ public class JasminGenerator {
         StringBuilder code = new StringBuilder();
         code.append(apply(singleOpCondInstruction.getOperands().getFirst()));
         code.append("ifne ").append(singleOpCondInstruction.getLabel()).append(NL);
+        types.popStackLimit(1);
         return code.toString();
     }
 
@@ -105,6 +106,7 @@ public class JasminGenerator {
          if(found_zero_position != -1){
              // there is only one element in the stack!
              // we can check the position and if is lth or gth. To remember: we are comparing with 0!
+             types.popStackLimit(1);
              if((opCondInstruction.toString().contains("GTH") && found_zero_position == 0) ||(opCondInstruction.toString().contains("LTH") && found_zero_position == 1)) {
                  // sth like: 0 > x ou x < 0
                  code.append("iflt ");
@@ -119,8 +121,13 @@ public class JasminGenerator {
                  System.out.println("SOMETHING VERY WRONG on generateOpCondInstruction -> the comparison with 0 is not known");
              }
 
-         }else {
+         }else if (opCondInstruction.toString().contains("NOTB")) {
+             code.append("ifeq ");   // want to check that the value is 0 (this is for the !.bool )
+             types.popStackLimit(1);
+         }
+         else {
              // here we are definitely dealing with 2 operands!  which are both in stack!
+             types.popStackLimit(2);
              if (opCondInstruction.toString().contains("LTH")) {
                  // less than equal
                  code.append("if_icmplt ");
@@ -134,8 +141,6 @@ public class JasminGenerator {
                  code.append("if_icmple ");
              } else if (opCondInstruction.toString().contains("GTE")) {
                  code.append("if_icmpge ");
-             } else if (opCondInstruction.toString().contains("NOTB")) {
-                 code.append("ifeq ");   // want to check that the value is 0 (this is for the !.bool )
              } else {
                  code.append("ifne ");  // this is to avoid crashing the program - no guarantees this is the only remaining option.
                  System.out.println("SOMETHING VERY WRONG on generateOpCondInstruction -> the comparison between 2 elements is not known");
@@ -163,6 +168,8 @@ public class JasminGenerator {
         code.append(apply(inst.getOperands().getFirst()));
         if(inst.getOperation().getOpType().equals(NOTB)){
             code.append("iconst_1").append(NL).append("ixor").append(NL);
+            types.pushStackLimit(1);
+            types.popStackLimit(2);
         }
         return code.toString();
     }
@@ -279,26 +286,9 @@ public class JasminGenerator {
                 .append(methodName)
                 .append("(" + params + ")" + returnType).append(NL);
 
-        // Add limits
-        // check how many elements are used in stack
-        int maxStackSize = 0;
-        for(var inst : method.getInstructions()) {
-            //
-            int stackSizeInst = types.countStackRequired(inst);
-            if(stackSizeInst > maxStackSize) {
-                maxStackSize = stackSizeInst;
-            }
-        }
+        types.resetStackLimit();
 
-        int maxReg = 0;
-        for (var variable : currentMethod.getVarTable().keySet()) {
-            int maxRegCandidate = currentMethod.getVarTable().get(variable).getVirtualReg();
-            if (maxRegCandidate > maxReg) maxReg = maxRegCandidate;
-        }
-        maxReg++;
-
-        code.append(TAB).append(".limit stack ").append(maxStackSize).append(NL);
-        code.append(TAB).append(".limit locals ").append(maxReg).append(NL);
+        StringBuilder methodCode = new StringBuilder();
 
         // this deals with formatting -> adds tab where needed
         var labels = method.getLabels();
@@ -310,13 +300,24 @@ public class JasminGenerator {
             for(var Keylabel : labels.keySet()){
                 if(inst.equals(labels.get(Keylabel))){
                     // add the label in the correct place!
-                    code.append(TAB).append(Keylabel).append(":").append(NL);
+                    methodCode.append(TAB).append(Keylabel).append(":").append(NL);
                 }
             }
 
-            code.append(instCode);
+            methodCode.append(instCode);
         }
 
+        int maxReg = 0;
+        for (var variable : currentMethod.getVarTable().keySet()) {
+            int maxRegCandidate = currentMethod.getVarTable().get(variable).getVirtualReg();
+            if (maxRegCandidate > maxReg) maxReg = maxRegCandidate;
+        }
+        maxReg++;
+
+        code.append(TAB).append(".limit stack ").append(types.max_stack_pointer).append(NL);
+        code.append(TAB).append(".limit locals ").append(maxReg).append(NL);
+
+        code.append(methodCode);
         code.append(".end method\n");
 
         // unset method
@@ -406,13 +407,16 @@ public class JasminGenerator {
         var code = new StringBuilder();
         ArrayOperand arrayOperand = (ArrayOperand) assign.getDest();
         var reg = currentMethod.getVarTable().get(arrayOperand.getName());
-        code.append("aload ").append(reg.getVirtualReg()).append(NL); // load the array
+
+        code.append(types.loadToString(reg.getVirtualReg(), "a"));
+
         var index = arrayOperand.getIndexOperands().getFirst();
         code.append(apply(index)); // load the index of the array
         // generate code for loading what's on the right
         code.append(apply(assign.getRhs()));
 
         code.append("iastore").append(NL); // store the value in the array
+        types.popStackLimit(3);
 
         return code.toString();
     }
@@ -424,6 +428,7 @@ public class JasminGenerator {
         // Push value
         code.append(apply(putField.getValue()));
         code.append("putfield ");
+        types.popStackLimit(2);
         code.append(types.getFieldDescriptor(putField.getObject(), putField.getField()));
         String fieldType = types.getJasminType(putField.getValue().getType().toString());
         code.append(" ").append(fieldType).append(NL);
@@ -447,6 +452,8 @@ public class JasminGenerator {
     }
 
     private String generateLiteral(LiteralElement literal) {
+        types.pushStackLimit(1);
+
         int literalValue = Integer.parseInt(literal.getLiteral());
 
         if (literalValue >= 0 && literalValue <= 5) return "iconst_" + literalValue + NL;
@@ -469,10 +476,11 @@ public class JasminGenerator {
     private String generateArrayOperand(ArrayOperand arrayOperand) {
         StringBuilder code = new StringBuilder();
         var reg = currentMethod.getVarTable().get(arrayOperand.getName());
-        code.append("aload ").append(reg.getVirtualReg()).append(NL); // load the array
+        code.append(types.loadToString(reg.getVirtualReg(), "a"));
         var index = arrayOperand.getIndexOperands().getFirst();
         code.append(apply(index)); // load the index of the array
         code.append("iaload").append(NL); // load the value in the array
+        types.popStackLimit(1);
         return code.toString();
     }
 
@@ -490,6 +498,8 @@ public class JasminGenerator {
                 case GTE -> "ifge";
                 default -> "";
             };
+
+            types.popStackLimit(1);
         }
         else if (binaryOp.getLeftOperand().toString().equals("LiteralElement: 0.INT64")) {
             code.append(apply(binaryOp.getRightOperand()));
@@ -501,6 +511,8 @@ public class JasminGenerator {
                 case GTE -> "ifle";
                 default -> "";
             };
+
+            types.popStackLimit(1);
         }
         else {
             code.append(apply(binaryOp.getLeftOperand()));
@@ -513,6 +525,8 @@ public class JasminGenerator {
                 case GTE -> "if_" + typePrefix + "cmpge";
                 default -> "";
             };
+
+            types.popStackLimit(2);
         }
 
         code.append(comparer);
@@ -548,6 +562,8 @@ public class JasminGenerator {
             code.append("j_true_").append(label_int).append(":").append(NL);
             code.append("iconst_1").append(NL);
             code.append("j_end").append(label_int).append(":").append(NL);
+
+            types.pushStackLimit(1);
         }
         else {
             // here, we can only find +, -, *, /
@@ -564,6 +580,8 @@ public class JasminGenerator {
                 case SUB -> "sub";
                 default -> throw new NotImplementedException(binaryOp.getOperation().getOpType()); // supposedly, it should not enter here!
             };
+
+            types.popStackLimit(1);
 
             code.append(typePrefix + op).append(NL);
 
@@ -587,6 +605,8 @@ public class JasminGenerator {
         else if (typeJasmin.startsWith("[")) code.append("areturn ").append(NL);
         else code.append(typeJasmin).append("return").append(NL);
 
+        types.popStackLimit(1);
+
         return code.toString();
     }
 
@@ -602,6 +622,7 @@ public class JasminGenerator {
             var className = returnType.toString().substring(10, returnType.toString().length()-1);
             code.append("   new ").append(className).append(NL);
 
+            types.pushStackLimit(1);
         }
 
         return code.toString();
@@ -625,7 +646,7 @@ public class JasminGenerator {
         var caller = (Operand) invokeSpecialInst.getCaller();
 
         var callerReg = currentMethod.getVarTable().get(caller.getName());
-        code.append("aload ").append(callerReg.getVirtualReg()).append(NL);
+        code.append(types.loadToString(callerReg.getVirtualReg(), "a"));
 
         var callerType = caller.getType().toString();
         var className = callerType.substring(10, callerType.length()-1);
@@ -651,6 +672,8 @@ public class JasminGenerator {
 
         code.append("invokestatic ").append(className).append("/").append(methodName).append("(").append(paramTypesAcc).append(")").append(returnType).append(NL);
 
+        types.popStackLimit(invokeStaticInst.getArguments().size()-1);
+
         return code.toString();
     }
 
@@ -659,7 +682,7 @@ public class JasminGenerator {
 
         Operand caller = (Operand)invokeVirtualInst.getCaller();
         var callerReg = currentMethod.getVarTable().get(caller.getName());
-        code.append("aload ").append(callerReg.getVirtualReg()).append(NL);
+        code.append(types.loadToString(callerReg.getVirtualReg(), "a"));
         var callerString = caller.toString();
         var className = callerString.substring(callerString.indexOf('(')+1, callerString.length()-1);
         var methodName = ((LiteralElement) invokeVirtualInst.getMethodName()).getLiteral();
@@ -669,6 +692,8 @@ public class JasminGenerator {
         code.append(generateParamsInvoke(invokeVirtualInst, paramTypesAcc));
 
         code.append("invokevirtual ").append(className).append("/").append(methodName).append("(").append(paramTypesAcc).append(")").append(returnType).append(NL);
+
+        types.popStackLimit(invokeVirtualInst.getArguments().size()-1);
 
         return code.toString();
     }

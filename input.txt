@@ -1,23 +1,18 @@
-
-class MethodsAndFields{
-	int field1;
-	MethodsAndFields field3;
-
-	public int getField1(){
-		return field1;
-	}
-
-
-	public MethodsAndFields getField3(){
-		return field3;
-	}
-
-	public int[] all(int a, boolean b, MethodsAndFields maf){
-		int[] c;
-		return c;
-	}
-
-	public static void main(String[] args){
-
-	}
+import ioPlus;
+class ReverseArrayPrint {
+    public static void main(String[] args) {
+        int[] arr;
+        int i;
+        arr = new int[5];
+        i = 0;
+        while (i < 5) {
+            arr[i] = i * 3;
+            i = i + 1;
+        }
+        i = 4;
+        while (i >= 0) {
+            ioPlus.printResult(arr[i]);
+            i = i - 1;
+        }
+    }
 }

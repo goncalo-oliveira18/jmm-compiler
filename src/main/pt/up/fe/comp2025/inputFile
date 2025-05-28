@@ -1,10 +1,18 @@
-class HelloWorld {
-
-    int foo(){
-        int[] a;
-        int b;
-        a[5 + 2] = 2;
-        b = 1 + 2;
-        return 1;
+import ioPlus;
+class ReverseArrayPrint {
+    public static void main(String[] args) {
+        int[] arr;
+        int i;
+        arr = new int[5];
+        i = 0;
+        while (i < 5) {
+            arr[i] = i * 3;
+            i = i + 1;
+        }
+        i = 4;
+        while (i >= 0) {
+            ioPlus.printResult(arr[i]);
+            i = i - 1;
+        }
     }
 }

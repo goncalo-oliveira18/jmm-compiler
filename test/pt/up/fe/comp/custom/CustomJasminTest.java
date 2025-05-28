@@ -82,10 +82,49 @@ public class CustomJasminTest {
     }
 
     @Test
-    public void ComplexControlFlow(){
-        var jasminResult = getJasminResult("ComplexControlFlow.jmm");
+    public void MethodOverloading(){
+        var jasminResult = getJasminResult("basic/MethodOverloading.jmm");
         System.out.println(jasminResult.getJasminCode());
-        CpUtils.runJasmin(getJasminResult("ComplexControlFlow.jmm"),
+        CpUtils.runJasmin(getJasminResult("basic/MethodOverloading.jmm"),
+                "Result: 5\nResult: 9");
+    }
+
+    @Test
+    public void ArrayAccessFuncCall(){
+        var jasminResult = getJasminResult("arrays/ArrayAccessFuncCall.jmm");
+        System.out.println(jasminResult.getJasminCode());
+        CpUtils.runJasmin(getJasminResult("arrays/ArrayAccessFuncCall.jmm"),
+                "Result: 1\nResult: 20");
+    }
+
+    @Test
+    public void SwitchStatement(){
+        var jasminResult = getJasminResult("control_flow/Switch.jmm");
+        System.out.println(jasminResult.getJasminCode());
+        CpUtils.runJasmin(getJasminResult("control_flow/Switch.jmm"),
+                "Result: 1\nResult: 2\nResult: 3\nResult: 6\nResult: 7");
+    }
+
+    @Test
+    public void ComplexControlFlow(){
+        var jasminResult = getJasminResult("control_flow/ComplexControlFlow.jmm");
+        System.out.println(jasminResult.getJasminCode());
+        CpUtils.runJasmin(getJasminResult("control_flow/ComplexControlFlow.jmm"),
+                "Result: 100");
+    }
+
+    @Test
+    public void ReverseArrayPrint(){
+        var jasminResult = getJasminResult("arrays/ReverseArrayPrint.jmm");
+        System.out.println(jasminResult.getJasminCode());
+        CpUtils.runJasmin(getJasminResult("arrays/ReverseArrayPrint.jmm"),
+                "Result: 12\nResult: 9\nResult: 6\nResult: 3\nResult: 0");
+    }
+    @Test
+    public void MixControlFlow(){
+        var jasminResult = getJasminResult("control_flow/MixControlFlow.jmm");
+        System.out.println(jasminResult.getJasminCode());
+        CpUtils.runJasmin(getJasminResult("control_flow/MixControlFlow.jmm"),
                 "Result: 2 Result: 5");
     }
 

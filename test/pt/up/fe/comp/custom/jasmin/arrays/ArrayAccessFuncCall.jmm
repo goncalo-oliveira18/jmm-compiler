@@ -1,0 +1,17 @@
+import ioPlus;
+class Main {
+    int add(){
+        return 1;
+    }    
+    public static void main(String[] args) {
+        Main obj;
+        int[] b;
+        obj = new Main();
+        b= new int[2];
+        b[0] = 1;
+        b[1] = 2;
+        b[obj.add()] = 20;
+        ioPlus.printResult(b[0]);
+        ioPlus.printResult(b[1]);
+    }
+}
