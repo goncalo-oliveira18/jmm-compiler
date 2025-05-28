@@ -9,6 +9,8 @@ class Test {
         int[] a;
         int b;
         Test c;
+        b = 1;
+        c = new Test();
         c.func(b);
         return this.func(5);
     }
