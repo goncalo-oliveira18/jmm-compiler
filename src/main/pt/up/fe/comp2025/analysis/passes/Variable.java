@@ -24,9 +24,9 @@ public class Variable extends AnalysisVisitor {
 
     @Override
     public void buildVisitor() {
+        addVisit(Kind.VAR_DECL, this::visitVarDeclExpr);
         addVisit(Kind.METHOD_DECL, this::visitMethodDecl);
         addVisit(Kind.VAR_REF_EXPR, this::visitVarRefExpr);
-        addVisit(Kind.VAR_DECL, this::visitVarDeclExpr);
     }
 
     public Void visitMethodDecl(JmmNode method, SymbolTable table) {
@@ -49,6 +49,27 @@ public class Variable extends AnalysisVisitor {
         // Var is a declared variable, return
         if (table.getLocalVariables(currentMethod).stream()
                 .anyMatch(varDecl -> varDecl.getName().equals(varRefName))) {
+
+            //var type = table.getLocalVariables(currentMethod);
+            var localType = table.getLocalVariables(currentMethod).stream()
+                    .filter(varDecl -> varDecl.getName().equals(varRefName))
+                    .findFirst().get().getType();
+
+            boolean localIsInit = localType.get("isInit").equals("true");
+            var parentNode = varRefExpr.getParent();
+
+            // local não init E não é um assign
+            // local não é init, é assign, mas estamos do lado direito do assign
+            if (!localIsInit && (!parentNode.getKind().equals(Kind.ASSIGN_STMT.toString()) || parentNode.getChild(0) != varRefExpr)) {
+                addReport(Report.newError(
+                        Stage.SEMANTIC,
+                        varRefExpr.getLine(),
+                        varRefExpr.getColumn(),
+                        "Using not initialized variable " + varRefName,
+                        null)
+                );
+            }
+
             return null;
         }
 
