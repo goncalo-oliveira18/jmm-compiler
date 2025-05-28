@@ -287,4 +287,9 @@ public class CustomSemanticAnalysisTest {
         TestUtils.noErrors(result);
     }
 
+    @Test
+    public void NotInitVar2Test() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/NotInitVar2.jmm"));
+        TestUtils.mustFail(result);
+    }
 }
