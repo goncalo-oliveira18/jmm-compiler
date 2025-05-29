@@ -4,6 +4,8 @@ class DeadCode {
        int b;
        int c;
 
+       b = 1;
+       c = 1;
        a = b + c;
 
        a = 0;

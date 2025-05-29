@@ -1,6 +1,7 @@
 package pt.up.fe.comp2025.analysis.passes;
 
 import pt.up.fe.comp.jmm.analysis.table.SymbolTable;
+import pt.up.fe.comp.jmm.analysis.table.Type;
 import pt.up.fe.comp.jmm.ast.JmmNode;
 import pt.up.fe.comp.jmm.report.Report;
 import pt.up.fe.comp.jmm.report.Stage;
@@ -9,6 +10,8 @@ import pt.up.fe.comp2025.ast.Kind;
 import pt.up.fe.comp2025.ast.TypeUtils;
 import pt.up.fe.comp2025.utils.MethodUtils;
 import pt.up.fe.specs.util.SpecsCheck;
+
+import java.util.List;
 
 /**
  * Checks if the type of the expression in a return statement is compatible with the method return type.
@@ -24,9 +27,10 @@ public class Variable extends AnalysisVisitor {
 
     @Override
     public void buildVisitor() {
+        addVisit(Kind.VAR_DECL, this::visitVarDeclExpr);
         addVisit(Kind.METHOD_DECL, this::visitMethodDecl);
         addVisit(Kind.VAR_REF_EXPR, this::visitVarRefExpr);
-        addVisit(Kind.VAR_DECL, this::visitVarDeclExpr);
+        addVisit(Kind.ASSIGN_STMT, this::visitAssignStatementExpr);
     }
 
     public Void visitMethodDecl(JmmNode method, SymbolTable table) {
@@ -49,6 +53,27 @@ public class Variable extends AnalysisVisitor {
         // Var is a declared variable, return
         if (table.getLocalVariables(currentMethod).stream()
                 .anyMatch(varDecl -> varDecl.getName().equals(varRefName))) {
+
+            //var type = table.getLocalVariables(currentMethod);
+            var localType = table.getLocalVariables(currentMethod).stream()
+                    .filter(varDecl -> varDecl.getName().equals(varRefName))
+                    .findFirst().get().getType();
+
+            boolean localIsInit = localType.get("isInit").equals("true");
+            var parentNode = varRefExpr.getParent();
+
+            // local não init E não é um assign
+            // local não é init, é assign, mas estamos do lado direito do assign
+            if (!localIsInit && (!parentNode.getKind().equals(Kind.ASSIGN_STMT.toString()) || parentNode.getChild(0) != varRefExpr)) {
+                addReport(Report.newError(
+                        Stage.SEMANTIC,
+                        varRefExpr.getLine(),
+                        varRefExpr.getColumn(),
+                        "Using not initialized variable " + varRefName,
+                        null)
+                );
+            }
+
             return null;
         }
 
@@ -127,5 +152,20 @@ public class Variable extends AnalysisVisitor {
         return null;
     }
 
+    private Void visitAssignStatementExpr(JmmNode assignStmt, SymbolTable table) {
+        var leftNode = assignStmt.getChild(0);
 
+        if (table.getLocalVariables(currentMethod).stream()
+                .noneMatch(varDecl -> varDecl.getName().equals(leftNode.get("name")))) return null;
+
+        var var1TableType = table.getLocalVariables(currentMethod).stream()
+                .filter(varDecl -> varDecl.getName().equals(leftNode.get("name")))
+                .findFirst().get().getType();
+
+        // if we get here we can put the attribute isInit to true
+        // if we have something like A a; A b; a = b; -> this will report an error due to we are using not initialized variable b
+        var1TableType.put("isInit", "true");
+
+        return null;
+    }
 }

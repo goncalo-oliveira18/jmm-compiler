@@ -56,6 +56,29 @@ public class AssignmentType extends AnalysisVisitor {
         var varType = typeUtils.getVarRefType(arrayElement);
         var indexType = typeUtils.getSyntaxExprType(arrayElement.getChild(0));
         var valueType = typeUtils.getSyntaxExprType(arrayElement.getChild(1));
+        boolean arrayIsLocal = table.getLocalVariables(methodDeclaration.get("completeName")).stream()
+                .anyMatch(varDecl -> varDecl.getName().equals(arrayElement.get("name")));
+
+        if (arrayIsLocal) {
+            var localType = table.getLocalVariables(methodDeclaration.get("completeName")).stream()
+                    .filter(varDecl -> varDecl.getName().equals(arrayElement.get("name")))
+                    .findFirst().get().getType();
+
+            boolean isArrayInit = localType.get("isInit").equals("true");
+
+            if (!isArrayInit) {
+                addReport(
+                        Report.newError(
+                                Stage.SEMANTIC,
+                                arrayElement.getLine(),
+                                arrayElement.getColumn(),
+                                "Using not initialized array " + arrayElement.get("name"),
+                                null
+                        )
+                );
+            }
+        }
+
 
         // checks if type of the array is valid
         if (!varType.isArray()) {

@@ -1,0 +1,19 @@
+import A;
+
+class IntPlusObject {
+
+    public static void main(String[] args) {
+
+    }
+
+    public int foo() {
+        A a;
+        int c;
+
+        //a = new A();
+
+        c = a.count();
+
+        return 0;
+    }
+}

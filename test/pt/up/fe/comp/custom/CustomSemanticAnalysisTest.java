@@ -275,4 +275,27 @@ public class CustomSemanticAnalysisTest {
         TestUtils.mustFail(result);
    }
 
+    @Test
+    public void NotInitVarTest() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/NotInitVar.jmm"));
+        TestUtils.mustFail(result);
+    }
+
+    @Test
+    public void InitVarTest() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/InitVar.jmm"));
+        TestUtils.noErrors(result);
+    }
+
+    @Test
+    public void NotInitVar2Test() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/NotInitVar2.jmm"));
+        TestUtils.mustFail(result);
+    }
+
+    @Test
+    public void ArrayNotInitTest() {
+        var result = TestUtils.analyse(SpecsIo.getResource("pt/up/fe/comp/custom/semanticanalysis/ArrayNotInit.jmm"));
+        TestUtils.mustFail(result);
+    }
 }

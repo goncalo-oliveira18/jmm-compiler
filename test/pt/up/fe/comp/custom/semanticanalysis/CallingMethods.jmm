@@ -3,6 +3,7 @@ class Test {
     public int foo(int x) {
         int[] a;
         int c;
+        a = new int[2];
         c = a.length;
         return c;
     }
