@@ -27,8 +27,13 @@ import java.util.Collections;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
+import static pt.up.fe.comp.TestUtils.optimize;
+import static pt.up.fe.comp.custom.CustomOllirTest.getOllirResult;
 
 public class CustomJasminTest {
+    static OllirResult getOllirResult(String filename) {
+        return TestUtils.optimize(SpecsIo.getResource("pt/up/fe/comp/custom/jasmin/" + filename));
+    }
 
     static JasminResult getJasminResult(String filename) {
         String resource = SpecsIo.getResource("pt/up/fe/comp/custom/jasmin/" + filename);
@@ -128,5 +133,15 @@ public class CustomJasminTest {
                 "Result: 2\nResult: 5");
     }
 
-
+    @Test
+    public void VarargTest(){
+        var ollirResult = getOllirResult("basic/Varargs.jmm");
+        //OllirResult ollirResult2 = optimize(SpecsIo.getResource("pt/up/fe/comp/custom/jasmin/" + "basic/Varargs.jmm"), Collections.emptyMap(), true);
+        System.out.println(ollirResult.getOllirCode());
+        //System.out.println(ollirResult2.getOllirCode());
+        var jasminResult = getJasminResult("basic/Varargs.jmm");
+        System.out.println(jasminResult.getJasminCode());
+        CpUtils.runJasmin(jasminResult,
+                "Result: 5");
+    }
 }

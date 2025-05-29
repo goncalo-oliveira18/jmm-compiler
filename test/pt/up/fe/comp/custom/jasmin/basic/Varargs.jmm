@@ -1,0 +1,22 @@
+import ioPlus;
+class ComplexVarargs {
+
+     public static void main(String[] args) {
+        int[] numbers;
+        ComplexVarargs complexVarargs;
+        complexVarargs = new ComplexVarargs();
+        numbers = complexVarargs.generateNumbers(5, 10, 15, 20);
+
+        ioPlus.printResult(numbers[0]);
+    }
+
+    public int[] generateNumbers(int base, int... additions) {
+        int[] result;
+        result = new int[1];
+        result[0] = 5;
+
+        return result;
+    }
+
+
+}

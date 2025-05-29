@@ -307,7 +307,7 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
                     tempVarargArray = paramTemp + varargOllirType;
                     computation.append(tempVarargArray)
                             .append(SPACE).append(ASSIGN).append(varargOllirType)
-                            .append(" new(array, ").append(numVarargElems).append(".i32)")
+                            .append(" new(array, ").append(numVarargElems).append(".i32).array")
                             .append(varargElementOllirType).append(END_STMT);
                     for (int i = 0; i < numVarargElems; i++) {
                         computation.append(paramTemp)

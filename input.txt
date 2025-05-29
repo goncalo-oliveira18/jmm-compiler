@@ -1,22 +1,22 @@
-import X.Y.Z.A;
-import B;
+import ioPlus;
+class ComplexVarargs {
 
-class ObjectAssignmentPassImports {
+     public static void main(String[] args) {
+        int[] numbers;
+        ComplexVarargs complexVarargs;
+        complexVarargs = new ComplexVarargs();
+        numbers = complexVarargs.generateNumbers(5, 10, 15, 20);
 
-    public static void main(String[] args) {
-
+        ioPlus.printResult(numbers[0]);
     }
 
-    public A foo(A d) {
-        A a;
-        B b;
+    public int[] generateNumbers(int base, int... additions) {
+        int[] result;
+        result = new int[1];
+        result[0] = 5;
 
-        a = new A();
-        b = new B();
-
-        // A and B imported, assume it is correct
-        a = b;
-
-        return a;
+        return result;
     }
+
+
 }
