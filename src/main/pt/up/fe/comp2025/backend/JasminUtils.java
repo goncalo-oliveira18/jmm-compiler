@@ -86,9 +86,21 @@ public class JasminUtils {
         return loadToString(noReg, jasminType);
     }
 
+    public String getCompleteNameClass(String className) {
+        var ollirClass = ollirResult.getOllirClass();
+
+        if (ollirClass.getClassName().equals(className)) return className;
+
+        for (var importedClass : ollirClass.getImports()) {
+            if (importedClass.equals(className) || importedClass.endsWith("." + className)) return importedClass.replace('.', '/');
+        }
+
+        return null;
+    }
+
     public String getJasminType(String typeName) {
         if (typeName.endsWith("[]")) return "[" + getJasminType(typeName.substring(0, typeName.length() - 2));
-        if (typeName.startsWith("OBJECTREF")) return getJasminType(typeName.substring(10, typeName.length()-1));
+        if (typeName.startsWith("OBJECTREF")) return "L" + getCompleteNameClass(typeName.substring(10, typeName.length()-1)) + ";";
 
         return switch (typeName) {
             case "INT32" -> "I";

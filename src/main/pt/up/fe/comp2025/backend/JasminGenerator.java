@@ -537,13 +537,10 @@ public class JasminGenerator {
             code.append(apply(operand.get()));
         }
 
-        // TODO: Hardcoded for int type, needs to be expanded
-
         String typeJasmin = types.getJasminType(returnInst.getReturnType().toString()).toLowerCase();
-        if (typeJasmin.equals("z")) code.append("ireturn").append(NL);
+        if (typeJasmin.equals("z") || typeJasmin.equals("i")) code.append("ireturn").append(NL);
         else if (typeJasmin.equals("v")) code.append("return").append(NL);
-        else if (typeJasmin.startsWith("[")) code.append("areturn ").append(NL);
-        else code.append(typeJasmin).append("return").append(NL);
+        else code.append("areturn").append(NL);
 
         types.popStackLimit(1);
 
@@ -560,7 +557,7 @@ public class JasminGenerator {
         }
         if (returnType.toString().startsWith("OBJECTREF")) {
             var className = returnType.toString().substring(10, returnType.toString().length()-1);
-            code.append("   new ").append(className).append(NL);
+            code.append("   new ").append(types.getCompleteNameClass(className)).append(NL);
 
             types.pushStackLimit(1);
         }
@@ -590,11 +587,12 @@ public class JasminGenerator {
 
         var callerType = caller.getType().toString();
         var className = callerType.substring(10, callerType.length()-1);
+        var completeClassName = types.getCompleteNameClass(className);
         var methodName = ((LiteralElement) invokeSpecialInst.getMethodName()).getLiteral();
         var returnType = types.getJasminType(invokeSpecialInst.getReturnType().toString());
 
         // our invoke special doesnt have parameters
-        code.append("invokespecial ").append(className).append("/").append(methodName).append("()").append(returnType).append(NL);
+        code.append("invokespecial ").append(completeClassName).append("/").append(methodName).append("()").append(returnType).append(NL);
 
         return code.toString();
     }
@@ -604,13 +602,14 @@ public class JasminGenerator {
 
         var classString = invokeStaticInst.getCaller().toString();
         var className = classString.substring(9, classString.indexOf('.'));
+        var completeClassName = types.getCompleteNameClass(className);
         var methodName = ((LiteralElement) invokeStaticInst.getMethodName()).getLiteral();
         var returnType = types.getJasminType(invokeStaticInst.getReturnType().toString());
 
         StringBuilder paramTypesAcc = new StringBuilder();
         code.append(generateParamsInvoke(invokeStaticInst, paramTypesAcc));
 
-        code.append("invokestatic ").append(className).append("/").append(methodName).append("(").append(paramTypesAcc).append(")").append(returnType).append(NL);
+        code.append("invokestatic ").append(completeClassName).append("/").append(methodName).append("(").append(paramTypesAcc).append(")").append(returnType).append(NL);
 
         types.popStackLimit(invokeStaticInst.getArguments().size()-1);
 
@@ -625,13 +624,14 @@ public class JasminGenerator {
         code.append(types.loadToString(callerReg.getVirtualReg(), "a"));
         var callerString = caller.toString();
         var className = callerString.substring(callerString.indexOf('(')+1, callerString.length()-1);
+        var completeClassName = types.getCompleteNameClass(className);
         var methodName = ((LiteralElement) invokeVirtualInst.getMethodName()).getLiteral();
         var returnType = types.getJasminType(invokeVirtualInst.getReturnType().toString());
 
         StringBuilder paramTypesAcc = new StringBuilder();
         code.append(generateParamsInvoke(invokeVirtualInst, paramTypesAcc));
 
-        code.append("invokevirtual ").append(className).append("/").append(methodName).append("(").append(paramTypesAcc).append(")").append(returnType).append(NL);
+        code.append("invokevirtual ").append(completeClassName).append("/").append(methodName).append("(").append(paramTypesAcc).append(")").append(returnType).append(NL);
 
         types.popStackLimit(invokeVirtualInst.getArguments().size()-1);
 

@@ -1,4 +1,4 @@
-import A;
+import X.Y.Z.A;
 import B;
 
 class ObjectAssignmentPassImports {
@@ -7,7 +7,7 @@ class ObjectAssignmentPassImports {
 
     }
 
-    public A foo() {
+    public A foo(A d) {
         A a;
         B b;
 
