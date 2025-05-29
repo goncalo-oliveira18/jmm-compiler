@@ -594,7 +594,7 @@ public class JasminGenerator {
         var returnType = types.getJasminType(invokeSpecialInst.getReturnType().toString());
 
         // our invoke special doesnt have parameters
-        code.append("invokenonvirtual ").append(className).append("/").append(methodName).append("()").append(returnType).append(NL);
+        code.append("invokespecial ").append(className).append("/").append(methodName).append("()").append(returnType).append(NL);
 
         return code.toString();
     }
