@@ -69,7 +69,7 @@ public class JmmSymbolTableBuilder {
     }
 
     private String buildSuperClass(JmmNode classDecl) {
-        return classDecl.hasAttribute("ext") ? classDecl.get("ext") : "";
+        return classDecl.hasAttribute("ext") ? classDecl.get("ext") : "java.lang.Object";
     }
 
 
@@ -173,7 +173,7 @@ public class JmmSymbolTableBuilder {
             }
         }
         var superClass = buildSuperClass(classDecl);
-        if(!superClass.isEmpty()){
+        if(!superClass.isEmpty() && !superClass.equals("java.lang.Object")){
             if(!imports.containsKey(superClass)){
                 reports.add(newError(classDecl, "Superclass " + superClass + " not found in imports."));
                 System.out.println(reports);

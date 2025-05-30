@@ -250,7 +250,7 @@ public class TypeUtils {
             return true;
         }
         // 5. The type1 is imported and type2 is the class type (which must extend an imported class)
-        return table.getImports().contains(type1.getName()) && (type2.getName().equals(type2.getName())) && (!Objects.equals(table.getSuper(), ""));
+        return table.getImports().contains(type1.getName()) && (type2.getName().equals(type2.getName())) && !table.getSuper().equals("java.lang.Object");
     }
 
 }

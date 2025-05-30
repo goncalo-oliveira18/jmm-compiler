@@ -334,7 +334,7 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
         code.append(NL);
         code.append(table.getClassName());
 
-        if(!table.getSuper().isEmpty()){
+        if(!table.getSuper().equals("java.lang.Object")){
             code.append(" extends ").append(table.getSuper());
         }
 

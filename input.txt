@@ -1,20 +1,9 @@
-import ioPlus;
-class ArrayAccess {
+class ArrayInit {
 
-	public static void main(String[] args) {
-	    int[] a;
-        a = new int[5];
-        a[0] = 1;
-		a[1] = 2;
-		a[2] = 3;
-		a[3] = a[0];
-		a[4] = 5;
+    public int[] foo() {
+        int[] a;
+        a = [10, 20, 30];
+        return a;
+    }
 
-        ioPlus.printResult(a[0]);
-        ioPlus.printResult(a[1]);
-        ioPlus.printResult(a[2]);
-        ioPlus.printResult(a[3]);
-        ioPlus.printResult(a[4]);
-
-	}
 }
