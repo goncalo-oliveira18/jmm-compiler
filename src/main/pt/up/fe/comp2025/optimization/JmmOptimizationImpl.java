@@ -553,24 +553,21 @@ public class JmmOptimizationImpl implements JmmOptimization {
                                                  HashMap<String, Integer> integerVariables,
                                                  HashMap<String, Boolean> booleanVariables,
                                                  boolean isTopLevel) {
-
+        if(isTopLevel){
+            integerVariables.remove(targetVar);
+            booleanVariables.remove(targetVar);
+        }
         // If the expression is a literal, store it as a constant
         switch (expression.getKind()) {
             case "IntegerLiteral":
                 if (isTopLevel) {
-                    if(integerVariables.containsKey(targetVar)) {
-                        integerVariables.replace(targetVar, Integer.parseInt(expression.get("value")));
-                    }
-                    else integerVariables.put(targetVar, Integer.parseInt(expression.get("value")));
+                    integerVariables.put(targetVar, Integer.parseInt(expression.get("value")));
                     return false;
                 }
                 break;
             case "BooleanLiteral":
                 if (isTopLevel) {
-                    if(booleanVariables.containsKey(targetVar)) {
-                        booleanVariables.replace(targetVar, Boolean.parseBoolean(expression.get("value")));
-                    }
-                    else booleanVariables.put(targetVar, Boolean.parseBoolean(expression.get("value")));
+                    booleanVariables.put(targetVar, Boolean.parseBoolean(expression.get("value")));
                     return false;
                 }
                 break;

@@ -15,3 +15,5 @@ gradle*
 output.ollir
 output.jasmin
 output.j
+
+src/main/pt/up/fe/comp2025/inputFile

@@ -196,4 +196,25 @@ public class CustomOptimizationsTest {
         //OllirResult original = getOllirResult(filename);
         OllirResult optimized = getOllirResultDeadIfsWhiles(filename);
     }
+
+    @Test
+    public void simplePropFold() {
+
+        String filename = "const_prop_fold/SimplePropFold.jmm";
+
+        var original = getOllirResult(filename);
+        var optimized = getOllirResultOpt(filename);
+        System.out.println(optimized.getOllirCode());
+
+        assertTrue("Expected code to change with -o flag\n\nOriginal code:\n" + original.getOllirCode(),
+                !original.getOllirCode().equals(optimized.getOllirCode()), optimized);
+
+        var method = CpUtils.getMethod(optimized, "foo");
+
+        // Literal assignments
+        CpUtils.assertLiteralCount("1", method, optimized, 2);
+        CpUtils.assertLiteralCount("11", method, optimized, 2);
+        CpUtils.assertLiteralCount("0", method, optimized, 0);
+
+    }
 }
