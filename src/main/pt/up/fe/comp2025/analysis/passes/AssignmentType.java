@@ -105,7 +105,7 @@ public class AssignmentType extends AnalysisVisitor {
             );
         }
         // checks if the value type is the same as the array type
-        if (!valueType.getName().equals(varType.getName()) || valueType.isArray()) {
+        if ((!valueType.getName().equals(varType.getName()) || valueType.isArray()) && !valueType.getName().equals("unknown")) {
             addReport(
                     Report.newError(
                             Stage.SEMANTIC,
