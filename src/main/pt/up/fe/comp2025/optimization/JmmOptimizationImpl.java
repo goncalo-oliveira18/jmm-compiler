@@ -140,8 +140,8 @@ public class JmmOptimizationImpl implements JmmOptimization {
 
         //TODO: Do your OLLIR-based optimizations here
 
-        boolean regAllocOpt = ollirResult.getConfig().get("registerAllocation") != null && !ollirResult.getConfig().get("registerAllocation").equals("-1");
-        boolean deadCodeEliminationOpt = ollirResult.getConfig().get("extra") != null;
+        boolean regAllocOpt = ollirResult.getConfig().get("optimize").equals("true") && ollirResult.getConfig().get("registerAllocation") != null && !ollirResult.getConfig().get("registerAllocation").equals("-1");
+        boolean deadCodeEliminationOpt = ollirResult.getConfig().get("extra").equals("true");
 
         // Register Allocation Optimization
         if (regAllocOpt || deadCodeEliminationOpt) {
