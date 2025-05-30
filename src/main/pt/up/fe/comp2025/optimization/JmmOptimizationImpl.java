@@ -357,6 +357,7 @@ public class JmmOptimizationImpl implements JmmOptimization {
             modifiedCode = modifiedCode.replaceAll(
                     "if\\(0\\.bool\\) goto then(\\d+?);\n" +
                             "([\\S\\s]+?)\n" +
+                            "goto ([\\S\\s]+?)" +
                             "then\\1:\n" +
                             "([\\S\\s]+?)\n" +
                             "endif\\1:",
