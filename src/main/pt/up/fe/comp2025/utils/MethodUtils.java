@@ -65,7 +65,11 @@ public class MethodUtils {
 
         List<String> candidates = new ArrayList<>();
         for (String method : methods) {
-            String methodPrefix = method.substring(0, method.length()-3);
+            String methodPrefix;
+
+            if (method.endsWith("[])")) methodPrefix = method.substring(0, method.length() - 3);
+            else methodPrefix = method.substring(0, method.length() - 1);
+
             if (callName.startsWith(methodPrefix)) {
                 candidates.add(method);
             }

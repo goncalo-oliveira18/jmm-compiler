@@ -4,10 +4,9 @@ class A {
     int foo() {
         int[] a;
         int b;
-        a = new int [2];
-        a[0] = B.inteiro();
-        b = B.inteiro();
+        //b = B.inteiro();
+        b = B.foo2(B.inteiro());
 
-        return a[0];
+        return 0;
     }
 }
