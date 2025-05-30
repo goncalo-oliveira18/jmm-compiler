@@ -1,18 +1,17 @@
-import ioPlus;
-class ReverseArrayPrint {
+import A.B.C;
+class A extends C{
+    int foo(){
+        C c;
+        int b;
+        c = new C();
+        b = c.foo();
+        c = this;
+        return 0;
+    }
+
     public static void main(String[] args) {
-        int[] arr;
-        int i;
-        arr = new int[5];
-        i = 0;
-        while (i < 5) {
-            arr[i] = i * 3;
-            i = i + 1;
-        }
-        i = 4;
-        while (i >= 0) {
-            ioPlus.printResult(arr[i]);
-            i = i - 1;
-        }
+        A a;
+        a = new A();
+
     }
 }

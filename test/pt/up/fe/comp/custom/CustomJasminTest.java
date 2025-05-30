@@ -144,4 +144,12 @@ public class CustomJasminTest {
         CpUtils.runJasmin(jasminResult,
                 "Result: 5");
     }
+    @Test
+    public void ExtendsTest(){
+        String jasminResult = getJasminResult("basic/Extends.jmm").getJasminCode();
+        System.out.println(jasminResult);
+        // Assert that the Jasmin code contains the expected instructions
+        assertTrue("Expected '.super A/B/C", jasminResult.contains(".super A/B/C"));
+        assertTrue("Expected '.super A/B/C", jasminResult.contains("invokespecial A/B/C/<init>()V"));
+    }
 }

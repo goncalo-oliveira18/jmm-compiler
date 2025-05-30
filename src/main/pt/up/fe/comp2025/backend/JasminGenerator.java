@@ -153,9 +153,7 @@ public class JasminGenerator {
         // generate class name
         var className = ollirResult.getOllirClass().getClassName();
         code.append(".class ").append(className).append(NL).append(NL);
-
-        // TODO: When you support 'extends', this must be updated
-        var fullSuperClass = "java/lang/Object";
+        var fullSuperClass = (classUnit.getSuperClass() == null) ? "java/lang/Object" : types.getCompleteNameClass(classUnit.getSuperClass());
 
         code.append(".super ").append(fullSuperClass).append(NL);
 
