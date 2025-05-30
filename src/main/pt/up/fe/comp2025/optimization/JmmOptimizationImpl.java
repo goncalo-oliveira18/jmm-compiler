@@ -1,7 +1,10 @@
 package pt.up.fe.comp2025.optimization;
 
+import org.specs.comp.ollir.ArrayOperand;
+import org.specs.comp.ollir.inst.AssignInstruction;
 import org.specs.comp.ollir.inst.Instruction;
 import org.specs.comp.ollir.tree.TreeNode;
+import org.specs.comp.ollir.type.ArrayType;
 import pt.up.fe.comp.jmm.analysis.JmmSemanticsResult;
 import pt.up.fe.comp.jmm.analysis.table.SymbolTable;
 import pt.up.fe.comp.jmm.analysis.table.Type;
@@ -78,6 +81,12 @@ public class JmmOptimizationImpl implements JmmOptimization {
 
         if (instruction.getInstType().toString().equals("ASSIGN")) {
             getAllVarNames(instruction.getChildren().get(1), useSet);
+
+            AssignInstruction assignInstruction = (AssignInstruction) instruction;
+
+            if (assignInstruction.getDest() instanceof ArrayOperand) {
+                useSet.add(((ArrayOperand) assignInstruction.getDest()).getName());
+            }
         } else {
             for (TreeNode child : instruction.getChildren()) {
                 getAllVarNames(child, useSet);
