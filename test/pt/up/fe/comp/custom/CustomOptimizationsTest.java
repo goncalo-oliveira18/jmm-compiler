@@ -37,7 +37,7 @@ public class CustomOptimizationsTest {
 
     static OllirResult getOllirResultDeadCode(String filename) {
         Map<String, String> config = new HashMap<>();
-        config.put("extra", "DeadCode");
+        config.put("extra", "true");
 
         return CpUtils.getOllirResult(SpecsIo.getResource(BASE_PATH + filename), config, true);
     }
