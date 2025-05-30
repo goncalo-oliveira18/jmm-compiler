@@ -119,8 +119,8 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
         computation.append(variable.getComputation());
         computation.append(expr.getComputation());
         computation.append(tmp).append(SPACE).append(ASSIGN).append(".i32");
-        computation.append(SPACE).append(variable.getCode());
-        computation.append("[").append(expr.getCode()).append("]").append(".i32");
+
+        computation.append(SPACE).append(variable.getCode(), 0, variable.getCode().indexOf(".")).append("[").append(expr.getCode()).append("]").append(".i32");
         computation.append(END_STMT);
 
         return new OllirExprResult(tmp, computation);
