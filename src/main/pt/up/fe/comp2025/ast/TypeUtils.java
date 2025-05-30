@@ -221,7 +221,7 @@ public class TypeUtils {
         else {
             Type type = getSyntaxExprType(methodCall.getChild(0));
             boolean isImported = table.getImports().contains(type.getName());
-            boolean hasSuperClass =type.getName().equals(table.getClassName()) && !table.getSuper().isEmpty();
+            boolean hasSuperClass = type.getName().equals(table.getClassName()) && !isSuperDefault();
 
             if (isImported || hasSuperClass || type.equals(newUnknownType())) {
                 return newUnknownType();
@@ -246,11 +246,15 @@ public class TypeUtils {
             return true;
         }
         // 4. The type1 is this class and extends another. Type2 is imported and is not the super class
-        if(type1.getName().equals(table.getClassName()) && !(table.getSuper().isEmpty()) && (table.getImports().contains(type2.getName()) && !(table.getSuper().equals(type2.getName())))) {
+        if(type1.getName().equals(table.getClassName()) && !(isSuperDefault()) && (table.getImports().contains(type2.getName()) && !(table.getSuper().equals(type2.getName())))) {
             return true;
         }
         // 5. The type1 is imported and type2 is the class type (which must extend an imported class)
-        return table.getImports().contains(type1.getName()) && (type2.getName().equals(type2.getName())) && !table.getSuper().equals("java.lang.Object");
+        return table.getImports().contains(type1.getName()) && (type2.getName().equals(type2.getName())) && !isSuperDefault();
+    }
+
+    public boolean isSuperDefault() {
+        return table.getSuper().equals("java.lang.Object");
     }
 
 }
