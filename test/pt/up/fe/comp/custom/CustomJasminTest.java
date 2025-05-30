@@ -152,4 +152,12 @@ public class CustomJasminTest {
         assertTrue("Expected '.super A/B/C", jasminResult.contains(".super A/B/C"));
         assertTrue("Expected '.super A/B/C", jasminResult.contains("invokespecial A/B/C/<init>()V"));
     }
+    @Test
+    public void IfsTest(){
+        var jasminResult = getJasminResult("control_flow/Ifs.jmm");
+        System.out.println(jasminResult.getJasminCode());
+        // Assert that the Jasmin code contains the expected instructions
+        CpUtils.runJasmin(jasminResult,
+                "Result: 1");
+    }
 }

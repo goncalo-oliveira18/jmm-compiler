@@ -1,12 +1,16 @@
-import B;
+import ioPlus;
 
 class A {
-    int foo() {
-        int[] a;
-        int b;
-        //b = B.inteiro();
-        b = B.foo2(B.inteiro());
+    public static void main(String[] args) {
+        int a;
+        a = 5;
 
-        return 0;
+        if (a < 0) {
+            ioPlus.printResult(0);
+        }
+        else {
+            ioPlus.printResult(1);
+        }
     }
+
 }
