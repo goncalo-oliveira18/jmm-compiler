@@ -1,6 +1,7 @@
 package pt.up.fe.comp2025.analysis.passes;
 
 import pt.up.fe.comp.jmm.analysis.table.SymbolTable;
+import pt.up.fe.comp.jmm.analysis.table.Type;
 import pt.up.fe.comp.jmm.ast.JmmNode;
 import pt.up.fe.comp.jmm.report.Report;
 import pt.up.fe.comp.jmm.report.Stage;
@@ -32,6 +33,8 @@ public class AssignmentType extends AnalysisVisitor {
         var var1Type = typeUtils.getSyntaxExprType(assignStmt.getChild(0));
         var var2Type = typeUtils.getSyntaxExprType(assignStmt.getChild(1));
         if(var1Type.getName().equals("unknown") || (var2Type.getName().equals("unknown"))) {
+            assignStmt.getChild(1).putObject("type", var1Type);
+
             return null; // for the cases where it's impossible to know the return type of a certain method, for example (or when we just dont know the type
         }
 
@@ -115,6 +118,10 @@ public class AssignmentType extends AnalysisVisitor {
                             null
                     )
             );
+        }
+
+        if (valueType.getName().equals("unknown")) {
+            arrayElement.getChild(1).putObject("type", TypeUtils.newIntType());
         }
 
         return null;
