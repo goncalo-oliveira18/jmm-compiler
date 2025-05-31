@@ -109,7 +109,7 @@ public class JasminGenerator {
         if(inst.getOperation().getOpType().equals(NOTB)){
             code.append("iconst_1").append(NL).append("ixor").append(NL);
             types.pushStackLimit(1);
-            types.popStackLimit(2);
+            types.popStackLimit(1);
         }
         return code.toString();
     }
@@ -592,6 +592,8 @@ public class JasminGenerator {
         // our invoke special doesnt have parameters
         code.append("invokespecial ").append(completeClassName).append("/").append(methodName).append("()").append(returnType).append(NL);
 
+        types.popStackLimit(1);
+
         return code.toString();
     }
 
@@ -609,7 +611,9 @@ public class JasminGenerator {
 
         code.append("invokestatic ").append(completeClassName).append("/").append(methodName).append("(").append(paramTypesAcc).append(")").append(returnType).append(NL);
 
-        types.popStackLimit(invokeStaticInst.getArguments().size()-1);
+        int numberOfArgs = invokeStaticInst.getArguments().size();
+        if (numberOfArgs > 1) types.popStackLimit(numberOfArgs-1);
+        if (invokeStaticInst.getReturnType().toString().equals("VOID")) types.popStackLimit(1);
 
         return code.toString();
     }
@@ -631,7 +635,9 @@ public class JasminGenerator {
 
         code.append("invokevirtual ").append(completeClassName).append("/").append(methodName).append("(").append(paramTypesAcc).append(")").append(returnType).append(NL);
 
-        types.popStackLimit(invokeVirtualInst.getArguments().size()-1);
+        int numberOfArgs = invokeVirtualInst.getArguments().size();
+        if (numberOfArgs > 1) types.popStackLimit(numberOfArgs-1);
+        if (invokeVirtualInst.getReturnType().toString().equals("VOID")) types.popStackLimit(1);
 
         return code.toString();
     }
