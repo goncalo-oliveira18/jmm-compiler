@@ -611,15 +611,7 @@ public class JasminGenerator {
 
         code.append("invokestatic ").append(completeClassName).append("/").append(methodName).append("(").append(paramTypesAcc).append(")").append(returnType).append(NL);
 
-        int numberOfArgs = invokeStaticInst.getArguments().size();
-        if (numberOfArgs > 1) types.popStackLimit(numberOfArgs-1);
-        if (invokeStaticInst.getReturnType().toString().equals("VOID")) types.popStackLimit(1);
-
-        // if returns something but its value is not being used anywhere
-        if (invokeStaticInst.isIsolated() && !invokeStaticInst.getReturnType().toString().equals("VOID")) {
-            code.append("pop\n");
-            types.popStackLimit(1);
-        }
+        code.append(dealWithPopAndPushInvokes(invokeStaticInst));
 
         return code.toString();
     }
@@ -641,12 +633,20 @@ public class JasminGenerator {
 
         code.append("invokevirtual ").append(completeClassName).append("/").append(methodName).append("(").append(paramTypesAcc).append(")").append(returnType).append(NL);
 
-        int numberOfArgs = invokeVirtualInst.getArguments().size();
+        code.append(dealWithPopAndPushInvokes(invokeVirtualInst));
+
+        return code.toString();
+    }
+
+    private String dealWithPopAndPushInvokes(CallInstruction callInst) {
+        StringBuilder code = new StringBuilder();
+
+        int numberOfArgs = callInst.getArguments().size();
         if (numberOfArgs > 1) types.popStackLimit(numberOfArgs-1);
-        if (invokeVirtualInst.getReturnType().toString().equals("VOID")) types.popStackLimit(1);
+        if (callInst.getReturnType().toString().equals("VOID")) types.popStackLimit(1);
 
         // if returns something but its value is not being used anywhere
-        if (invokeVirtualInst.isIsolated() && !invokeVirtualInst.getReturnType().toString().equals("VOID")) {
+        if (callInst.isIsolated() && !callInst.getReturnType().toString().equals("VOID")) {
             code.append("pop\n");
             types.popStackLimit(1);
         }
