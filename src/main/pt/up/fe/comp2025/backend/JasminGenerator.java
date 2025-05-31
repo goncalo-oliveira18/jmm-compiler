@@ -615,6 +615,12 @@ public class JasminGenerator {
         if (numberOfArgs > 1) types.popStackLimit(numberOfArgs-1);
         if (invokeStaticInst.getReturnType().toString().equals("VOID")) types.popStackLimit(1);
 
+        // if returns something but its value is not being used anywhere
+        if (invokeStaticInst.isIsolated() && !invokeStaticInst.getReturnType().toString().equals("VOID")) {
+            code.append("pop\n");
+            types.popStackLimit(1);
+        }
+
         return code.toString();
     }
 
@@ -638,6 +644,12 @@ public class JasminGenerator {
         int numberOfArgs = invokeVirtualInst.getArguments().size();
         if (numberOfArgs > 1) types.popStackLimit(numberOfArgs-1);
         if (invokeVirtualInst.getReturnType().toString().equals("VOID")) types.popStackLimit(1);
+
+        // if returns something but its value is not being used anywhere
+        if (invokeVirtualInst.isIsolated() && !invokeVirtualInst.getReturnType().toString().equals("VOID")) {
+            code.append("pop\n");
+            types.popStackLimit(1);
+        }
 
         return code.toString();
     }
