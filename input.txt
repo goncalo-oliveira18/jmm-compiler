@@ -1,20 +1,22 @@
-import ioPlus;
+import B;
 
 class A {
 
     public int foo() {
         int x;
         int y;
+        B b;
+
+        b = new B();
 
         x = 3;
         y = 8;
 
-        if (0 < x) {
-            x = 0;
-        }
-        else {
-            y = 0;
-        }
+        b.foo();
+
+        x = b.foo();
+
+        this.foo();
 
         return x;
     }
