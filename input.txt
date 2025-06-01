@@ -1,18 +1,22 @@
 import ioPlus;
 
 class A {
-    public static void main(String[] args) {
-        A a;
-        int b;
-
-        a = new A();
-
-        a.foo();
-        b = a.foo();
-    }
 
     public int foo() {
-        return 0;
+        int x;
+        int y;
+
+        x = 3;
+        y = 8;
+
+        if (0 < x) {
+            x = 0;
+        }
+        else {
+            y = 0;
+        }
+
+        return x;
     }
 
 }

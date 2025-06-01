@@ -439,14 +439,14 @@ public class JasminGenerator {
 
             types.popStackLimit(1);
         }
-        else if (binaryOp.getLeftOperand().toString().equals("LiteralElement: 0.INT64")) {
+        else if (binaryOp.getLeftOperand().toString().equals("LiteralElement: 0.INT32")) {
             code.append(apply(binaryOp.getRightOperand()));
 
             comparer = switch (operationType) {
-                case LTH -> "ifgt";
-                case GTH -> "iflt";
-                case LTE -> "ifge";
-                case GTE -> "ifle";
+                case LTH -> "ifge";
+                case GTH -> "ifle";
+                case LTE -> "ifgt";
+                case GTE -> "iflt";
                 default -> "";
             };
 
