@@ -152,4 +152,12 @@ public class CustomJasminTest {
         assertTrue("Expected '.super A/B/C", jasminResult.contains(".super A/B/C"));
         assertTrue("Expected '.super A/B/C", jasminResult.contains("invokespecial A/B/C/<init>()V"));
     }
+
+    @Test
+    public void FieldsTest(){
+        var jasminResult = getJasminResult("basic/Fields.jmm");
+        System.out.println(jasminResult.getJasminCode());
+        CpUtils.runJasmin(jasminResult,
+                "Result: 10");
+    }
 }
