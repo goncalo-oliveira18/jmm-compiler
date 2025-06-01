@@ -10,6 +10,9 @@ import pt.up.fe.comp2025.utils.MethodUtils;
 import java.util.Objects;
 import java.util.Optional;
 
+import static pt.up.fe.comp2025.ast.Kind.METHOD_DECL;
+import static pt.up.fe.comp2025.ast.Kind.THIS_EXPR;
+
 /**
  * Utility methods regarding types.
  */
@@ -217,7 +220,9 @@ public class TypeUtils {
         if (table.getImports().contains(callerType.getName())) {
             return newUnknownType();
         }
-        if (!caller.getKind().equals(Kind.THIS_EXPR.toString()) && table.getImports().contains(caller.get("name"))) {
+        String currentMethod = methodCall.getAncestor(METHOD_DECL).get().get("completeName");
+        String callerName = caller.getKind().equals(THIS_EXPR.toString()) ? "this" : caller.get("name");
+        if (staticMethodCall(callerName, currentMethod)) {
             return newUnknownType();
         }
 
@@ -266,4 +271,7 @@ public class TypeUtils {
         return table.getSuper().equals("java.lang.Object");
     }
 
+    public boolean staticMethodCall(String callerName, String currentMethod) {
+        return table.getImports().contains(callerName) && table.getLocalVariables(currentMethod).stream().noneMatch(localVar -> localVar.getName().equals(callerName)) && table.getFields().stream().noneMatch(field -> field.getName().equals(callerName)) && table.getParameters(currentMethod).stream().noneMatch(params -> params.getName().equals(callerName));  // imported static or not
+    }
 }

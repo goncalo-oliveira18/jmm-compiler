@@ -1,0 +1,21 @@
+import B;
+
+class A{
+    public int foo(){
+        int x;
+        int y;
+        B b;
+        A B;
+        B = new A();
+        b = new B();
+        x = 3;
+        y = 8;
+        b.foo();
+        x = b.foo();
+        this.foo();
+        B.foo();
+        x = B.foo();
+
+        return x;
+    }
+}

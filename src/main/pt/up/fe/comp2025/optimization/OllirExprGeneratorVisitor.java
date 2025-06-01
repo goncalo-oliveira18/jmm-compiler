@@ -272,10 +272,10 @@ public class OllirExprGeneratorVisitor extends AJmmVisitor<Void, OllirExprResult
 
         var parentKind = node.getParent().getKind();
         boolean valueUsed = !parentKind.equals(EXPR_STMT.toString());
-
         String callerName = caller.getKind().equals(THIS_EXPR.toString()) ? "this" : callerResult.getCode();
-        String onlyCallerName = callerName.equals("this") ? "this" : callerName.substring(0, callerName.indexOf('.'));
-        boolean isStatic = table.getImports().contains(onlyCallerName) && !table.getLocalVariables(currentMethod).contains(onlyCallerName); // imported static or not
+        String onlyCallerName = caller.getKind().equals(THIS_EXPR.toString()) ? "this" : caller.get("name");
+         // imported static or not
+        boolean isStatic = types.staticMethodCall(onlyCallerName, currentMethod);
         String returnType = ollirTypes.toOllirType(types.getSyntaxExprType(node));
         String code;
         StringBuilder callExpr = new StringBuilder();
