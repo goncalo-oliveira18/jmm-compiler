@@ -212,8 +212,12 @@ public class TypeUtils {
     }
 
     public Type getMethodCallType(JmmNode methodCall) {
-        Type callerType = methodCall.getChildren().getFirst().getObject("type", Type.class);
+        var caller = methodCall.getChild(0);
+        Type callerType = caller.getObject("type", Type.class);
         if (table.getImports().contains(callerType.getName())) {
+            return newUnknownType();
+        }
+        if (!caller.getKind().equals(Kind.THIS_EXPR.toString()) && table.getImports().contains(caller.get("name"))) {
             return newUnknownType();
         }
 

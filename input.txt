@@ -9,16 +9,16 @@ class A {
 
         b = new B();
 
-        x = 3;
-        y = 8;
-
         b.foo();
-
         x = b.foo();
 
         this.foo();
+        x = this.foo();
 
-        return x;
+        B.foo();
+        x = B.foo();
+
+        return 0;
     }
 
 }
