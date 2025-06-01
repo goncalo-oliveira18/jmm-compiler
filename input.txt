@@ -1,13 +1,22 @@
-import B;
+import ioPlus;
 
 class A {
-    int foo() {
-        int[] a;
-        int b;
-        a = new int [2];
-        a[0] = B.inteiro();
-        b = B.inteiro();
 
-        return a[0];
+    public int foo() {
+        int x;
+        int y;
+
+        x = 3;
+        y = 8;
+
+        if (0 < x) {
+            x = 0;
+        }
+        else {
+            y = 0;
+        }
+
+        return x;
     }
+
 }

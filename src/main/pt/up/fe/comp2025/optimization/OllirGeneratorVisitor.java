@@ -143,8 +143,7 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
         computation.append(indexExpr.getComputation());
         computation.append(valueExpr.getComputation());
 
-
-        computation.append(arrayExpr.getCode()).append("[").append(indexExpr.getCode()).append("]").append(type)
+        computation.append(arrayExpr.getCode(), 0, arrayExpr.getCode().indexOf(".")).append("[").append(indexExpr.getCode()).append("]").append(type)
                 .append(SPACE).append(ASSIGN).append(type).append(SPACE).append(valueExpr.getCode());
         computation.append(END_STMT);
 
@@ -335,7 +334,7 @@ public class OllirGeneratorVisitor extends AJmmVisitor<Void, String> {
         code.append(NL);
         code.append(table.getClassName());
 
-        if(!table.getSuper().isEmpty()){
+        if(!types.isSuperDefault()){
             code.append(" extends ").append(table.getSuper());
         }
 

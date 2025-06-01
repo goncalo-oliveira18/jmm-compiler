@@ -160,4 +160,12 @@ public class CustomJasminTest {
         CpUtils.runJasmin(jasminResult,
                 "Result: 10");
     }
+    @Test
+    public void IfsTest(){
+        var jasminResult = getJasminResult("control_flow/Ifs.jmm");
+        System.out.println(jasminResult.getJasminCode());
+        // Assert that the Jasmin code contains the expected instructions
+        CpUtils.runJasmin(jasminResult,
+                "Result: 1");
+    }
 }

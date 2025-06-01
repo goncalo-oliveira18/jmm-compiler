@@ -109,7 +109,7 @@ public class JasminGenerator {
         if(inst.getOperation().getOpType().equals(NOTB)){
             code.append("iconst_1").append(NL).append("ixor").append(NL);
             types.pushStackLimit(1);
-            types.popStackLimit(2);
+            types.popStackLimit(1);
         }
         return code.toString();
     }
@@ -439,14 +439,14 @@ public class JasminGenerator {
 
             types.popStackLimit(1);
         }
-        else if (binaryOp.getLeftOperand().toString().equals("LiteralElement: 0.INT64")) {
+        else if (binaryOp.getLeftOperand().toString().equals("LiteralElement: 0.INT32")) {
             code.append(apply(binaryOp.getRightOperand()));
 
             comparer = switch (operationType) {
-                case LTH -> "ifgt";
-                case GTH -> "iflt";
-                case LTE -> "ifge";
-                case GTE -> "ifle";
+                case LTH -> "ifge";
+                case GTH -> "ifle";
+                case LTE -> "ifgt";
+                case GTE -> "iflt";
                 default -> "";
             };
 
@@ -592,6 +592,8 @@ public class JasminGenerator {
         // our invoke special doesnt have parameters
         code.append("invokespecial ").append(completeClassName).append("/").append(methodName).append("()").append(returnType).append(NL);
 
+        types.popStackLimit(1);
+
         return code.toString();
     }
 
@@ -609,7 +611,7 @@ public class JasminGenerator {
 
         code.append("invokestatic ").append(completeClassName).append("/").append(methodName).append("(").append(paramTypesAcc).append(")").append(returnType).append(NL);
 
-        types.popStackLimit(invokeStaticInst.getArguments().size()-1);
+        code.append(dealWithPopAndPushInvokes(invokeStaticInst));
 
         return code.toString();
     }
@@ -631,7 +633,23 @@ public class JasminGenerator {
 
         code.append("invokevirtual ").append(completeClassName).append("/").append(methodName).append("(").append(paramTypesAcc).append(")").append(returnType).append(NL);
 
-        types.popStackLimit(invokeVirtualInst.getArguments().size()-1);
+        code.append(dealWithPopAndPushInvokes(invokeVirtualInst));
+
+        return code.toString();
+    }
+
+    private String dealWithPopAndPushInvokes(CallInstruction callInst) {
+        StringBuilder code = new StringBuilder();
+
+        int numberOfArgs = callInst.getArguments().size();
+        if (numberOfArgs > 1) types.popStackLimit(numberOfArgs-1);
+        if (callInst.getReturnType().toString().equals("VOID")) types.popStackLimit(1);
+
+        // if returns something but its value is not being used anywhere
+        if (callInst.isIsolated() && !callInst.getReturnType().toString().equals("VOID")) {
+            code.append("pop\n");
+            types.popStackLimit(1);
+        }
 
         return code.toString();
     }

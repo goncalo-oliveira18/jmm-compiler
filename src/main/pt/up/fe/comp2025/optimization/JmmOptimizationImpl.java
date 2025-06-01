@@ -333,7 +333,7 @@ public class JmmOptimizationImpl implements JmmOptimization {
         }
 
         if(ollirResult.getConfig().get("extra") != null){
-        var optDeadIfs = ollirResult.getConfig().get("extra").equals("DeadIfsWhiles");
+        var optDeadIfs = ollirResult.getConfig().get("extra") != null && ollirResult.getConfig().get("extra").equals("true");
 
         if(optDeadIfs){
             // search for "if(1.bool) goto XXXX"
@@ -357,6 +357,7 @@ public class JmmOptimizationImpl implements JmmOptimization {
             modifiedCode = modifiedCode.replaceAll(
                     "if\\(0\\.bool\\) goto then(\\d+?);\n" +
                             "([\\S\\s]+?)\n" +
+                            "goto ([\\S\\s]+?)" +
                             "then\\1:\n" +
                             "([\\S\\s]+?)\n" +
                             "endif\\1:",

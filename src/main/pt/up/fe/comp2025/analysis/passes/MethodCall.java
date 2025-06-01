@@ -64,7 +64,7 @@ public class MethodCall extends AnalysisVisitor {
             }
 
             // if it is an object from this class and extends another, just trust the user
-            if (callerType.getName().equals(table.getClassName()) && !table.getSuper().isEmpty()) {
+            if (callerType.getName().equals(table.getClassName()) && !typeUtils.isSuperDefault()) {
                 return null;
             }
 
